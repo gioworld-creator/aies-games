@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>직류 발전기 실험실 · DC Generator Lab</title>
+<meta name="claude:search" content="An interactive DC generator lab for electric machinery lectures by team AIES. After entering a name and a short Faraday prologue, learners pick one of four labs: the induction principle (spin a coil between poles, see which conductors cut flux, switch slip rings to a commutator, add coils to smooth the DC), and shunt, series and compound generators. Each lab animates the machine cross-section with flux lines and glowing conductors, an animated circuit with field windings, rheostat and lamp loads, live characteristic curves (open-circuit curve with field-resistance line, build-up and critical resistance, external characteristics, flat/over/differential compounding), context notes with the governing equations, missions, synthesized sound and a completion certificate. Korean.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070d1f;--navy:#0b1630;--panel:#0f1d3d;--line:#22345e;--ink:#f4f6fb;--mute:#9fb0d0;--or:#ff7a1a;--cu:#e8913a;--ok:#2fbf71;--warn:#f4c430;--bad:#e5484d;--cy:#5fd4ff;--n:#ff5a5a;--s:#4d8dff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#03060f;color:var(--ink);font:16px/1.45 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;overflow:hidden;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.hide{display:none!important}
+.mono{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,.5));overflow:hidden;background:radial-gradient(1200px 700px at 30% 40%,#0f1d3d,#070d1f 70%)}
+#cv{position:absolute;inset:0;width:1600px;height:900px}
+.ov{position:absolute;inset:0}
+@keyframes pop{from{opacity:0;transform:translateY(-10px) scale(.97)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 #ff7a1a88}60%{box-shadow:0 0 0 10px #ff7a1a00}}
+@keyframes shine{from{background-position:-200% 0}to{background-position:200% 0}}
+.btn{height:64px;padding:0 34px;border-radius:32px;border:0;background:linear-gradient(180deg,#ff9440,#ff7a1a);color:#1f0e00;font-size:23px;font-weight:900;box-shadow:0 10px 26px #ff7a1a44}
+.btn.sec{background:#14254b;color:#fff;border:2px solid #34508a;box-shadow:none}
+.btn:active{transform:scale(.97)}
+
+/* title */
+#title{display:flex;align-items:center;padding-left:90px;background:linear-gradient(90deg,#070d1ff5 0%,#070d1fe0 40%,#070d1f40 62%,#070d1f00 75%)}
+.tbox{width:640px;animation:rise .6s ease-out}
+.kick{display:inline-flex;gap:10px;align-items:center;font-size:15px;font-weight:900;letter-spacing:2px;color:var(--or)}
+.kick::before{content:"";width:34px;height:3px;background:var(--or);border-radius:2px}
+#title h1{margin:12px 0 0;font-size:86px;line-height:1.02;font-weight:900;letter-spacing:-2px}
+#title h1 em{font-style:normal;background:linear-gradient(90deg,#ffc16b,#ff7a1a 55%,#ff5a3c);-webkit-background-clip:text;background-clip:text;color:transparent}
+#title .sub{font-size:21px;color:#dfe6f3;margin:14px 0 22px}
+#title .sub span{display:block;color:var(--mute);font-size:16px}
+.chips{display:flex;gap:10px;margin:0 0 24px;flex-wrap:wrap}
+.chips span{padding:8px 16px;border-radius:999px;background:#ffffff0d;border:1px solid #ffffff22;font-weight:700;font-size:16px}
+.nm span{display:block;font-size:15px;font-weight:700;color:var(--mute);margin-bottom:8px}
+#nm{width:100%;height:72px;border-radius:18px;border:2px solid #34508a;background:#0a1631e6;color:#fff;font-family:inherit;font-weight:700;font-size:28px;padding:0 22px}
+#nm::placeholder{color:#5f739c;font-size:22px}
+#nm:focus{border-color:var(--or);outline:none;box-shadow:0 0 0 6px #ff7a1a2e}
+#nm.err{border-color:var(--bad);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#title .btn{margin-top:18px;height:76px;font-size:27px;padding:0 48px}
+.vc{display:flex;gap:8px 26px;align-items:baseline;margin:22px 0 0;color:var(--mute);font-size:15px}
+.vc b{color:#fff;font-size:26px;margin-left:6px}
+.vc small{font-size:13px}
+.pn{font-size:13px;color:#7f90b2;margin:6px 0 0}
+#back{position:absolute;left:28px;top:24px;display:inline-flex;align-items:center;height:48px;padding:0 20px;border-radius:24px;background:#0b1630cc;border:1px solid #ffffff33;color:#fff;font-weight:900;font-size:17px;text-decoration:none}
+
+/* prologue */
+#pro{display:flex;align-items:center;justify-content:center;background:#03060fe8}
+.pbox{width:1000px;text-align:center}
+#ptext p{font-size:30px;line-height:1.6;margin:0 0 22px;min-height:48px;color:#dfe6f3}
+#ptext p.q{font-size:40px;font-weight:900;color:#fff}
+#ptext p.q em{font-style:normal;color:var(--or)}
+#ptext p.d{font-size:20px;color:var(--or);font-weight:900;letter-spacing:2px}
+#ptext .cur{display:inline-block;width:3px;height:1em;background:var(--or);vertical-align:-3px;margin-left:3px;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.pact{display:flex;gap:16px;justify-content:center;margin-top:30px}
+#pskip{position:absolute;right:30px;bottom:26px;background:none;border:0;color:var(--mute);font-size:17px;text-decoration:underline}
+
+/* menu */
+#menu{padding:56px 80px;background:#070d1fd9}
+#menu h2{margin:8px 0 6px;font-size:44px}
+#menu .lead{margin:0 0 30px;color:var(--mute);font-size:19px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.lc{position:relative;text-align:left;padding:22px 22px 24px;border-radius:24px;background:linear-gradient(180deg,#142a55,#0f1d3d);border:2px solid #2c4478;animation:rise .5s ease-out both;transition:transform .15s,border-color .15s}
+.lc:hover,.lc:focus-visible{transform:translateY(-4px);border-color:var(--or)}
+.lc canvas{display:block;width:100%;height:170px;border-radius:16px;background:#070d1f;margin-bottom:16px}
+.lc small{display:block;color:var(--or);font-weight:900;letter-spacing:1px;font-size:14px}
+.lc b{display:block;font-size:28px;margin:2px 0 6px}
+.lc p{margin:0 0 14px;color:var(--mute);font-size:16px;min-height:70px}
+.lc .pg{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mute);font-weight:700}
+.lc .pg i{width:22px;height:6px;border-radius:3px;background:#ffffff22}
+.lc .pg i.on{background:var(--ok)}
+.lc .badge{position:absolute;right:16px;top:16px;padding:5px 12px;border-radius:999px;background:#2fbf7133;color:#7dffb0;font-weight:900;font-size:14px}
+.mfoot{display:flex;gap:16px;margin-top:30px;align-items:center}
+.mfoot .btn{height:60px;font-size:20px}
+#certb:disabled{opacity:.4;cursor:not-allowed}
+.mfoot span{color:var(--mute)}
+
+/* lab */
+#top{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;gap:16px;padding:0 18px;background:#070d1fe6;border-bottom:1px solid #ffffff14}
+#top .tb{height:44px;padding:0 18px;border-radius:22px;border:1px solid #ffffff33;background:#0f1d3d;font-weight:900;font-size:16px}
+#ltitle{font-size:22px;font-weight:900}
+#ltitle small{color:var(--or);font-size:14px;margin-right:10px;letter-spacing:1px}
+#mdots{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--mute);font-weight:700;font-size:14px}
+#mdots i{width:26px;height:8px;border-radius:4px;background:#ffffff22}
+#mdots i.on{background:var(--ok)}
+#mdots i.cur{background:var(--or)}
+#ctrl{position:absolute;left:14px;top:590px;width:612px;height:298px;padding:12px 18px;border-radius:20px;background:#0f1d3df0;border:1px solid #ffffff1f;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;align-content:start}
+.cg{display:flex;flex-direction:column;gap:6px}
+.cg.w{grid-column:1/-1}
+.cg>label,.cg>span{font-size:14px;color:var(--mute);font-weight:900;display:flex;justify-content:space-between;gap:8px}
+.cg>label b,.cg>span b{color:#fff;font-family:'JetBrains Mono',monospace;font-size:15px}
+.cg input[type=range]{width:100%;height:28px;accent-color:var(--or)}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;height:40px;border-radius:12px;border:2px solid #34508a;background:#0a1631;font-weight:900;font-size:15px}
+.seg button.on{border-color:var(--or);background:#3a1f08;color:#ffd1a8}
+.tg{height:40px;border-radius:12px;border:2px solid #34508a;background:#0a1631;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.tg::before{content:"";width:12px;height:12px;border-radius:50%;background:#46557a}
+.tg.on{border-color:var(--ok);background:#0d2a2a}
+.tg.on::before{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.tg.hint,.seg button.hint,.stp button.hint{animation:glow 1.1s infinite;border-color:var(--or)}
+.stp{display:flex;align-items:center;gap:10px}
+.stp button{width:46px;height:40px;border-radius:12px;border:2px solid #34508a;background:#0a1631;font-size:24px;font-weight:900}
+.stp b{min-width:64px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:20px}
+.stp .lamps{display:flex;gap:3px;flex:1}
+.stp .lamps i{flex:1;height:16px;border-radius:4px;background:#1a2747}
+.stp .lamps i.on{background:#ffd36b;box-shadow:0 0 6px #ffd36b}
+.ro{font-family:'JetBrains Mono',monospace;font-size:15px;color:#cfe0ff;background:#0a1631;border:1px solid #22345e;border-radius:10px;padding:8px 12px}
+.ro b{color:#fff}
+#mt{position:absolute;left:652px;top:74px;width:936px;display:flex;gap:8px}
+.mc{flex:1;padding:6px 12px;border-radius:12px;background:#0a1631e6;border:1px solid #22345e}
+.mc small{display:block;font-size:12px;color:var(--mute);font-weight:900}
+.mc b{font-family:'JetBrains Mono',monospace;font-size:21px}
+.mc span{font-size:12px;color:var(--mute);margin-left:3px}
+#note{position:absolute;left:1120px;top:478px;width:468px;height:410px;display:flex;flex-direction:column;gap:10px}
+#mis{padding:14px 18px;border-radius:18px;background:linear-gradient(180deg,#3a1f08,#24140a);border:2px solid #ff7a1a88}
+#mis small{display:block;color:var(--or);font-weight:900;font-size:13px;letter-spacing:1px}
+#mis b{display:block;font-size:18px;line-height:1.4;margin-top:2px}
+#mis.done{background:linear-gradient(180deg,#0d2a20,#0a1f18);border-color:#2fbf7188}
+#mis.done small{color:#7dffb0}
+#feed{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+#feed::-webkit-scrollbar{width:6px}#feed::-webkit-scrollbar-thumb{background:#34508a;border-radius:3px}
+.nt{padding:14px 18px;border-radius:16px;background:#0f1d3d;border:1px solid #22345e;opacity:.72}
+.nt.new{opacity:1;border-color:var(--cy);box-shadow:0 0 0 3px #5fd4ff22;animation:pop .4s ease-out}
+.nt small{color:var(--cy);font-weight:900;font-size:12px;letter-spacing:1px}
+.nt>b{display:block;font-size:18px;margin:2px 0 6px}
+.nt p b{color:#fff}
+.nt p{margin:0;font-size:15px;line-height:1.55;color:#dfe6f3}
+.nt .f{margin:8px 0 2px;padding:8px 12px;border-radius:10px;background:#070d1f;font-family:'JetBrains Mono',monospace;font-size:17px;color:#ffd36b;text-align:center}
+#toast{position:absolute;left:50%;top:84px;transform:translateX(-50%);padding:12px 26px;border-radius:999px;background:linear-gradient(90deg,#1f8a55,#2fbf71);font-weight:900;font-size:20px;box-shadow:0 12px 30px #0008;animation:pop .35s ease-out;z-index:6}
+#ldone{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#03060fb8;z-index:7}
+.dbox{width:760px;padding:40px 50px;border-radius:28px;background:linear-gradient(180deg,#142a55,#0f1d3d);border:2px solid #2fbf71aa;text-align:center;animation:pop .45s ease-out}
+.dbox .bdg{font-size:60px}
+.dbox h3{font-size:40px;margin:6px 0 10px}
+.dbox p{font-size:20px;color:#dfe6f3;line-height:1.6;margin:0 0 26px}
+.dbox .btns{display:flex;gap:14px;justify-content:center}
+
+/* certificate */
+#cert{display:flex;align-items:center;justify-content:center;background:#03060fe0;z-index:8}
+.cbox{width:1080px;padding:52px 70px;border-radius:10px;background:linear-gradient(135deg,#fffaf0,#f3e9d2);color:#1b1408;text-align:center;border:10px double #b8863b;box-shadow:0 30px 80px #000c;position:relative;animation:pop .5s ease-out}
+.cbox .ck{font-size:16px;letter-spacing:6px;color:#8a5a1a;font-weight:900}
+.cbox h2{font-size:56px;margin:10px 0 4px;font-family:Georgia,'Noto Serif KR',serif}
+.cbox .cn{font-size:52px;font-weight:900;margin:22px 0 6px;color:#7a2e08}
+.cbox p{font-size:21px;line-height:1.7;margin:0 0 18px}
+.cbox .cq{font-style:italic;color:#5a4320;font-size:19px}
+.cbox .cb{display:flex;gap:14px;justify-content:center;margin:20px 0 26px}
+.cbox .cb span{padding:8px 16px;border-radius:999px;border:2px solid #b8863b;font-weight:900;color:#7a4a10}
+.cbox .cf{display:flex;justify-content:space-between;align-items:flex-end;font-size:16px;color:#5a4320}
+.cbox .seal{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#ff9440,#c9541a);color:#fff;display:grid;place-items:center;font-weight:900;font-size:16px;line-height:1.2;box-shadow:0 6px 16px #0005;transform:rotate(-12deg)}
+.cact{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;gap:14px}
+#rot{position:fixed;left:0;right:0;bottom:10px;text-align:center;color:var(--mute);display:none;font-size:14px}
+@media (orientation:portrait){#rot{display:block}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="cv"></canvas>
+
+<div id="title" class="ov">
+<a id="back" class="hide" href="../">← 게임 선택</a>
+<div class="tbox">
+<div class="kick">AIES · ELECTRIC MACHINERY LAB</div>
+<h1>직류 발전기<br><em>실험실</em></h1>
+<p class="sub">패러데이의 법칙에서, 세상을 밝히는 발전기까지<span>DC Generator Lab · 원리 · 분권 · 직권 · 복권</span></p>
+<div class="chips"><span>⚡ 자속 끊기</span><span>🔁 전압 확립</span><span>📈 특성 곡선</span><span>🎓 수료증</span></div>
+<label class="nm"><span>엔지니어 이름</span><input id="nm" maxlength="20" autocomplete="off" enterkeyhint="go" placeholder="이름을 입력하세요"></label>
+<button class="btn" id="enter">실험실 입장 →</button>
+<p class="vc" id="vc"><span>오늘 체험자<b id="vct">0</b></span><span>누적<b id="vca">0</b></span><small id="vcs"></small></p>
+<p class="pn">이름은 체험자 수 기록과 수료증에만 쓰여요.</p>
+</div>
+</div>
+
+<div id="pro" class="ov hide">
+<div class="pbox"><div id="ptext"></div><div class="pact hide" id="pact"><button class="btn" id="pgo">실험 시작 →</button></div></div>
+<button id="pskip">건너뛰기</button>
+</div>
+
+<div id="menu" class="ov hide">
+<div class="kick">EXPERIMENTS</div>
+<h2 id="mh"></h2>
+<p class="lead">원리부터 차례로 해도 좋고, 궁금한 발전기부터 골라도 좋아요. 미션을 모두 끝내면 수료증이 열립니다.</p>
+<div class="cards" id="cards"></div>
+<div class="mfoot"><button class="btn" id="certb" disabled>🎓 수료증 받기</button><button class="btn sec" id="homeb">처음으로</button><span id="mprog"></span></div>
+</div>
+
+<div id="lab" class="ov hide">
+<div id="top"><button class="tb" id="tolist">← 실험 목록</button><div id="ltitle"></div><div id="mdots"></div><button class="tb" id="snd" aria-label="sound">🔊</button></div>
+<div id="mt"></div>
+<div id="ctrl"></div>
+<div id="note"><div id="mis"><small id="misk"></small><b id="mist"></b></div><div id="feed"></div></div>
+</div>
+
+<div id="ldone" class="hide"><div class="dbox"><div class="bdg" id="dbdg">🏅</div><h3 id="dh"></h3><p id="dp"></p><div class="btns"><button class="btn" id="dnext">다음 실험 →</button><button class="btn sec" id="dstay">여기서 더 해보기</button></div></div></div>
+
+<div id="cert" class="ov hide">
+<div class="cbox"><div class="ck">CERTIFICATE OF COMPLETION</div><h2>직류 발전기 실험실 수료증</h2>
+<div class="cn" id="cname"></div>
+<p>위 엔지니어는 전자기 유도의 원리를 직접 확인하고,<br>분권 · 직권 · 복권 직류 발전기를 손수 기동하여 그 특성을 증명하였기에 이 증서를 드립니다.</p>
+<p class="cq">“Nothing is too wonderful to be true, if it be consistent with the laws of nature.” — Michael Faraday</p>
+<div class="cb"><span>⚡ 전자기 유도</span><span>🔁 분권</span><span>📈 직권</span><span>⚖ 복권</span></div>
+<div class="cf"><div style="text-align:left" id="cdate"></div><div class="seal">TEAM<br>AIES</div><div style="text-align:right">AIES 전기기기 실험실</div></div>
+</div>
+<div class="cact"><button class="btn" id="cmenu">실험 목록으로</button><button class="btn sec" id="chome">처음으로</button></div>
+</div>
+
+<div id="toast" class="hide"></div>
+</div>
+<p id="rot">화면을 가로로 돌리면 더 크게 보여요</p>
+
+<script src="../config.js"></script>
+<script>
+{
+if(/\/dcgen\/(index\.html)?$/.test(location.pathname))document.getElementById('back').classList.remove('hide');
+/* visitor records: same server as the other AIES games (config.js) */
+const SERVER_URL=(window.AIES&&window.AIES.serverUrl)||'';
+const GAME='dcgen';
+
+const W=1600,H=900,$=id=>document.getElementById(id);
+const stage=$('stage'),cv=$('cv');let ctx=cv.getContext('2d');
+let res=1;
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);stage.style.setProperty('--s',s);res=Math.min(2,Math.max(1,s*(devicePixelRatio||1)));cv.width=W*res;cv.height=H*res;}
+addEventListener('resize',fit);fit();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,now=()=>performance.now()/1000,TAU=Math.PI*2;
+const circ=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,Math.max(0,r),0,TAU);};
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);}
+const MONO='"JetBrains Mono",ui-monospace,Consolas,monospace',SANS='"Noto Sans KR",sans-serif';
+function txt(s,x,y,sz=14,col='#dfe6f3',al='center',w=700,f=SANS){ctx.font=`${w} ${sz}px ${f}`;ctx.textAlign=al;ctx.fillStyle=col;ctx.fillText(s,x,y);}
+
+/* ======================= machine model ======================= */
+/* Rated 220 V, 1500 rpm, about 10 kW. Open-circuit curve with residual magnetism and saturation. */
+const P={Ra:.25,Rse:.05,RseS:.1,Rfc:60,Lf:40,Ls:1.5,Rl:48.4,kAR:.008,Er:252,I0:1.6,xr:.05,cser:.15};
+const occ=(x,n)=>n/1500*P.Er*Math.tanh((x+P.xr)/P.I0);
+const RC=P.Er/P.I0;            // critical field resistance at 1500 rpm ≈ 157 Ω
+function newM(lab){return {lab,rpm:0,rpmT:lab==='far'?0:0,If:0,Ia:0,V:0,E:0,IL:0,x:0,th:0,thv:0,lamps:0,fsw:false,rh:44,rev:false,cs:.02,cm:'off',
+B:.5,coils:1,commut:false,slow:false,ef:0,efMax:0,drag:null,scope:[],trailA:[],trailB:[],trailC:{off:[],cum:[],diff:[]},hist:{},t:0,steadyT:0,lastV:0,dV:0};}
+function RLof(n){return n>0?P.Rl/n:null;}
+/* one physics step for the generator labs */
+function genStep(M,dt){
+const n=M.rpm,RL=RLof(M.lamps);
+if(M.lab==='series'){
+const x=(P.cser-.004)*M.Ia;M.x=x;M.E=occ(x,n);const Rt=P.Ra+P.RseS;
+if(RL){M.Ia+=(M.E-M.Ia*(RL+Rt))/P.Ls*dt;M.Ia=Math.max(0,M.Ia);M.V=M.E-M.Ia*Rt;}else{M.Ia+=-M.Ia*8*dt;M.V=M.E;}
+M.IL=RL?M.Ia:0;M.If=0;return;}
+const s=M.rev?-1:1,cs=M.lab==='comp'?(M.cm==='cum'?M.cs:M.cm==='diff'?-M.cs:0):0,Rse=cs?P.Rse:0;
+let Ia=M.Ia,V=M.V,E=M.E,x=M.x;
+for(let k=0;k<6;k++){x=s*M.If+cs*Ia-P.kAR*Ia;E=occ(x,n);V=E-Ia*(P.Ra+Rse);const IL=RL?Math.max(0,V)/RL:0;Ia=.5*Ia+.5*(IL+M.If);}
+M.Ia=Math.max(0,Ia);M.E=E;M.V=Math.max(0,V);M.x=x;M.IL=RL?M.V/RL:0;
+const Rf=P.Rfc+M.rh;
+M.If+=(M.fsw?(M.V-Rf*M.If)/P.Lf:-M.If*8)*dt;if(M.If<0&&!M.rev)M.If=Math.max(M.If,0);
+}
+/* steady state for given settings (used for the compound regulation readout) */
+function steady(M,lamps){const C={...M,lamps,If:2.2,Ia:0,V:0,E:0};for(let i=0;i<500;i++)genStep(C,.02);return C.V;}
+const phiN=M=>M.lab==='far'?M.B:clamp(occ(M.x,1500)/P.Er,0,1);
+
+/* ======================= sound ======================= */
+let AC=null,MG=null,HUM=null,HG=null,WH=null,WG=null,NB=null,muted=false;
+function audio(){if(AC){if(AC.state==='suspended')AC.resume();return;}try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+MG=AC.createGain();MG.gain.value=muted?0:.85;MG.connect(AC.destination);
+const n=AC.sampleRate,b=AC.createBuffer(1,n,n),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NB=b;
+HUM=AC.createOscillator();HUM.type='sawtooth';HUM.frequency.value=40;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;HG=AC.createGain();HG.gain.value=0;HUM.connect(lp).connect(HG).connect(MG);HUM.start();
+WH=AC.createOscillator();WH.type='sine';WH.frequency.value=300;WG=AC.createGain();WG.gain.value=0;WH.connect(WG).connect(MG);WH.start();}
+function tone(f,d=.15,type='sine',v=.1,f2,dl=0){if(!AC)return;try{const t0=AC.currentTime+dl,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.008);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(MG);o.start(t0);o.stop(t0+d+.03);}catch(e){}}
+function noise(d=.1,f=2000,v=.12,type='highpass',dl=0){if(!AC||!NB)return;try{const t0=AC.currentTime+dl,s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);s.connect(fl).connect(g).connect(MG);s.start(t0);s.stop(t0+d+.02);}catch(e){}}
+const SFX={click(){noise(.04,3000,.22);tone(1200,.04,'square',.03);},
+sw(on){SFX.click();noise(.08,300,.3,'lowpass');tone(on?620:380,.12,'triangle',.08);},
+mission(){[660,880,1320].forEach((f,i)=>tone(f,.18,'triangle',.09,null,i*.08));},
+lab(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,.4,'triangle',.1,null,i*.11));},
+note(){tone(1760,.08,'sine',.05);tone(2350,.12,'sine',.04,null,.06);},
+collapse(){tone(500,.9,'sawtooth',.06,60);},
+build(){tone(180,1.6,'sawtooth',.05,900);},
+type(){tone(2200+Math.random()*400,.015,'square',.012);}};
+function updAudio(){if(!AC)return;const t=AC.currentTime;const on=G.scr==='lab'&&M;
+const rpm=on?M.rpm:0;HG.gain.setTargetAtTime(on?Math.min(.06,rpm/1500*.05):0,t,.2);HUM.frequency.setTargetAtTime(20+rpm/60*2,t,.2);
+const v=on?(M.lab==='far'?Math.abs(M.ef)/150:M.V/260):0;WG.gain.setTargetAtTime(on?Math.min(.025,v*.025):0,t,.15);WH.frequency.setTargetAtTime(on?(M.lab==='far'?200+rpm*.6:rpm/60*12*.5+40):300,t,.2);}
+
+/* ======================= visitor records ======================= */
+const LS='dg.visits',nmEl=$('nm');
+const localDay=(ms=Date.now())=>{const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+function loadLocal(){try{const a=JSON.parse(localStorage.getItem(LS)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(VIS.slice(-5000)));}catch(e){}}
+let VIS=loadLocal(),SRV=null,CUR=null,PLAYER='';
+function postServer(r){if(!SERVER_URL)return;try{fetch(SERVER_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({game:GAME,id:r.id,name:r.name,lang:'ko',ts:r.ts,day:r.day,result:r.result})}).then(x=>{if(x.ok){r.synced=r.result;saveLocal();}}).catch(()=>{});}catch(e){}}
+function fetchCounts(){if(!SERVER_URL)return;try{fetch(SERVER_URL+(SERVER_URL.includes('?')?'&':'?')+'counts=1').then(r=>r.json()).then(j=>{const g=j&&j[GAME];if(g&&typeof g==='object'){SRV=g;renderCounts();}}).catch(()=>{});}catch(e){}}
+function renderCounts(){const d=localDay();if(SRV){$('vct').textContent=SRV[d]||0;$('vca').textContent=Object.values(SRV).reduce((a,b)=>a+(+b||0),0);$('vcs').textContent='· 서버 집계';return;}$('vct').textContent=VIS.filter(v=>v.day===d).length;$('vca').textContent=VIS.length;$('vcs').textContent='· 이 기기';}
+function recordStart(name){const r={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,ts:Date.now(),day:localDay(),result:'labs:0'};CUR=r;VIS.push(r);saveLocal();postServer(r);if(SRV)SRV[r.day]=(SRV[r.day]||0)+1;renderCounts();}
+function recordProgress(){if(!CUR)return;const n=LABS.filter(l=>labDone(l.id)).length;CUR.result=n===4?'cert':'labs:'+n;saveLocal();postServer(CUR);}
+if(SERVER_URL){VIS.filter(v=>v.synced!==v.result).forEach(postServer);fetchCounts();}
+renderCounts();
+
+/* ======================= labs, missions, notes ======================= */
+const NOTES={
+far_intro:['원리','전자기 유도 — 모든 발전기의 출발점','도체가 자기장 속을 움직이며 <b>자속을 끊으면</b> 도체 양 끝에 기전력이 생깁니다. 크랭크를 돌리거나, 왼쪽 단면을 손으로 끌어 코일을 돌려 보세요.','e = B · l · v · sinθ'],
+far_first:['패러데이의 법칙','전압이 생겼어요!','코일이 돌면서 코일을 지나는 자속(쇄교 자속)이 계속 변하고 있어요. 변하는 속도만큼 전압이 생깁니다. 1831년 패러데이가 처음 본 바로 그 현상이에요.','e = −N · dΦ/dt'],
+far_zero:['자속 끊기','자속과 나란히 움직이면 0 V','도체가 <b>중성축</b>(위·아래)을 지날 때는 자속과 같은 방향으로 움직여 자속을 끊지 못합니다(θ = 0°). 자극 바로 앞(좌·우)에서 수직으로 끊을 때 최대(θ = 90°)예요. 주황 화살표가 자속을 끊는 속도 성분이에요.','v⊥ = v · sinθ'],
+far_bv:['비례 관계','더 세게, 더 빠르게','자석을 세게(B↑) 하거나 빨리(v↑) 돌릴수록 전압이 커집니다. 발전기의 유도 기전력 공식 E = kΦn 의 뿌리가 바로 이것이에요.','e ∝ B · v'],
+far_rh:['방향','플레밍의 오른손 법칙','엄지 = 운동 방향, 검지 = 자속 방향(N→S), 중지 = 기전력 방향. N극 앞 도체(⊗, 들어가는 방향)와 S극 앞 도체(⊙, 나오는 방향)는 기전력 방향이 서로 반대여서, 코일 한 바퀴의 전압이 더해집니다.',null],
+far_ac:['슬립링','반 바퀴마다 뒤집히는 교류','코일 양 끝을 각각 고리(슬립링)에 연결하면, 코일이 반 바퀴 돌 때마다 극성이 바뀌는 사인파 <b>교류</b>가 나옵니다. 전압계 바늘이 좌우로 흔들리는 것을 보세요.',null],
+far_comm:['정류자','교류를 직류로 바꾸는 기계식 스위치','코일이 중성축을 지나는 순간 브러시가 닿는 정류자편이 바뀌어, 바깥 회로에는 늘 같은 방향의 전압만 나갑니다. 다만 아직 울퉁불퉁한 <b>맥동 직류</b>예요.',null],
+far_coils:['전기자 권선','코일을 늘리면 매끈해진다','조금씩 어긋나게 감은 코일들의 봉우리가 겹쳐 맥동이 줄어든 고른 직류가 됩니다. 실제 발전기의 전기자에는 수십~수백 개의 도체가 감겨 있어요.','맥동률 ≈ 1 − cos(90°/코일 수)'],
+gen_E:['기본 공식','유도 기전력 E = kΦn','k는 기계 상수(극수·도체 수·병렬 회로 수), Φ는 극당 자속, n은 회전수예요. 직류 발전기들의 차이는 결국 <b>“Φ를 무엇이 만드느냐”</b>입니다.','E = k · Φ · n ,  V = E − Iₐ·Rₐ'],
+sh_intro:['분권 발전기','스스로 자석을 키우는 발전기','계자 권선이 전기자와 <b>병렬</b>로 연결돼, 발전기가 만든 전압으로 자기 계자를 여자합니다(자여자). 계자 스위치는 열어 둔 채 원동기를 1500 rpm까지 올려 보세요.',null],
+sh_res:['잔류 자기','모든 것의 씨앗, 약 8 V','계자 전류가 0인데도 철심에 남은 약한 자기(잔류 자기) 덕분에 몇 볼트가 생깁니다. 이 작은 전압이 전압 확립의 씨앗이에요. 이제 계자 스위치를 닫아 보세요.',null],
+sh_build:['전압 확립','양의 되먹임','작은 전압 → 계자 전류 → 자속 증가 → 더 큰 전압 → … 위 그래프에서 점이 <b>무부하 포화 곡선</b>과 <b>계자 저항선</b> 사이를 타고 오르다, 두 선이 만나는 곳에서 멈춥니다.','V = R_f · I_f  (계자 저항선)'],
+sh_crit:['임계 저항','계자 저항선이 너무 가파르면','계자 저항선이 포화 곡선의 처음 기울기보다 가파르면(R_f > R_c) 되먹임이 약해 전압이 서지 못하고 무너집니다. 이 기계의 R_c ≈ 157 Ω (권선 60 Ω + 저항기 약 97 Ω)이에요. 그래프의 점선이 임계 저항선입니다.','R_f > R_c  →  전압 확립 실패'],
+sh_load:['외부 특성','부하를 걸면 전압이 내려가는 세 가지 이유','① 전기자 저항의 전압 강하 Iₐ·Rₐ  ② 전기자 반작용으로 자속 감소  ③ 단자 전압이 내려가 계자 전류까지 감소. 그래서 분권 발전기의 외부 특성 곡선은 아래로 처집니다.','V = E − Iₐ·Rₐ ,  Iₐ = I_L + I_f'],
+sh_rev:['현장 상식','결선이 반대라면?','계자 전류가 잔류 자기를 <b>지우는</b> 방향으로 흐르면 되먹임이 거꾸로 걸려 전압이 0 V 가까이 주저앉습니다. “발전기가 전압을 안 세운다”면 가장 먼저 의심할 곳이에요. 회전 방향이 반대여도 같은 일이 생깁니다.',null],
+sh_speed:['임계 속도','너무 느리게 돌면','회전수가 낮으면 포화 곡선 전체가 n에 비례해 낮아져, 같은 계자 저항에서도 전압이 서지 못합니다. 이것을 임계 속도라고 해요.','E ∝ n'],
+se_intro:['직권 발전기','부하가 곧 자석','계자 권선이 전기자·부하와 <b>직렬</b>입니다. 부하 전류가 그대로 계자 전류라서, 부하가 없으면 자속도 없어요. 먼저 램프를 모두 끈 채 1500 rpm으로 돌려 보세요.',null],
+se_noload:['무부하','잔류 전압뿐','전류가 흐르지 않으니 계자도 비어 있어요. 단자에는 잔류 자기가 만든 몇 볼트만 남습니다. 이제 램프를 하나씩 켜 보세요.',null],
+se_crit:['임계 부하 저항','램프가 적으면 전압이 서지 않아요','부하 저항이 크면(램프가 적으면) 전류가 너무 작아 되먹임이 시작되지 못합니다. 그래프의 부하선이 포화 곡선보다 가파르면 확립 실패예요. 램프를 더 켜 부하 저항을 낮춰 보세요.','R_L + Rₐ + R_s > 임계값  →  확립 실패'],
+se_rise:['상승 특성','부하가 늘면 전압도 오른다','부하 전류↑ → 자속↑ → 전압↑. 이 독특한 특성 덕분에 직권 발전기는 긴 급전선의 전압 강하를 메우는 <b>승압기(부스터)</b>로 쓰였어요.','Φ ∝ I_L'],
+se_sat:['포화','철심이 가득 차면','철심이 포화되면 전류를 더 늘려도 자속은 거의 늘지 않고, 저항 강하만 커져서 전압이 오히려 내려가기 시작합니다.',null],
+co_intro:['복권 발전기','두 계자의 장점만','분권 계자(전압 확립)에 직권 계자(부하 보상)를 더했습니다. 먼저 직권 계자를 <b>끈</b> 채로 램프 10개를 켜서 분권의 전압 강하를 확인해 보세요.',null],
+co_cum:['가동 복권','직권 계자가 돕는 방향','부하 전류가 늘면 직권 계자가 자속을 보태 전압 강하를 메웁니다. 분류기로 직권 계자 세기를 조절해 무부하·전부하 전압을 같게(평복권) 만들어 보세요.','Φ ∝ N_f·I_f + N_s·Iₐ'],
+co_flat:['평복권','전부하에서도 전압이 그대로','무부하와 전부하 전압이 같아졌어요. 직권 계자를 더 세게 하면 <b>과복권</b>(전부하 전압이 더 높음)이 되어, 긴 급전선 끝의 전압까지 맞출 수 있어요.','ε = (V₀ − V_n) / V_n × 100 %'],
+co_diff:['차동 복권','직권 계자가 거스르는 방향','부하가 늘면 자속이 줄어 전압이 급격히 떨어집니다. 단락돼도 전류가 크게 늘지 않아 <b>아크 용접기</b> 전원으로 쓰여요.','Φ ∝ N_f·I_f − N_s·Iₐ']};
+const LABS=[
+{id:'far',k:'LAB 0 · 원리',name:'전자기 유도',desc:'코일을 돌려 자속을 끊고, 슬립링과 정류자로 교류와 직류를 만들어요.',
+ ms:[['크랭크를 돌려 첫 전압 만들기',M=>M.efMax>5],['슬로모션으로 자속을 끊는 순간 관찰하기 (3초)',M=>M.slow&&M.rpm>20&&(M.hist.slowT=(M.hist.slowT||0)+DT)>3],['자속(B)이나 속도를 키워 최대 전압 100 V 넘기기',M=>M.efMax>100],['정류자로 바꿔 교류를 직류로 만들기',M=>M.commut&&M.rpm>20],['코일을 12개로 늘려 매끈한 직류 만들기',M=>M.commut&&M.coils>=12&&M.rpm>20]]},
+{id:'shunt',k:'LAB 1',name:'분권 발전기',desc:'잔류 자기에서 스스로 전압을 세우는 자여자 발전기. 임계 저항을 찾아봐요.',
+ ms:[['계자 스위치를 연 채 원동기를 1500 rpm까지 올리기',M=>M.rpm>=1400&&!M.fsw&&M.V>3],['계자 스위치를 닫아 전압 확립하기 (200 V 이상)',M=>M.fsw&&M.V>=200],['계자 저항기를 임계값 이상으로 올려 전압 붕괴 보기',M=>M.hist.high&&M.fsw&&M.rh>=98&&M.V<110],['저항기 44 Ω 근처에서 램프 8개 이상 켜고 전압 강하 확인',M=>M.fsw&&M.lamps>=8&&M.rh<60&&M.V>120&&M.steadyT>1],['계자 결선을 반대로 바꿔 확립 실패 확인',M=>M.rev&&M.fsw&&M.rpm>1300&&M.V<6&&M.steadyT>1]]},
+{id:'series',k:'LAB 2',name:'직권 발전기',desc:'부하 전류가 곧 계자 전류. 부하가 늘수록 전압이 솟는 상승 특성을 확인해요.',
+ ms:[['램프를 끈 채 1500 rpm으로 돌려 잔류 전압 확인',M=>M.lamps===0&&M.rpm>=1400],['램프를 하나씩 켜며 전압이 서는 순간 찾기 (150 V 이상)',M=>M.lamps>0&&M.V>=150],['램프 10개 이상 — 포화로 전압 상승이 멈추는 것 보기',M=>M.lamps>=10&&M.V>150&&M.steadyT>1]]},
+{id:'comp',k:'LAB 3',name:'복권 발전기',desc:'분권과 직권을 합쳐 부하가 변해도 전압을 지키는 법. 평복권에 도전!',
+ ms:[['직권 계자를 끄고 램프 10개 — 분권의 전압 강하 확인',M=>M.cm==='off'&&M.fsw&&M.lamps>=10&&M.rpm>1400&&M.steadyT>1],['가동 복권으로 전압 변동률 ±3 % 이내 (평복권) 만들기',M=>M.cm==='cum'&&M.fsw&&M.rpm>1400&&M.lamps>=10&&Math.abs(M.reg)<3&&M.steadyT>1],['차동 복권으로 바꿔 전압 급강하 보기',M=>M.cm==='diff'&&M.fsw&&M.lamps>=6&&M.V0>100&&M.V<.6*M.V0]]}];
+const G={scr:'title',done:{far:[],shunt:[],series:[],comp:[]},seen:{}};
+let M=null,DT=0;
+const labDone=id=>G.done[id].length===LABS.find(l=>l.id===id).ms.length;
+
+/* ======================= screens ======================= */
+function show(scr){G.scr=scr;for(const id of ['title','pro','menu','lab'])$(id).classList.toggle('hide',id!==scr);}
+function enter(){const n=nmEl.value.trim().slice(0,20);if(!n){nmEl.classList.remove('err');void nmEl.offsetWidth;nmEl.classList.add('err');nmEl.focus();return;}
+audio();PLAYER=n;recordStart(n);G.done={far:[],shunt:[],series:[],comp:[]};G.seen={};show('pro');prologue();}
+$('enter').addEventListener('click',enter);nmEl.addEventListener('keydown',e=>{if(e.key==='Enter')enter();});nmEl.addEventListener('input',()=>nmEl.classList.remove('err'));
+/* prologue: Faraday, 1831 */
+let proTimer=null;
+function prologue(){const lines=[['d','1831년 8월 29일 · 런던 왕립연구소'],['','마이클 패러데이는 철 고리에 감은 두 코일 사이에서,<br>검류계 바늘이 아주 잠깐 흔들리는 것을 보았습니다.'],['q','“자기가 <em>변하면</em>, 전기가 생긴다.”'],['','그 작은 떨림이, 지금 이 순간에도<br>세상의 모든 불을 밝히고 있습니다.'],['q',`오늘은 <em>${esc(PLAYER)}</em> 엔지니어님 차례입니다.`]];
+const box=$('ptext');box.textContent='';$('pact').classList.add('hide');let li=0;clearTimeout(proTimer);
+const next=()=>{if(li>=lines.length){$('pact').classList.remove('hide');return;}const [c,h]=lines[li++];const p=document.createElement('p');if(c)p.className=c;box.append(p);
+const tmp=document.createElement('div');tmp.innerHTML=h;const full=tmp.innerHTML;const plain=tmp.textContent;let k=0;
+const tick=()=>{k++;let cnt=0,out='';const walk=n=>{for(const ch of n.childNodes){if(cnt>=k)return;if(ch.nodeType===3){const s=ch.textContent.slice(0,k-cnt);out+=esc(s);cnt+=s.length;}else if(ch.nodeName==='BR'){out+='<br>';}else{out+=`<${ch.nodeName.toLowerCase()}>`;walk(ch);out+=`</${ch.nodeName.toLowerCase()}>`;}}};walk(tmp);
+p.innerHTML=out+(k<plain.length?'<span class="cur"></span>':'');if(k%2===0)SFX.type();if(k<plain.length)proTimer=setTimeout(tick,38);else proTimer=setTimeout(next,c==='q'?900:550);};tick();};next();}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toMenu=()=>{clearTimeout(proTimer);M=null;show('menu');buildMenu();};
+$('pgo').addEventListener('click',()=>{SFX.click();toMenu();});$('pskip').addEventListener('click',toMenu);
+/* menu */
+function buildMenu(){$('mh').textContent=`${PLAYER} 엔지니어님, 어떤 발전기부터 돌려 볼까요?`;const C=$('cards');C.textContent='';
+LABS.forEach((L,i)=>{const b=document.createElement('button');b.className='lc';b.style.animationDelay=(i*.08)+'s';
+const c=document.createElement('canvas');c.width=600;c.height=340;const sm=document.createElement('small');sm.textContent=L.k;const t=document.createElement('b');t.textContent=L.name;const p=document.createElement('p');p.textContent=L.desc;
+const pg=document.createElement('div');pg.className='pg';L.ms.forEach((_,k)=>{const d=document.createElement('i');if(G.done[L.id].includes(k))d.className='on';pg.append(d);});const ps=document.createElement('span');ps.textContent=`${G.done[L.id].length}/${L.ms.length}`;pg.append(ps);
+b.append(c,sm,t,p,pg);if(labDone(L.id)){const bd=document.createElement('span');bd.className='badge';bd.textContent='✓ 완료';b.append(bd);}
+b.addEventListener('click',()=>{audio();SFX.click();openLab(L.id);});C.append(b);drawIcon(c,L.id);});
+const n=LABS.filter(l=>labDone(l.id)).length;$('certb').disabled=n<4;$('mprog').textContent=`완료한 실험 ${n} / 4`;}
+$('homeb').addEventListener('click',()=>{SFX.click();goTitle();});
+$('certb').addEventListener('click',()=>{SFX.lab();showCert();});
+function goTitle(){M=null;show('title');for(const id of ['cert','ldone'])$(id).classList.add('hide');nmEl.value='';PLAYER='';CUR=null;renderCounts();fetchCounts();}
+function showCert(){$('cname').textContent=PLAYER;const d=new Date();$('cdate').textContent=`${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`;$('cert').classList.remove('hide');recordProgress();}
+$('cmenu').addEventListener('click',()=>{$('cert').classList.add('hide');toMenu();});$('chome').addEventListener('click',()=>{$('cert').classList.add('hide');goTitle();});
+
+/* ======================= lab UI ======================= */
+let CUR_LAB=null;
+function openLab(id){CUR_LAB=LABS.find(l=>l.id===id);M=newM(id);if(id!=='far'){M.rh=44;}if(id==='comp'){M.fsw=true;M.cm='off';}
+show('lab');$('ltitle').innerHTML=`<small>${CUR_LAB.k}</small>${CUR_LAB.name}`;$('feed').textContent='';buildCtrl();buildMeters();updMission();
+note(id==='far'?'far_intro':id==='shunt'?'sh_intro':id==='series'?'se_intro':'co_intro',true);if(id!=='far')setTimeout(()=>M&&note('gen_E'),300);}
+$('tolist').addEventListener('click',()=>{SFX.click();toMenu();});
+$('snd').addEventListener('click',()=>{muted=!muted;$('snd').textContent=muted?'🔇':'🔊';if(MG)MG.gain.value=muted?0:.85;});
+function note(key,force){if(!M)return;if(G.seen[key]&&!force)return;G.seen[key]=1;const [k,t,p,f]=NOTES[key];const d=document.createElement('div');d.className='nt new';
+d.innerHTML=`<small>${k}</small><b>${t}</b><p>${p}</p>${f?`<div class="f">${f}</div>`:''}`;const F=$('feed');for(const o of F.querySelectorAll('.nt.new'))o.classList.remove('new');F.prepend(d);while(F.children.length>8)F.lastChild.remove();F.scrollTop=0;if(!force)SFX.note();}
+function updMission(){const L=CUR_LAB,D=G.done[L.id];const dots=$('mdots');dots.textContent='';const lab=document.createElement('span');lab.textContent='미션';dots.append(lab);
+const nx=L.ms.findIndex((_,i)=>!D.includes(i));L.ms.forEach((_,i)=>{const d=document.createElement('i');d.className=D.includes(i)?'on':i===nx?'cur':'';dots.append(d);});
+const mis=$('mis');if(nx<0){mis.classList.add('done');$('misk').textContent='ALL CLEAR';$('mist').textContent='모든 미션 완료! 자유롭게 더 실험해 보세요.';}else{mis.classList.remove('done');$('misk').textContent=`MISSION ${nx+1} / ${L.ms.length}`;$('mist').textContent=L.ms[nx][0];}
+hint(nx);}
+function toast(s){const t=$('toast');t.textContent=s;t.classList.remove('hide');t.style.animation='none';void t.offsetWidth;t.style.animation='';clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hide'),2600);}
+function checkMissions(){const L=CUR_LAB,D=G.done[L.id];const nx=L.ms.findIndex((_,i)=>!D.includes(i));if(nx<0)return;
+if(L.ms[nx][1](M)){D.push(nx);SFX.mission();toast(`✓ 미션 ${nx+1} 완료!`);updMission();recordProgress();
+if(labDone(L.id))setTimeout(()=>labComplete(L),1200);}}
+const DONE_TXT={far:['원리를 손에 쥐었어요','자속을 끊으면 전압이 생기고, 정류자가 그것을 직류로 바꿉니다. 이제 이 원리로 진짜 발전기를 돌려 볼 차례예요.'],
+shunt:['스스로 일어서는 발전기','8 V의 잔류 자기에서 220 V를 세웠어요. 작은 씨앗을 되먹임으로 키우는 것, 그것이 자여자 발전기의 마법이에요.'],
+series:['부하가 곧 힘','부하가 늘수록 강해지는 발전기를 직접 확인했어요. 직권 계자의 성질은 직권 전동기의 큰 기동 토크와도 이어집니다.'],
+comp:['전압을 지키는 기술','분권과 직권을 섞어 부하가 변해도 흔들리지 않는 전압을 만들었어요. 엔지니어링은 결국 이런 균형을 찾는 일입니다.']};
+function labComplete(L){if(!M||M.lab!==L.id)return;SFX.lab();const n=LABS.filter(l=>labDone(l.id)).length;$('dbdg').textContent=n===4?'🎓':'🏅';$('dh').textContent=DONE_TXT[L.id][0];
+$('dp').textContent=DONE_TXT[L.id][1]+(n===4?` 네 가지 실험을 모두 마쳤어요. 수료증을 받으세요, ${PLAYER} 엔지니어님!`:'');
+const nextL=LABS.find(l=>!labDone(l.id));$('dnext').textContent=n===4?'🎓 수료증 받기':'다음 실험 →';$('dnext').onclick=()=>{$('ldone').classList.add('hide');if(n===4){toMenu();showCert();}else openLab(nextL.id);};
+$('dstay').onclick=()=>$('ldone').classList.add('hide');$('ldone').classList.remove('hide');}
+function hint(nx){for(const e of document.querySelectorAll('#ctrl .hint'))e.classList.remove('hint');if(!M||nx<0)return;const h={far:['rpm','slow','B','commut','coils'],shunt:['rpm','fsw','rh','lamps','rev'],series:['rpm','lamps','lamps'],comp:['cm','cm','cm']}[M.lab][nx];
+const el=document.querySelector(`#ctrl [data-h="${h}"]`);if(el&&el.tagName!=='INPUT')el.classList.add('hint');}
+
+/* controls */
+function slider(lbl,key,min,max,step,fmt,h){return `<div class="cg${h==='w'?' w':''}"><label>${lbl}<b id="v_${key}">${fmt(M[key])}</b></label><input type="range" id="s_${key}" data-h="${key}" min="${min}" max="${max}" step="${step}" value="${M[key]}"></div>`;}
+function buildCtrl(){const c=$('ctrl');const L=M.lab;let h='';
+const rpmF=v=>Math.round(v)+' rpm';
+if(L==='far'){h+=slider('① 회전 속도 (단면을 끌어도 돌아가요)','rpmT',0,1200,10,rpmF,'w');
+h+=slider('② 자속 밀도 B','B',.1,1,.05,v=>(+v).toFixed(2)+' T');
+h+=`<div class="cg"><span>③ 슬로모션</span><button class="tg" id="t_slow" data-h="slow">천천히 보기</button></div>`;
+h+=`<div class="cg"><span>④ 출력 방식</span><div class="seg" data-h="commut"><button id="o_ac">슬립링 (교류)</button><button id="o_dc">정류자 (직류)</button></div></div>`;
+h+=`<div class="cg"><span>⑤ 코일 수</span><div class="seg" id="cs" data-h="coils">${[1,2,4,12].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div></div>`;}
+else{h+=slider('원동기 회전 속도','rpmT',0,1800,10,rpmF,'w');
+if(L==='shunt'){h+=`<div class="cg"><span>계자 스위치</span><button class="tg" id="t_fsw" data-h="fsw">열림</button></div>`;
+h+=`<div class="cg"><span>계자 결선</span><button class="tg on" id="t_rev" data-h="rev">정방향</button></div>`;
+h+=slider('계자 저항기 R','rh',0,150,1,v=>Math.round(v)+' Ω');h+=`<div class="cg"><span>계자 회로 R_f / 임계 R_c</span><div class="ro" id="ro_rf">—</div></div>`;}
+if(L==='comp'){h+=slider('계자 저항기 R','rh',0,150,1,v=>Math.round(v)+' Ω');
+h+=`<div class="cg"><span>직권 계자</span><div class="seg" data-h="cm"><button data-m="off">끄기</button><button data-m="cum">가동</button><button data-m="diff">차동</button></div></div>`;
+h+=slider('분류기 (직권 계자 세기)','cs',0,.045,.001,v=>Math.round(v/.045*100)+' %');h+=`<div class="cg"><span>전압 변동률 ε (예상)</span><div class="ro" id="ro_reg">—</div></div>`;}
+h+=`<div class="cg w"><span>부하 (램프 1개 = 220 V · 1 kW)</span><div class="stp" data-h="lamps"><button id="l_m">−</button><b id="l_n">0개</b><button id="l_p">+</button><div class="lamps" id="l_v">${'<i></i>'.repeat(12)}</div></div></div>`;}
+c.innerHTML=h;
+const bind=(id,key,cb)=>{const e=$(id);if(e)e.addEventListener('input',()=>{M[key]=+e.value;const v=$('v_'+key);if(v)v.textContent=e.previousElementSibling.lastChild.textContent;cb&&cb();refreshCtrl();});};
+bind('s_rpmT','rpmT');bind('s_B','B');bind('s_rh','rh');bind('s_cs','cs');
+const tg=(id,fn)=>{const e=$(id);if(e)e.addEventListener('click',()=>{audio();fn();refreshCtrl();});};
+tg('t_slow',()=>{M.slow=!M.slow;SFX.click();});tg('t_fsw',()=>{M.fsw=!M.fsw;SFX.sw(M.fsw);if(M.fsw&&M.lab==='shunt'&&!M.rev&&M.rpm>1000)SFX.build();});tg('t_rev',()=>{M.rev=!M.rev;SFX.sw(true);if(M.rev)note('sh_rev');});
+tg('o_ac',()=>{M.commut=false;if(M.coils>1)M.coils=1;SFX.click();note('far_ac');});tg('o_dc',()=>{M.commut=true;SFX.click();note('far_comm');});
+for(const b of c.querySelectorAll('#cs button'))b.addEventListener('click',()=>{audio();M.coils=+b.dataset.n;if(M.coils>1&&!M.commut){M.commut=true;note('far_comm');}if(M.coils>1)note('far_coils');SFX.click();refreshCtrl();});
+for(const b of c.querySelectorAll('[data-m]'))b.addEventListener('click',()=>{audio();M.cm=b.dataset.m;SFX.sw(true);if(M.cm==='cum')note('co_cum');if(M.cm==='diff')note('co_diff');refreshCtrl();});
+tg('l_m',()=>{M.lamps=Math.max(0,M.lamps-1);SFX.click();});tg('l_p',()=>{M.lamps=Math.min(12,M.lamps+1);SFX.click();});
+for(const e of c.querySelectorAll('input[type=range]'))e.addEventListener('pointerdown',()=>audio());
+refreshCtrl();}
+function refreshCtrl(){if(!M)return;const q=id=>$(id);
+for(const k of ['rpmT','B','rh','cs']){const s=q('s_'+k);if(s&&document.activeElement!==s)s.value=M[k];}
+if(q('v_rpmT'))q('v_rpmT').textContent=Math.round(M.rpmT)+' rpm';if(q('v_B'))q('v_B').textContent=M.B.toFixed(2)+' T';if(q('v_rh'))q('v_rh').textContent=Math.round(M.rh)+' Ω';if(q('v_cs'))q('v_cs').textContent=Math.round(M.cs/.045*100)+' %';
+if(q('t_slow'))q('t_slow').classList.toggle('on',M.slow);
+if(q('t_fsw')){q('t_fsw').classList.toggle('on',M.fsw);q('t_fsw').textContent=M.fsw?'닫힘 (여자)':'열림';}
+if(q('t_rev')){q('t_rev').classList.toggle('on',!M.rev);q('t_rev').textContent=M.rev?'⚠ 역방향':'정방향';}
+if(q('o_ac')){q('o_ac').classList.toggle('on',!M.commut);q('o_dc').classList.toggle('on',M.commut);}
+for(const b of document.querySelectorAll('#cs button'))b.classList.toggle('on',+b.dataset.n===M.coils);
+for(const b of document.querySelectorAll('[data-m]'))b.classList.toggle('on',b.dataset.m===M.cm);
+if(q('l_n')){q('l_n').textContent=M.lamps+'개';[...q('l_v').children].forEach((e,i)=>e.classList.toggle('on',i<M.lamps));}
+if(M.lab==='comp'){M.V0=steady(M,0);M.Vn=steady(M,10);M.reg=M.Vn>1?(M.V0-M.Vn)/M.Vn*100:99;const r=q('ro_reg');if(r){const s=M.reg;r.innerHTML=`<b>${s>99?'> 99':(s>=0?'+':'')+s.toFixed(1)} %</b> · ${M.cm==='off'?'분권':M.cm==='diff'?'차동':Math.abs(s)<3?'평복권 ✓':s>0?'부족 복권':'과복권'}`;}}
+}
+function buildMeters(){const m=$('mt');const L=M.lab;const list=L==='far'?[['e','출력 전압 e','V'],['emax','최대 전압','V'],['rpm','회전 속도','rpm'],['B','자속 밀도','T'],['ripple','맥동률','%']]:
+[['E','유도 기전력 E','V'],['V','단자 전압 V','V'],['Ia','전기자 전류 Iₐ','A'],...(L==='series'?[]:[['If','계자 전류 I_f','A']]),['IL','부하 전류 I_L','A'],['P','출력','kW'],['rpm','회전 속도','rpm']];
+m.innerHTML=list.map(([k,l,u])=>`<div class="mc"><small>${l}</small><b id="m_${k}">0</b><span>${u}</span></div>`).join('');}
+function updMeters(){const s=(k,v)=>{const e=$('m_'+k);if(e)e.textContent=v;};if(M.lab==='far'){s('e',M.ef.toFixed(1));s('emax',M.efMax.toFixed(0));s('rpm',Math.round(M.rpm));s('B',M.B.toFixed(2));s('ripple',M.commut?Math.round((1-Math.cos(Math.PI/2/M.coils))*100):'—');return;}
+const rf=$('ro_rf');if(rf)rf.innerHTML=`<b>${Math.round(P.Rfc+M.rh)} Ω</b> / ${Math.round(RC)} Ω ${P.Rfc+M.rh>RC?'⚠ 초과':''}`;s('E',M.E.toFixed(1));s('V',M.V.toFixed(1));s('Ia',M.Ia.toFixed(1));s('If',M.If.toFixed(2));s('IL',M.IL.toFixed(1));s('P',(M.V*M.IL/1000).toFixed(2));s('rpm',Math.round(M.rpm));}
+
+/* ======================= simulation tick ======================= */
+function tick(dt){if(!M)return;DT=dt;M.t+=dt;
+M.rpm+=(M.rpmT-M.rpm)*Math.min(1,dt*(M.lab==='far'?6:1.6));if(Math.abs(M.rpm-M.rpmT)<.5)M.rpm=M.rpmT;
+if(M.lab==='far'){farStep(dt);}else{const sub=6;for(let i=0;i<sub;i++)genStep(M,dt/sub);
+M.thv+=TAU*(M.rpm/1500*.55)*dt;
+M.dV=(M.V-M.lastV)/dt;M.lastV=M.V;M.steadyT=Math.abs(M.dV)<3?M.steadyT+dt:0;
+if(M.V>180)M.hist.high=1;
+/* graph trails */
+if(M.t-(M.hist.tr||0)>.06){M.hist.tr=M.t;
+if(M.lab==='shunt'){M.trailA.push([M.If,M.E]);if(M.trailA.length>260)M.trailA.shift();}
+if(M.lab==='series'){M.trailA.push([M.Ia,M.E]);if(M.trailA.length>260)M.trailA.shift();}}
+if(M.steadyT>.6&&M.rpm>1300){const key=M.lab==='comp'?M.cm:'x';const arr=M.lab==='comp'?M.trailC[key]:M.trailB;const p=[M.IL,M.V];const ex=arr.findIndex(q=>Math.abs(q[0]-p[0])<.6);if(ex>=0)arr[ex]=p;else arr.push(p);arr.sort((a,b)=>a[0]-b[0]);}
+genNotes();}
+checkMissions();updMeters();}
+function genNotes(){const L=M.lab;
+if(L==='shunt'){if(M.rpm>1000&&!M.fsw&&M.V>3)note('sh_res');if(M.fsw&&M.V>40&&M.dV>15&&!M.rev)note('sh_build');if(M.rh>95&&M.fsw)note('sh_crit');if(M.lamps>=3&&M.fsw&&M.V>100)note('sh_load');if(M.fsw&&!M.rev&&M.rpm>200&&M.rpm<900&&M.rh<60&&M.V<40&&M.steadyT>1)note('sh_speed');}
+if(L==='series'){if(M.lamps===0&&M.rpm>1300)note('se_noload');if(M.lamps>0&&M.lamps<3&&M.rpm>1300&&M.steadyT>.8&&M.V<100)note('se_crit');if(M.V>150&&M.lamps>0)note('se_rise');if(M.lamps>=9&&M.V>150)note('se_sat');}
+if(L==='comp'){if(M.cm==='cum'&&Math.abs(M.reg)<3&&M.lamps>=10&&M.steadyT>1)note('co_flat');}
+if(M.hist.v&&M.V<M.hist.v*.5&&M.hist.v>150&&M.fsw)SFX.collapse();M.hist.v=M.V>(M.hist.v||0)?M.V:M.hist.v*.995;}
+/* principle lab: rotating coil(s) in a uniform field */
+function farStep(dt){const ts=M.slow?.22:1;let w;
+if(M.drag){w=M.drag.w;M.drag.w*=.85;}else w=TAU*(M.rpm/60)*.085*ts;
+M.th+=w*dt;const rpmEq=Math.abs(w)/TAU/.085/ts*60;
+const Emax=2*50*M.B*.3*.1*(TAU*rpmEq/60);  /* 2·N·B·l·r·ω, N=50 turns, l=0.3 m, r=0.1 m */
+let e;if(!M.commut)e=Emax*Math.sin(M.th);else{let m=0;for(let k=0;k<M.coils;k++)m=Math.max(m,Math.abs(Math.sin(M.th+k*Math.PI/M.coils)));e=Emax*m;}
+M.ef=e;M.efMax=Math.max(M.efMax*.999,Math.abs(e));M.rpmShow=rpmEq;if(M.drag)M.rpm=rpmEq;
+M.scope.push([M.t,e]);while(M.scope.length&&M.t-M.scope[0][0]>(M.slow?6:2.4))M.scope.shift();
+if(Math.abs(e)>5)note('far_first');if(M.slow&&rpmEq>20)note('far_zero');if(M.efMax>60)note('far_bv');if(rpmEq>20&&M.t>6)note('far_rh');}
+/* drag the cross-section to spin the coil by hand */
+const MC={x:320,y:330};
+const toStage=e=>{const r=stage.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];};
+cv.addEventListener('pointerdown',e=>{if(!M||G.scr!=='lab'||M.lab!=='far')return;const [x,y]=toStage(e);if(Math.hypot(x-MC.x,y-MC.y)>240)return;audio();M.drag={a:Math.atan2(y-MC.y,x-MC.x),w:0,t:now()};M.rpmT=0;cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!M||!M.drag)return;const [x,y]=toStage(e);const a=Math.atan2(y-MC.y,x-MC.x);let d=a-M.drag.a;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;const t=now(),dtt=Math.max(.008,t-M.drag.t);M.drag.w=lerp(M.drag.w,d/dtt,.5);M.drag.a=a;M.drag.t=t;});
+const endDrag=()=>{if(M&&M.drag){const w=M.drag.w;M.drag=null;M.rpmT=clamp(Math.abs(w)/TAU/.085/(M.slow?.22:1)*60,0,1200);M.rpm=M.rpmT;refreshCtrl();}};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+
+/* ======================= drawing ======================= */
+function panel(x,y,w,h,title){ctx.fillStyle='#0a1430cc';rr(x,y,w,h,18);ctx.fill();ctx.strokeStyle='#ffffff18';ctx.lineWidth=1;rr(x+.5,y+.5,w-1,h-1,18);ctx.stroke();if(title)txt(title,x+16,y+24,13,'#9fb0d0','left',900);}
+/* cross-section: stator, poles, flux, rotor with conductors, commutator and brushes */
+function drawMachine(cx,cy,S,opts){
+const {th,phi,glowF,glowS,conds,lab,emf,single,coils}=opts;
+const Ry=230*S,Rp=150*S,Rr=112*S;
+ctx.save();
+/* yoke */
+const yg=ctx.createRadialGradient(cx,cy,Ry-30*S,cx,cy,Ry+16*S);yg.addColorStop(0,'#3a4458');yg.addColorStop(1,'#1c2333');ctx.fillStyle=yg;circ(cx,cy,Ry+14*S);ctx.fill();ctx.fillStyle='#070d1f';circ(cx,cy,Ry-14*S);ctx.fill();
+/* poles: N left, S right */
+for(const sd of [-1,1]){const isN=sd<0,col=isN?'#ff5a5a':'#4d8dff';
+ctx.fillStyle='#4a5468';ctx.beginPath();ctx.moveTo(cx+sd*(Ry-12*S),cy-44*S);ctx.lineTo(cx+sd*(Rp+18*S),cy-44*S);ctx.lineTo(cx+sd*(Rp+18*S),cy+44*S);ctx.lineTo(cx+sd*(Ry-12*S),cy+44*S);ctx.fill();
+ctx.beginPath();ctx.arc(cx,cy,Rp-6*S,isN?Math.PI-.62:-.62,isN?Math.PI+.62:.62);ctx.arc(cx,cy,Rp+20*S,isN?Math.PI+.5:.5,isN?Math.PI-.5:-.5,true);ctx.closePath();ctx.fillStyle='#5a6478';ctx.fill();
+ctx.fillStyle=col;ctx.globalAlpha=.9;rr(cx+sd*(Rp+22*S)-(isN?0:0)-(sd<0?0:0)+(sd<0?-28*S:6*S),cy-16*S,22*S,32*S,6*S);ctx.fill();ctx.globalAlpha=1;
+txt(isN?'N':'S',cx+sd*(Rp+33*S)-(sd<0?2*S:-6*S),cy+8*S,22*S,'#fff','center',900);
+/* field coils (copper), glowing with field current */
+const cw=26*S;for(const vy of [-1,1]){const y0=cy+vy*(44*S)+(vy<0?-cw:0);
+const g=ctx.createLinearGradient(0,y0,0,y0+cw);g.addColorStop(0,'#b8662a');g.addColorStop(.5,'#f0a050');g.addColorStop(1,'#a0521c');ctx.fillStyle=g;rr(cx+sd*(Rp+24*S)-(sd<0?(Ry-Rp-40*S):0),y0,(Ry-Rp-40*S),cw,5*S);ctx.fill();
+ctx.strokeStyle='rgba(60,25,5,.5)';ctx.lineWidth=1;for(let k=1;k<6;k++){const xx=cx+sd*(Rp+24*S)-(sd<0?(Ry-Rp-40*S):0)+k*(Ry-Rp-40*S)/6;ctx.beginPath();ctx.moveTo(xx,y0+2);ctx.lineTo(xx,y0+cw-2);ctx.stroke();}
+if(glowS>0){ctx.fillStyle=`rgba(95,212,255,${.25+.5*glowS})`;rr(cx+sd*(Rp+24*S)-(sd<0?(Ry-Rp-40*S):0),y0+(vy<0?-8*S:cw),(Ry-Rp-40*S),8*S,3*S);ctx.fill();}
+if(glowF>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowColor='#ff9a3c';ctx.shadowBlur=18*glowF;ctx.fillStyle=`rgba(255,150,60,${.45*glowF})`;rr(cx+sd*(Rp+24*S)-(sd<0?(Ry-Rp-40*S):0),y0,(Ry-Rp-40*S),cw,5*S);ctx.fill();ctx.restore();}}}
+/* flux lines from N (left) to S (right) through the rotor */
+const nl=Math.round(2+phi*9);ctx.save();ctx.lineWidth=2*S;ctx.setLineDash([10*S,8*S]);ctx.lineDashOffset=-now()*40*S;
+for(let i=0;i<nl;i++){const k=nl===1?0:(i/(nl-1))*2-1,y=cy+k*58*S;ctx.strokeStyle=`rgba(150,200,255,${.18+.55*phi})`;ctx.beginPath();ctx.moveTo(cx-Rp+4*S,y);ctx.bezierCurveTo(cx-Rr*.4,y+k*10*S,cx+Rr*.4,y+k*10*S,cx+Rp-4*S,y);ctx.stroke();}
+ctx.setLineDash([]);ctx.restore();
+/* rotor */
+const rg=ctx.createRadialGradient(cx-20*S,cy-20*S,10,cx,cy,Rr);rg.addColorStop(0,'#5d6880');rg.addColorStop(1,'#2a3244');ctx.fillStyle=rg;circ(cx,cy,Rr);ctx.fill();
+ctx.strokeStyle='#ffffff22';ctx.lineWidth=1;circ(cx,cy,Rr);ctx.stroke();
+/* neutral axis */
+ctx.setLineDash([6*S,6*S]);ctx.strokeStyle='#ffffff40';ctx.beginPath();ctx.moveTo(cx,cy-Ry+20*S);ctx.lineTo(cx,cy+Ry-20*S);ctx.stroke();ctx.setLineDash([]);
+/* conductors */
+const list=[];
+if(single){for(let c=0;c<coils;c++){const a=th+c*Math.PI/coils;list.push({a,coil:c,side:0},{a:a+Math.PI,coil:c,side:1});}}
+else for(let k=0;k<conds;k++)list.push({a:th+k*TAU/conds});
+if(single){ctx.lineWidth=2.5*S;for(let c=0;c<coils;c++){const a=th+c*Math.PI/coils;const x1=cx+Math.cos(a)*(Rr-16*S),y1=cy+Math.sin(a)*(Rr-16*S),x2=cx-Math.cos(a)*(Rr-16*S),y2=cy-Math.sin(a)*(Rr-16*S);ctx.strokeStyle=c===0?'#e8913acc':'#e8913a66';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}}
+for(const o of list){const x=cx+Math.cos(o.a)*(Rr-16*S),y=cy+Math.sin(o.a)*(Rr-16*S);
+const cut=-Math.cos(o.a);  /* + under the S pole side (right) */
+const k=Math.abs(Math.cos(o.a))*Math.min(1,emf);
+if(k>.02){ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(x,y,1,x,y,26*S);g.addColorStop(0,`rgba(255,180,80,${.9*k})`);g.addColorStop(1,'rgba(255,140,40,0)');ctx.fillStyle=g;circ(x,y,26*S);ctx.fill();ctx.restore();}
+ctx.fillStyle=k>.05?'#ffcf8a':'#c9a27a';circ(x,y,9*S);ctx.fill();ctx.strokeStyle='#3a2410';ctx.lineWidth=1.5*S;circ(x,y,9*S);ctx.stroke();
+if(k>.05){ctx.strokeStyle='#3a1a05';ctx.fillStyle='#3a1a05';ctx.lineWidth=2*S;if(cut<0){ctx.beginPath();ctx.moveTo(x-5*S,y-5*S);ctx.lineTo(x+5*S,y+5*S);ctx.moveTo(x+5*S,y-5*S);ctx.lineTo(x-5*S,y+5*S);ctx.stroke();}else{circ(x,y,2.6*S);ctx.fill();}}
+if(single&&o.coil===0&&opts.vel>0){/* velocity and the component that cuts the flux */
+const tx=-Math.sin(o.a),ty=Math.cos(o.a),L=46*S*Math.min(1,opts.vel);ctx.strokeStyle='#ffffff99';ctx.lineWidth=2*S;arrow(x,y,x+tx*L,y+ty*L);
+const vp=ty*L;ctx.strokeStyle='#ff7a1a';ctx.lineWidth=4*S;if(Math.abs(vp)>3)arrow(x,y,x,y+vp);}}
+/* commutator + brushes */
+const Rc=34*S;ctx.fillStyle='#1a2030';circ(cx,cy,Rc+4*S);ctx.fill();
+const seg=single?(opts.commut?2*coils:0):conds;
+if(seg){for(let k=0;k<seg;k++){const a0=th+k*TAU/seg+.06,a1=th+(k+1)*TAU/seg-.06;ctx.fillStyle='#c98a3a';ctx.beginPath();ctx.arc(cx,cy,Rc,a0,a1);ctx.arc(cx,cy,Rc-12*S,a1,a0,true);ctx.closePath();ctx.fill();}}
+else{ctx.strokeStyle='#c98a3a';ctx.lineWidth=6*S;circ(cx,cy,Rc-4*S);ctx.stroke();ctx.lineWidth=4*S;circ(cx,cy,Rc-16*S);ctx.stroke();}
+ctx.fillStyle='#262c3a';circ(cx,cy,10*S);ctx.fill();
+for(const sd of [-1,1]){ctx.fillStyle='#2b2b2b';rr(cx-9*S,cy+sd*(Rc+2*S)-(sd<0?20*S:0),18*S,20*S,3*S);ctx.fill();txt(sd<0?'+':'−',cx+20*S,cy+sd*(Rc+12*S)+5*S,14*S,sd<0?'#ff9a8a':'#9ac4ff','left',900);}
+ctx.restore();}
+function arrow(x1,y1,x2,y2){const a=Math.atan2(y2-y1,x2-x1),h=8;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-h*Math.cos(a-.5),y2-h*Math.sin(a-.5));ctx.lineTo(x2-h*Math.cos(a+.5),y2-h*Math.sin(a+.5));ctx.closePath();ctx.fillStyle=ctx.strokeStyle;ctx.fill();}
+
+/* circuit helpers */
+function wire(pts,I,col){ctx.strokeStyle=col||'#8aa0c8';ctx.lineWidth=3;ctx.lineJoin='round';ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
+if(Math.abs(I)>.05){let L=0;const seg=[];for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(l);L+=l;}
+const sp=Math.min(160,20+Math.abs(I)*6),gap=26,off=((now()*sp)%gap+gap)%gap;ctx.fillStyle='#ffd36b';
+for(let d=off;d<L;d+=gap){let r=I>0?d:L-d,i=0;while(i<seg.length-1&&r>seg[i]){r-=seg[i];i++;}const a=pts[i],b=pts[i+1],k=seg[i]?r/seg[i]:0;circ(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,3.2);ctx.fill();}}}
+function coilH(x1,x2,y,col,glow,n=6){const w=(x2-x1)/n;ctx.strokeStyle=col;ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(x1,y);for(let i=0;i<n;i++)ctx.arc(x1+w*i+w/2,y,w/2,Math.PI,0);ctx.stroke();if(glow>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowColor=col;ctx.shadowBlur=14*glow;ctx.globalAlpha=glow;ctx.stroke();ctx.restore();}}
+function coilV(x,y1,y2,col,glow,n=6){const h=(y2-y1)/n;ctx.strokeStyle=col;ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(x,y1);for(let i=0;i<n;i++)ctx.arc(x,y1+h*i+h/2,h/2,-Math.PI/2,Math.PI/2);ctx.stroke();if(glow>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowColor=col;ctx.shadowBlur=14*glow;ctx.globalAlpha=glow;ctx.stroke();ctx.restore();}}
+function resV(x,y1,y2,arrowOn){const n=6,h=(y2-y1)/n;ctx.strokeStyle='#cfd8ea';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x,y1);for(let i=0;i<n;i++)ctx.lineTo(x+(i%2?-10:10),y1+h*(i+.5));ctx.lineTo(x,y2);ctx.stroke();if(arrowOn){ctx.strokeStyle='#ff7a1a';ctx.lineWidth=2.5;arrow(x-22,y2+4,x+20,y1-4);}}
+function lamp(x,y,b){if(b>.02){ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(x,y,2,x,y,34);g.addColorStop(0,`rgba(255,220,120,${.85*b})`);g.addColorStop(1,'rgba(255,200,80,0)');ctx.fillStyle=g;circ(x,y,34);ctx.fill();ctx.restore();}
+ctx.fillStyle=b>.02?`rgb(255,${Math.round(200+40*b)},${Math.round(90+80*b)})`:'#2a3550';circ(x,y,12);ctx.fill();ctx.strokeStyle='#cfd8ea';ctx.lineWidth=2;circ(x,y,12);ctx.stroke();ctx.beginPath();ctx.moveTo(x-8,y-8);ctx.lineTo(x+8,y+8);ctx.moveTo(x+8,y-8);ctx.lineTo(x-8,y+8);ctx.stroke();}
+function meter(x,y,l,v){ctx.fillStyle='#0a1631';circ(x,y,20);ctx.fill();ctx.strokeStyle='#5fd4ff';ctx.lineWidth=2.5;circ(x,y,20);ctx.stroke();txt(l,x,y+6,16,'#5fd4ff','center',900);if(v!=null)txt(v,x,y+40,13,'#cfe0ff','center',700,MONO);}
+function armSym(x,y,E){ctx.fillStyle='#14254b';circ(x,y,34);ctx.fill();ctx.strokeStyle='#e8913a';ctx.lineWidth=3;circ(x,y,34);ctx.stroke();txt('A',x,y+8,24,'#fff','center',900);ctx.fillStyle='#555';ctx.fillRect(x-10,y-42,20,10);ctx.fillRect(x-10,y+32,20,10);txt('전기자',x-48,y+5,13,'#9fb0d0','right');if(E!=null)txt(`E ${E.toFixed(0)}V`,x+44,y+5,13,'#ffd36b','left',700,MONO);}
+function switchS(x,y1,y2,closed){ctx.strokeStyle='#cfd8ea';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y1);ctx.lineTo(x,y1+10);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y2);ctx.lineTo(x,y2-10);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y2-10);ctx.lineTo(closed?x:x+22,y1+10+(closed?0:6));ctx.stroke();ctx.fillStyle='#cfd8ea';circ(x,y1+10,3.5);ctx.fill();circ(x,y2-10,3.5);ctx.fill();}
+
+function drawCircuit(){const L=M.lab;panel(648,134,940,334,L==='far'?'측정 회로 · 코일 → 슬립링/정류자 → 브러시 → 전압계':'등가 회로 · 전류의 흐름 (노란 점)');
+if(L==='far'){drawFarCircuit();return;}
+const ax=760,ay=300,top=180,bot=430,Ia=M.Ia,If=M.If,IL=M.IL,vb=M.V/220;
+const lampX0=1180,dx=33;
+armSym(ax,ay,M.E);
+if(L==='series'){/* armature → series field → load → back */
+wire([[ax,ay-42],[ax,top],[860,top]],Ia);coilH(860,1000,top,'#5fd4ff',clamp(Ia/45,0,1));txt('직권 계자',930,top-22,13,'#5fd4ff','center',900);
+wire([[1000,top],[1100,top]],Ia);meter(1100,top,'A',IL.toFixed(1)+'A');wire([[1120,top],[lampX0+dx*11,top]],Ia);wire([[ax,ay+42],[ax,bot],[lampX0+dx*11,bot]],-Ia);}
+else{wire([[ax,ay-42],[ax,top],[900,top]],Ia);
+const sx=920;wire([[sx,top],[sx,212]],If);coilV(sx,212,292,'#ff9a3c',clamp(Math.abs(If)/2.4,0,1));txt('분권 계자',sx-16,256,13,'#ff9a3c','right',900);
+if(M.rev){txt('⇄ 역방향',sx+18,232,12,'#ff8a7a','left',900);}
+resV(sx,300,352,true);txt(`R ${Math.round(M.rh)}Ω`,sx+18,334,12,'#cfd8ea','left',700,MONO);
+switchS(sx,356,400,M.fsw);wire([[sx,400],[sx,bot]],If);meter(sx+46,380,'A',If.toFixed(2)+'A');
+wire([[900,top],[sx,top]],Ia);
+let xr=sx;
+if(L==='comp'){const on=M.cm!=='off';wire([[sx,top],[980,top]],IL+0.0001);coilH(980,1080,top,on?(M.cm==='diff'?'#5fd4ff':'#ff7a1a'):'#46557a',on?clamp(IL/45,0,1):0);txt(on?(M.cm==='cum'?'직권 계자 (가동 +)':'직권 계자 (차동 −)'):'직권 계자 (바이패스)',1030,top-22,13,on?'#ffd1a8':'#7f90b2','center',900);
+if(!on){ctx.strokeStyle='#8aa0c8';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(980,top);ctx.lineTo(980,top-14);ctx.lineTo(1080,top-14);ctx.lineTo(1080,top);ctx.stroke();ctx.setLineDash([]);}xr=1080;}
+wire([[xr,top],[1110,top]],IL);meter(1120,top,'A',IL.toFixed(1)+'A');wire([[1140,top],[lampX0+dx*11,top]],IL);
+wire([[ax,ay+42],[ax,bot],[sx,bot]],-Ia);wire([[sx,bot],[lampX0+dx*11,bot]],-IL);}
+/* voltmeter across the terminals */
+ctx.strokeStyle='#5fd4ff55';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(1155,top);ctx.lineTo(1155,ay-20);ctx.moveTo(1155,ay+20);ctx.lineTo(1155,bot);ctx.stroke();ctx.setLineDash([]);meter(1155,ay,'V',M.V.toFixed(0)+'V');
+/* lamps */
+for(let i=0;i<12;i++){const x=lampX0+i*dx+20,on=i<M.lamps;ctx.strokeStyle=on?'#8aa0c8':'#33415f';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,ay-12);ctx.moveTo(x,ay+12);ctx.lineTo(x,bot);ctx.stroke();lamp(x,ay,on?clamp((M.V/220)**2,0,1.3):0);}
+txt('부하 램프',lampX0+200,bot+26,13,'#9fb0d0','center',900);
+/* prime mover */
+txt(`원동기 ${Math.round(M.rpm)} rpm →`,ax,bot+26,13,'#9fb0d0','center',700,MONO);}
+function drawFarCircuit(){const x0=760,y=300;
+/* coil box */
+ctx.fillStyle='#14254b';rr(x0-70,y-60,140,120,14);ctx.fill();ctx.strokeStyle='#e8913a';ctx.lineWidth=2;rr(x0-70,y-60,140,120,14);ctx.stroke();txt(`회전 코일 ×${M.coils}`,x0,y-30,15,'#fff','center',900);txt(M.commut?'정류자 → 직류':'슬립링 → 교류',x0,y+4,14,M.commut?'#ffd36b':'#5fd4ff','center',900);txt('N = 50회 · l = 0.3 m',x0,y+32,12,'#9fb0d0','center',700,MONO);
+const e=M.ef,I=e/20;wire([[x0+70,y-30],[960,y-30],[960,170],[1360,170],[1360,y-90]],I);wire([[x0+70,y+30],[960,y+30],[960,440],[1360,440],[1360,y+90]],-I);
+/* big analog voltmeter: zero in the centre so AC swings both ways */
+const mx=1200,my=310,R=118;ctx.fillStyle='#f4efe2';ctx.beginPath();ctx.arc(mx,my,R,Math.PI,0);ctx.lineTo(mx+R,my+28);ctx.lineTo(mx-R,my+28);ctx.closePath();ctx.fill();ctx.strokeStyle='#1b1b1b';ctx.lineWidth=2;ctx.stroke();
+for(let v=-150;v<=150;v+=25){const a=Math.PI*(1.5+v/150*.42),r1=R-12,r2=v%75===0?R-30:R-22;ctx.beginPath();ctx.moveTo(mx+Math.cos(a)*r1,my+Math.sin(a)*r1);ctx.lineTo(mx+Math.cos(a)*r2,my+Math.sin(a)*r2);ctx.stroke();if(v%75===0)txt(String(v),mx+Math.cos(a)*(R-44),my+Math.sin(a)*(R-44)+5,13,'#1b1b1b','center',700,MONO);}
+txt('V',mx,my-20,22,'#1b1b1b','center',900);const a=Math.PI*(1.5+clamp(e,-160,160)/150*.42);ctx.strokeStyle='#d6301f';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(mx,my+10);ctx.lineTo(mx+Math.cos(a)*(R-16),my+Math.sin(a)*(R-16));ctx.stroke();ctx.fillStyle='#1b1b1b';circ(mx,my+10,7);ctx.fill();
+txt(`${e>=0?'+':''}${e.toFixed(1)} V`,mx,my+62,22,'#ffd36b','center',700,MONO);
+lamp(1460,300,clamp(Math.abs(e)/120,0,1.2));txt('작은 램프',1460,346,12,'#9fb0d0');
+/* Fleming's right hand hint */
+txt('플레밍 오른손: 엄지=운동 · 검지=자속 · 중지=기전력',1118,456,12,'#9fb0d0','center',700);}
+
+/* graphs */
+function axes(x,y,w,h,xr,yr,xl,yl,ticksX,ticksY){ctx.strokeStyle='#ffffff14';ctx.lineWidth=1;for(const t of ticksX){const px=x+t/xr*w;ctx.beginPath();ctx.moveTo(px,y);ctx.lineTo(px,y+h);ctx.stroke();txt(String(t),px,y+h+16,11,'#7f90b2','center',700,MONO);}
+for(const t of ticksY){const py=y+h-t/yr*h;ctx.beginPath();ctx.moveTo(x,py);ctx.lineTo(x+w,py);ctx.stroke();txt(String(t),x-6,py+4,11,'#7f90b2','right',700,MONO);}
+ctx.strokeStyle='#9fb0d0';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+h);ctx.lineTo(x+w,y+h);ctx.stroke();txt(xl,x+w,y+h+30,12,'#9fb0d0','right',900);txt(yl,x+8,y+12,12,'#9fb0d0','left',900);}
+const P2=(x,y,w,h,xr,yr)=>(a,b)=>[x+clamp(a/xr,0,1.02)*w,y+h-clamp(b/yr,-.05,1.05)*h];
+function line(pts,col,lw=2.5,dash){if(pts.length<2)return;ctx.strokeStyle=col;ctx.lineWidth=lw;if(dash)ctx.setLineDash(dash);ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke();ctx.setLineDash([]);}
+function dot(p,col,r=7){ctx.save();ctx.shadowColor=col;ctx.shadowBlur=14;ctx.fillStyle=col;circ(p[0],p[1],r);ctx.fill();ctx.restore();ctx.fillStyle='#fff';circ(p[0],p[1],r*.4);ctx.fill();}
+function drawGraph(){const gx=648,gy=478,gw=460,gh=410;const L=M.lab;
+if(L==='far'){panel(gx,gy,gw,gh,'오실로스코프 · 출력 전압 e(t)');const x=gx+46,y=gy+44,w=gw-66,h=gh-90;ctx.fillStyle='#04121a';rr(x-6,y-6,w+12,h+12,8);ctx.fill();
+ctx.strokeStyle='#1f4a3a';ctx.lineWidth=1;for(let i=0;i<=10;i++){ctx.beginPath();ctx.moveTo(x+i*w/10,y);ctx.lineTo(x+i*w/10,y+h);ctx.stroke();}for(let i=0;i<=8;i++){ctx.beginPath();ctx.moveTo(x,y+i*h/8);ctx.lineTo(x+w,y+i*h/8);ctx.stroke();}
+ctx.strokeStyle='#3c8a6a';ctx.beginPath();ctx.moveTo(x,y+h/2);ctx.lineTo(x+w,y+h/2);ctx.stroke();
+const sc=Math.max(20,Math.ceil(Math.max(M.efMax,20)/20)*20),span=M.slow?6:2.4;txt(`+${sc}V`,x-8,y+10,11,'#3fd38a','right',700,MONO);txt(`−${sc}V`,x-8,y+h,11,'#3fd38a','right',700,MONO);txt('0',x-8,y+h/2+4,11,'#3fd38a','right',700,MONO);
+const pts=M.scope.map(([t,e])=>[x+w-(M.t-t)/span*w,y+h/2-e/sc*h/2]);ctx.save();ctx.shadowColor='#3fff9a';ctx.shadowBlur=10;line(pts,'#6dffb0',2.5);ctx.restore();
+txt(M.commut?(M.coils>1?'정류자 + 여러 코일 → 고른 직류':'정류자 → 맥동 직류 (한 방향)'):'슬립링 → 사인파 교류 (+/− 반복)',gx+gw/2,gy+gh-14,14,'#cfe0ff','center',900);return;}
+if(L==='comp'){panel(gx,gy,gw,gh,'외부 특성 곡선 · 단자 전압 V – 부하 전류 I_L');const x=gx+50,y=gy+44,w=gw-76,h=gh-100;axes(x,y,w,h,60,300,'I_L [A]','V [V]',[0,15,30,45,60],[0,100,200,300]);const p=P2(x,y,w,h,60,300);
+const V0=M.V0||220;ctx.fillStyle='#2fbf7122';const a=p(0,V0*1.03),b=p(60,V0*.97);ctx.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);txt('평복권 목표 ±3%',x+w-4,a[1]-6,11,'#7dffb0','right',900);
+/* predicted curve for the current settings */
+const pred=[];for(let n=0;n<=12;n+=2){const v=steady(M,n);pred.push(p(n?v/RLof(n):0,v));}if(M.fsw)line(pred,'#ffffff55',2,[6,6]);
+const col={off:'#9fb0d0',cum:'#ff9a3c',diff:'#5fd4ff'};for(const k of ['off','cum','diff']){const tr=M.trailC[k].map(q=>p(q[0],q[1]));line(tr,col[k],3);}
+dot(p(M.IL,M.V),col[M.cm]);
+txt('— 분권만',x+6,y+h+44,12,col.off,'left',900);txt('— 가동 복권',x+96,y+h+44,12,col.cum,'left',900);txt('— 차동 복권',x+206,y+h+44,12,col.diff,'left',900);txt('- - 예상',x+316,y+h+44,12,'#ffffff88','left',900);return;}
+/* shunt / series: top = magnetisation view, bottom = external characteristic */
+panel(gx,gy,gw,gh,null);
+const x=gx+52,w=gw-74;
+{const y=gy+44,h=160;
+if(L==='shunt'){txt('무부하 포화 곡선  E – I_f   &   계자 저항선',gx+16,gy+20,13,'#9fb0d0','left',900);axes(x,y,w,h,3,300,'I_f [A]','E [V]',[0,1,2,3],[0,100,200,300]);const p=P2(x,y,w,h,3,300);
+const c=[];for(let i=0;i<=60;i++){const If=i/20;c.push(p(If,occ((M.rev?-1:1)*If,M.rpm)));}line(c,'#ff9a3c',3);
+const Rf=P.Rfc+M.rh;line([p(0,0),p(Math.min(3,300/Rf),Math.min(3,300/Rf)*Rf)],'#5fd4ff',2.5);line([p(0,0),p(300/RC,300)],'#ffffff44',1.5,[5,5]);
+txt(`R_f = ${Math.round(Rf)} Ω`,p(Math.min(2.7,280/Rf),Math.min(2.7,280/Rf)*Rf)[0]+6,p(0,Math.min(2.7,280/Rf)*Rf)[1]+14,12,'#5fd4ff','left',900,MONO);txt('R_c',p(260/RC,260)[0]-6,p(0,260)[1],11,'#ffffff88','right',900,MONO);
+line(M.trailA.map(q=>p(q[0],q[1])),'#ffd36b88',2);dot(p(M.If,M.E),'#ffd36b',6);}
+else{txt('자화 곡선  E – I (직권)   &   부하선',gx+16,gy+20,13,'#9fb0d0','left',900);axes(x,y,w,h,60,300,'I [A]','E [V]',[0,20,40,60],[0,100,200,300]);const p=P2(x,y,w,h,60,300);
+const c=[];for(let i=0;i<=60;i++)c.push(p(i,occ((P.cser-.004)*i,M.rpm)));line(c,'#5fd4ff',3);
+if(M.lamps){const Rt=RLof(M.lamps)+P.Ra+P.RseS;line([p(0,0),p(Math.min(60,300/Rt),Math.min(60,300/Rt)*Rt)],'#ff9a3c',2.5);txt(`부하선 R = ${Rt.toFixed(1)} Ω`,x+w-4,y+14,12,'#ff9a3c','right',900,MONO);}
+line(M.trailA.map(q=>p(q[0],q[1])),'#ffd36b88',2);dot(p(M.Ia,M.E),'#ffd36b',6);}}
+{const y=gy+272,h=96;txt('외부 특성  V – I_L',gx+16,y-16,13,'#9fb0d0','left',900);axes(x,y,w,h,60,300,'I_L [A]','V',[0,15,30,45,60],[0,150,300]);const p=P2(x,y,w,h,60,300);
+line(M.trailB.map(q=>p(q[0],q[1])),L==='shunt'?'#ff9a3c':'#5fd4ff',3);dot(p(M.IL,M.V),'#ffd36b',6);}}
+function drawMachinePanel(){panel(8,72,632,512,M.lab==='far'?'단면도 · 도체가 자속을 끊는 모습 (끌어서 돌리기)':'단면도 · 2극 직류 발전기');
+const glowF=M.lab==='far'?M.B:clamp(Math.abs(M.If)/2.4,0,1),glowS=M.lab==='series'?clamp(M.Ia/45,0,1):M.lab==='comp'&&M.cm!=='off'?clamp(M.Ia/45,0,1)*(M.cs/.045):0;
+const emf=M.lab==='far'?clamp(M.rpmShow/600*M.B*2,0,1):clamp(M.E/220,0,1);
+drawMachine(MC.x,MC.y,1,{th:M.lab==='far'?M.th:M.thv,phi:M.lab==='far'?M.B:phiN(M),glowF,glowS,conds:12,lab:M.lab,emf,single:M.lab==='far',coils:M.coils,vel:M.lab==='far'?clamp(M.rpmShow/400,0,1):0,commut:M.commut});
+/* rotation arrow */
+ctx.strokeStyle='#ffffff55';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(MC.x,MC.y,262,-2.2,-1.2);ctx.stroke();const a=-1.2;arrow(MC.x+Math.cos(a-.08)*262,MC.y+Math.sin(a-.08)*262,MC.x+Math.cos(a)*262,MC.y+Math.sin(a)*262);
+txt('회전',MC.x+Math.cos(-1.7)*282,MC.y+Math.sin(-1.7)*282,12,'#9fb0d0');
+/* legend */
+const ly=576;txt('⊗ 들어가는 기전력   ⊙ 나오는 기전력   빛나는 도체 = 자속을 끊는 중',22,ly,12,'#9fb0d0','left',700);
+if(M.lab==='far')txt('주황 화살표 = 자속을 끊는 속도 성분 v·sinθ',620,ly,12,'#ff9a3c','right',700);
+else txt(`자속 Φ ${(phiN(M)*100).toFixed(0)} %`,620,ly,13,'#96c8ff','right',900,MONO);}
+
+/* title backdrop: a generator spinning on its own */
+let demoTh=0;
+function drawTitle(dt){demoTh+=dt*.9;ctx.save();ctx.globalAlpha=.95;drawMachine(1150,450,1.45,{th:demoTh,phi:.8,glowF:.7+.2*Math.sin(now()*2),glowS:0,conds:12,emf:1,single:false,coils:1});ctx.restore();
+ctx.strokeStyle='#ffffff10';ctx.lineWidth=1;for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}}
+function drawIcon(c,id){const g=c.getContext('2d');const o={th:.3,phi:.75,glowF:id==='series'?0:.8,glowS:id==='series'||id==='comp'?.8:0,conds:12,emf:1,single:id==='far',coils:id==='far'?1:1,vel:id==='far'?1:0,commut:id!=='far'};
+g.setTransform(1,0,0,1,0,0);g.fillStyle='#070d1f';g.fillRect(0,0,600,340);
+/* draw with the shared routine into the card canvas */
+const real=ctx;ctx=g;try{drawMachine(300,170,.62,o);}finally{ctx=real;}}
+/* main loop */
+let last=performance.now();
+function frame(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;
+ctx.setTransform(res,0,0,res,0,0);ctx.clearRect(0,0,W,H);
+if(G.scr==='title')drawTitle(dt);
+if(G.scr==='lab'&&M){tick(dt);drawMachinePanel();drawCircuit();drawGraph();}
+updAudio();requestAnimationFrame(frame);}
+window.__dg={G,get M(){return M},openLab,enter,toMenu,tick,LABS};
+show('title');requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
