@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AIES 체험자 관리</title>
+<style>
+:root{--navy:#0b1630;--panel:#0f1d3d;--line:#22345e;--ink:#f4f6fb;--mute:#9fb0d0;--or:#ff7a1a;--ok:#2fbf71;--cy:#5fd4ff;--bad:#e5484d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--navy);color:var(--ink);font:15px/1.5 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;word-break:keep-all}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 20px 60px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:20px}
+h1{margin:0;font-size:26px}h1 em{font-style:normal;color:var(--or)}
+#upd{color:var(--mute);font-size:13px;margin-left:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.set{display:grid;grid-template-columns:1fr 220px auto;gap:10px;align-items:end;margin-bottom:18px}
+.set label{display:block;font-size:12px;color:var(--mute);font-weight:700;margin-bottom:4px}
+input,select{width:100%;height:42px;border-radius:10px;border:1px solid #34508a;background:#0a1631;color:#fff;padding:0 12px;font:inherit}
+button{height:42px;border-radius:10px;border:0;padding:0 18px;background:var(--or);color:#1f0e00;font:inherit;font-weight:900;cursor:pointer}
+button.sec{background:#1b2c55;color:#fff;border:1px solid #34508a}
+#msg{margin:0 0 18px;padding:12px 16px;border-radius:12px;background:#ff7a1a1a;border:1px solid #ff7a1a55;display:none}
+#msg.err{background:#e5484d1a;border-color:#e5484d66}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi small{display:block;color:var(--mute);font-weight:700;font-size:13px}
+.kpi b{display:block;font-size:38px;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mute);font-size:13px}
+.kpi .z b{color:#ffd36b}.kpi .g b{color:var(--cy)}
+.row2{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:18px}
+h2{font-size:16px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+h2 select{width:auto;height:34px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:170px;padding-top:10px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.bars i{display:block;width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--or),#ff7a1a66);min-height:2px}
+.bars span{font-size:11px;color:var(--mute)}.bars em{font-style:normal;font-size:11px;color:#fff}
+#resl>div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.res b{font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.tools input{flex:1;min-width:180px}.tools select{width:160px}
+.tbl{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:#132447;color:var(--mute);font-size:13px}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:900}
+.tag.zeus{background:#ffd36b22;color:#ffd36b}.tag.grid{background:#5fd4ff22;color:var(--cy)}
+.guide ol{margin:0;padding-left:20px}.guide li{margin:6px 0}.guide code{background:#0a1631;padding:2px 6px;border-radius:6px}
+@media (max-width:760px){.set{grid-template-columns:1fr}.kpi{grid-template-columns:1fr 1fr}.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>AIES <em>체험자 관리</em></h1><span id="upd"></span></header>
+
+<div class="card set">
+<div><label for="url">서버 주소 (Apps Script 웹 앱 URL)</label><input id="url" placeholder="https://script.google.com/macros/s/…/exec"></div>
+<div><label for="key">관리자 키</label><input id="key" type="password" placeholder="ADMIN_KEY"></div>
+<div style="display:flex;gap:8px"><button id="save">연결</button><button id="csv" class="sec">CSV</button></div>
+</div>
+<p id="msg"></p>
+
+<div id="dash" hidden>
+<div class="kpi">
+<div class="card"><small>오늘 전체</small><b id="k1">0</b><span id="k1s"></span></div>
+<div class="card"><small>누적 전체</small><b id="k2">0</b><span id="k2s"></span></div>
+<div class="card z"><small>⚡ Life of Zeus</small><b id="k3">0</b><span id="k3s"></span></div>
+<div class="card g"><small>☀ Power Journey</small><b id="k4">0</b><span id="k4s"></span></div>
+</div>
+<div class="row2">
+<div class="card"><h2>시간대별 체험자 <select id="day"></select></h2><div class="bars" id="bars"></div></div>
+<div class="card res"><h2>결과 (선택한 날)</h2><div id="resl"></div></div>
+</div>
+<div class="card">
+<h2>체험자 목록 <span id="cnt" style="color:var(--mute);font-size:13px;font-weight:400"></span></h2>
+<div class="tools"><input id="q" placeholder="이름 검색"><select id="gf"><option value="">모든 게임</option><option value="zeus">Life of Zeus</option><option value="grid">Power Journey</option></select></div>
+<div class="tbl"><table><thead><tr><th>시간</th><th>게임</th><th>이름</th><th>언어</th><th>결과</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+</div>
+
+<div class="card guide" id="guide">
+<h2>처음 설정하기</h2>
+<ol>
+<li>Google 시트를 새로 만들고 <b>확장 프로그램 → Apps Script</b>를 열어요.</li>
+<li>저장소의 <code>server/apps-script.gs</code> 내용을 붙여넣고, <code>ADMIN_KEY</code>를 팀만 아는 값으로 바꿔요.</li>
+<li><b>배포 → 새 배포 → 웹 앱</b>, 실행 사용자 <b>나</b>, 액세스 <b>모든 사용자</b>로 배포해요.</li>
+<li>나온 <code>…/exec</code> 주소를 <code>zeus/index.html</code>, <code>grid/index.html</code>의 <code>SERVER_URL</code>에 넣어요.</li>
+<li>이 화면 위 칸에 같은 주소와 관리자 키를 넣고 <b>연결</b>을 눌러요.</li>
+</ol>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const GN={zeus:'Life of Zeus',grid:'Power Journey'};
+const RES={playing:'진행 중',win:'성공',fail:'실패',sad:'새드 엔딩',perfect:'완벽',good:'수고',bad:'정전 多',quit:'중단'};
+let DATA=[],timer=null;
+const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const localDay=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const dayOf=v=>v.day&&/^\d{4}-\d{2}-\d{2}$/.test(v.day)?v.day:localDay(v.ts||0);
+function msg(s,err){const m=$('msg');m.textContent=s;m.className=err?'err':'';m.style.display=s?'block':'none';}
+$('url').value=store.get('aies.url');$('key').value=store.get('aies.key');
+async function load(){
+const url=$('url').value.trim(),key=$('key').value;if(!url){msg('서버 주소를 넣어 주세요.');return;}
+try{const r=await fetch(url+(url.includes('?')?'&':'?')+'key='+encodeURIComponent(key));const j=await r.json();
+if(j&&j.error==='key'){msg('관리자 키가 맞지 않아요.',true);return;}
+if(!Array.isArray(j))throw new Error('format');
+DATA=j;msg('');$('dash').hidden=false;$('guide').hidden=true;render();$('upd').textContent='마지막 업데이트 '+new Date().toLocaleTimeString('ko-KR')+' · 30초마다 자동 새로고침';}
+catch(e){msg('서버에 연결하지 못했어요. 주소와 배포 설정(액세스: 모든 사용자)을 확인해 주세요.',true);}
+}
+function render(){
+const today=localDay(Date.now()),tot=DATA.length,td=DATA.filter(v=>dayOf(v)===today);
+const by=g=>DATA.filter(v=>v.game===g),byT=g=>td.filter(v=>v.game===g);
+$('k1').textContent=td.length;$('k1s').textContent=today;
+$('k2').textContent=tot;$('k2s').textContent=new Set(DATA.map(dayOf)).size+'일 운영';
+$('k3').textContent=byT('zeus').length;$('k3s').textContent='누적 '+by('zeus').length+'명';
+$('k4').textContent=byT('grid').length;$('k4s').textContent='누적 '+by('grid').length+'명';
+const days=[...new Set(DATA.map(dayOf))].sort().reverse();if(!days.includes(today))days.unshift(today);
+const sel=$('day'),cur=sel.value||today;sel.textContent='';for(const d of days){const o=document.createElement('option');o.value=d;o.textContent=d;sel.append(o);}sel.value=days.includes(cur)?cur:today;
+const dd=DATA.filter(v=>dayOf(v)===sel.value),hrs=Array(24).fill(0);dd.forEach(v=>hrs[new Date(v.ts).getHours()]++);
+let lo=8,hi=20;dd.forEach(v=>{const h=new Date(v.ts).getHours();lo=Math.min(lo,h);hi=Math.max(hi,h);});const mx=Math.max(1,...hrs);
+const B=$('bars');B.textContent='';for(let h=lo;h<=hi;h++){const c=document.createElement('div'),em=document.createElement('em'),i=document.createElement('i'),s=document.createElement('span');em.textContent=hrs[h]||'';i.style.height=(hrs[h]/mx*100)+'%';s.textContent=h;c.append(em,i,s);B.append(c);}
+const rc={};dd.forEach(v=>{const k=GN[v.game]?v.game+':'+v.result:v.result;rc[k]=(rc[k]||0)+1;});
+const R=$('resl');R.textContent='';const keys=Object.keys(rc).sort();if(!keys.length){const p=document.createElement('div');p.textContent='기록 없음';R.append(p);}
+for(const k of keys){const [g,r]=k.includes(':')?k.split(':'):['',k];const d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('b');a.textContent=(g?(g==='zeus'?'⚡ ':'☀ '):'')+(RES[r]||r);b.textContent=rc[k];d.append(a,b);R.append(d);}
+table();
+}
+function table(){
+const q=$('q').value.trim().toLowerCase(),g=$('gf').value;
+const l=DATA.filter(v=>(!g||v.game===g)&&(!q||String(v.name).toLowerCase().includes(q))).sort((a,b)=>b.ts-a.ts);
+$('cnt').textContent=l.length+'명';const tb=$('tb');tb.textContent='';
+for(const v of l.slice(0,1000)){const tr=document.createElement('tr'),d=new Date(v.ts);
+const cells=[dayOf(v).slice(5)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),null,v.name,v.lang==='en'?'EN':'KO',RES[v.result]||v.result];
+cells.forEach((c,i)=>{const td=document.createElement('td');if(i===1){const s=document.createElement('span');s.className='tag '+(v.game==='grid'?'grid':'zeus');s.textContent=GN[v.game]||v.game;td.append(s);}else td.textContent=String(c??'');tr.append(td);});tb.append(tr);}
+}
+$('save').onclick=()=>{store.set('aies.url',$('url').value.trim());store.set('aies.key',$('key').value);load();clearInterval(timer);timer=setInterval(load,30000);};
+$('q').oninput=table;$('gf').onchange=table;$('day').onchange=render;
+$('csv').onclick=()=>{if(!DATA.length){msg('먼저 연결해 주세요.');return;}const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';const s='\ufeff'+['time,game,name,lang,result',...[...DATA].sort((a,b)=>a.ts-b.ts).map(v=>[new Date(v.ts).toLocaleString('ko-KR'),GN[v.game]||v.game,v.name,v.lang,RES[v.result]||v.result].map(q).join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download='aies-visitors-'+localDay(Date.now())+'.csv';a.click();};
+if($('url').value){load();timer=setInterval(load,30000);}
+</script>
+</body>
+</html>
