@@ -21,6 +21,8 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:4
 @keyframes pulse{50%{transform:scale(1.04);box-shadow:0 0 0 14px #e5484d00}}
 @keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#back{position:absolute;left:28px;top:24px;display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 22px;border-radius:26px;background:#0b1630cc;border:1px solid #ffffff33;color:#fff;font-weight:900;font-size:19px;text-decoration:none;backdrop-filter:blur(6px);z-index:5}
+#back:hover,#back:focus-visible{border-color:#ff7a1a}
 </style>
 </head>
 <body>
@@ -172,6 +174,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:4
 .portrait .lbox{width:1100px;max-height:1500px}
 </style>
 <div id="title" class="ov">
+<a id="back" class="hide" href="../">← 게임 선택 · Games</a>
 <div class="tbox">
 <h1>Life of Zeus</h1>
 <p class="sub">Surge Defense Test</p>
@@ -194,12 +197,15 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:4
 <div id="shr" style="position:absolute;left:1120px;top:26px"><claude-share></claude-share></div>
 </div>
 
+<script src="../config.js"></script>
 <script>
 {
+if(/\/(zeus|grid)\/(index\.html)?$/.test(location.pathname))document.getElementById('back').classList.remove('hide');
+
 /* Your own visitor server, for later: put its address here (it receives one JSON POST per visit).
    Each visit is POSTed as text: {"game":"zeus",id,name,lang,ts,day,result} (see server/README in the repo).
    Left empty, visits are kept on this device, and in the artifact's shared database when opened on claude.ai. */
-const SERVER_URL='https://script.google.com/macros/s/AKfycbyPDCyQL0QF3-6rydNhsbw9BhPEzb3T19TklYM9MjIicct-d7YKSz4I04dGwxz8G3gNyg/exec';
+const SERVER_URL=(window.AIES&&window.AIES.serverUrl)||'';  /* set once in ../config.js */
 
 const WW=1222,H=900,ZS=1.5;
 const $=id=>document.getElementById(id);

@@ -20,7 +20,7 @@ GitHub Pages, Netlify, 학교 서버 등 어떤 정적 웹서버에 올려도 �
 2. `server/apps-script.gs` 내용을 붙여넣고 `ADMIN_KEY`를 팀만 아는 값으로 변경
 3. 배포 → 새 배포 → 유형 "웹 앱", 실행 사용자 "나", 액세스 "모든 사용자" → 배포 → 권한 허용
 4. 나온 `https://script.google.com/macros/s/…/exec` 주소를
-   `zeus/index.html`, `grid/index.html` 위쪽의 `const SERVER_URL='';` 따옴표 안에 넣기
+   맨 바깥 `config.js`의 `serverUrl: ''` 따옴표 안에 넣기 (두 게임과 관리자 화면이 모두 이 한 곳을 씀)
 5. `/admin/` 화면에서 같은 주소와 관리자 키를 넣고 "연결"
 
 이후 모든 체험 기록이 시트의 `visits` 탭에 한 줄씩 쌓이고, 관리자 화면에서

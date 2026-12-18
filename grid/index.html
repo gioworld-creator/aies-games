@@ -149,6 +149,8 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3
 .intro #ctl{opacity:0;transform:translateY(40px);pointer-events:none}
 .intro #cap{opacity:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#back{position:absolute;left:28px;top:24px;display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 22px;border-radius:26px;background:#0b1630cc;border:1px solid #ffffff33;color:#fff;font-weight:900;font-size:19px;text-decoration:none;backdrop-filter:blur(6px);z-index:5}
+#back:hover,#back:focus-visible{border-color:#ff7a1a}
 </style>
 </head>
 <body>
@@ -174,6 +176,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3
 </div>
 
 <div id="title" class="ov">
+<a id="back" class="hide" href="../">← 게임 선택 · Games</a>
 <div class="tbox">
 <div class="kick">AIES · Energy Experience</div>
 <h1>Power<br><em>Journey</em></h1>
@@ -225,12 +228,15 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3
 </div>
 <p id="rot">화면을 가로로 돌리면 더 크게 보여요 · Turn your screen sideways for a bigger view</p>
 
+<script src="../config.js"></script>
 <script>
 {
+if(/\/(zeus|grid)\/(index\.html)?$/.test(location.pathname))document.getElementById('back').classList.remove('hide');
+
 /* Visitor records go to your own server when SERVER_URL is set (see server/README in the repo).
    Each visit is POSTed as text: {"game":"grid",id,name,lang,ts,day,result}.
    Left empty, visits are kept on this device (and in the artifact's shared database on claude.ai). */
-const SERVER_URL='https://script.google.com/macros/s/AKfycbyPDCyQL0QF3-6rydNhsbw9BhPEzb3T19TklYM9MjIicct-d7YKSz4I04dGwxz8G3gNyg/exec';
+const SERVER_URL=(window.AIES&&window.AIES.serverUrl)||'';  /* set once in ../config.js */
 const GAME='grid';
 
 const W=1600,H=900;

@@ -88,6 +88,7 @@ th{position:sticky;top:0;background:#132447;color:var(--mute);font-size:13px}
 </div>
 </div>
 
+<script src="../config.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const GN={zeus:'Life of Zeus',grid:'Power Journey'};
@@ -97,7 +98,7 @@ const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}}
 const localDay=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const dayOf=v=>v.day&&/^\d{4}-\d{2}-\d{2}$/.test(v.day)?v.day:localDay(v.ts||0);
 function msg(s,err){const m=$('msg');m.textContent=s;m.className=err?'err':'';m.style.display=s?'block':'none';}
-$('url').value=store.get('aies.url');$('key').value=store.get('aies.key');
+$('url').value=store.get('aies.url')||((window.AIES&&window.AIES.serverUrl)||'');$('key').value=store.get('aies.key');
 async function load(){
 const url=$('url').value.trim(),key=$('key').value;if(!url){msg('서버 주소를 넣어 주세요.');return;}
 try{const r=await fetch(url+(url.includes('?')?'&':'?')+'key='+encodeURIComponent(key));const j=await r.json();
