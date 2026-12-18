@@ -148,6 +148,22 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3
 .intro #hud{opacity:0;transform:translateY(-30px)}
 .intro #ctl{opacity:0;transform:translateY(40px);pointer-events:none}
 .intro #cap{opacity:0}
+#spot{position:absolute;border-radius:26px;box-shadow:0 0 0 3000px rgba(4,8,22,.64);border:3px solid var(--or);pointer-events:none;transition:left .45s,top .45s,width .45s,height .45s;z-index:3}
+#tip{position:absolute;left:50%;top:116px;transform:translateX(-50%);width:760px;background:linear-gradient(180deg,#17325f,#0f1d3d);border:2px solid var(--or);border-radius:24px;padding:22px 30px 24px;z-index:4;box-shadow:0 24px 60px #000b;animation:pop .35s ease-out}
+#tip .tn{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:900;color:var(--or);letter-spacing:1px}
+#tip .tn i{display:inline-block;width:34px;height:6px;border-radius:3px;background:#ffffff26}
+#tip .tn i.on{background:var(--or)}
+#tip h3{margin:8px 0 6px;font-size:32px;line-height:1.25}
+#tip p{margin:0;font-size:20px;line-height:1.5;color:#dfe6f3}
+#tip .tb{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:16px}
+#tipgo{height:62px;padding:0 34px;border-radius:31px;border:0;background:linear-gradient(180deg,#ff9440,#ff7a1a);color:#1f0e00;font-size:23px;font-weight:900;box-shadow:0 8px 20px #ff7a1a55}
+#tipskip{background:none;border:0;color:var(--mute);font-size:17px;text-decoration:underline;padding:8px}
+#tipok{margin-right:auto;font-size:22px;font-weight:900;color:#7dffb0}
+#hand{position:absolute;font-size:60px;line-height:1;z-index:5;pointer-events:none;filter:drop-shadow(0 4px 8px #000a);margin:-10px 0 0 -24px}
+#hand.swipe{animation:swipe 1.6s ease-in-out infinite}
+#hand.press{animation:press .9s ease-in-out infinite}
+@keyframes swipe{0%,100%{transform:translateX(-90px)}50%{transform:translateX(90px)}}
+@keyframes press{50%{transform:translateY(14px) scale(.9)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #back{position:absolute;left:28px;top:24px;display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 22px;border-radius:26px;background:#0b1630cc;border:1px solid #ffffff33;color:#fff;font-weight:900;font-size:19px;text-decoration:none;backdrop-filter:blur(6px);z-index:5}
 #back:hover,#back:focus-visible{border-color:#ff7a1a}
@@ -167,6 +183,9 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3
 </div>
 </div>
 <div id="cap" aria-live="polite"><span id="capt"></span></div>
+<div id="spot" class="hide"></div>
+<div id="tip" class="hide" role="dialog" aria-live="polite"><div class="tn" id="tipn"></div><h3 id="tiph"></h3><p id="tipp"></p><div class="tb"><span id="tipok"></span><button id="tipskip"></button><button id="tipgo" class="hide"></button></div></div>
+<div id="hand" class="hide">👆</div>
 
 <div id="ctl">
 <div class="grp card"><small><b>1</b><span data-t="angle">패널 각도</span></small><div class="angw"><input id="ang" type="range" min="-70" max="70" value="-50" aria-label="panel angle"><span id="angv">-50°</span></div></div>
@@ -251,7 +270,7 @@ const T={
 ko:{gen:'발전',loss:'송전 손실',dem:'공급 / 수요',ess:'ESS 배터리',angle:'패널 각도',tx:'송전',stepup:'승압 변압기',dist:'배전 · 사용 모드',norm:'정상',ecoL:'절약',ecoF:n=>`절약 모드 −${n}%`,normF:'정상 운전',dl:'배전선 22.9kV · 전봇대',subV:'154kV → 22.9kV',poleV:'주상변압기 220V',saved:n=>` · 절약으로 아낀 전기 ${n} MWh`,c_school:'등교 시간! 학교 전력 사용이 늘어나요',c_school2:'하교 시간. 학교는 쉬고 병원만 남아요',c_peak:'퇴근 시간! 집집마다 불과 가전이 켜져요 (저녁 피크)',c_shift:'공장은 야간 조로 바뀌어 사용량이 줄어요',c_full:'배터리가 가득 찼어요. 남는 햇빛 전기는 출력을 줄여요 (출력 제한)',homes:'주택가',hosp:'병원·학교',fact:'공장',
 morning:'아침',noon:'낮',evening:'저녁',night:'밤',mission:'오늘의 미션',bh:n=>`${n}님, 발전소 운영을 맡겨요!`,bsub:'07시부터 21시까지, 하루 동안 마을의 전기를 책임져 주세요',
 g1:'패널을 해 쪽으로',g1s:'해가 움직이면 각도를 다시 맞춰요. 구름은 터치해서 날려요',g2:'손실 없이 멀리 보내기',g2s:'전압을 높여야 전선에서 열로 덜 새요',g3:'병원은 끝까지 밝게',g3s:'전기가 모자라면 끄지 말고 절약 모드로 사용량을 줄여요',go:'시작!',bcd:n=>`${n}초 후 자동으로 시작해요`,
-c_aim:'아침이에요! 슬라이더나 패널을 끌어서 해 쪽으로 돌려 보세요',c_aimok:'좋아요! 해를 정면으로 받으면 발전량이 최대예요',c_up:'전선이 빨갛게 달아올랐어요. 전기가 열로 새고 있어요! 승압 변압기를 켜 보세요',c_upok:'154kV로 높이면 전류가 줄어서 손실이 35% → 3%!',c_reaim:'해가 움직였어요. 패널 각도를 다시 맞춰 주세요',c_cloud:'구름이 해를 가렸어요! 구름을 터치해서 날려 보세요',c_cloudok:'휘익! 다시 햇빛이 들어와요',c_store:'남는 전기는 ESS 배터리에 저장되고 있어요',c_dusk:'해가 지고 있어요. 낮에 모아 둔 배터리로 밤을 버텨야 해요',c_shed:'배터리가 밤까지 못 버틸 것 같아요. 공장과 주택가를 절약 모드로 바꿔 보세요',c_shedok:'현명해요! 사용량을 줄여서 배터리가 밤까지 버틸 수 있어요',c_short:'전기가 부족해요!',c_out:n=>`${n} 정전! 전기가 모자라 보호 장치가 끊었어요`,c_back:n=>`${n} 전기가 다시 들어왔어요`,c_ok:'잘하고 있어요. 전기가 마을 구석구석 흐르고 있어요',c_night:'밤이에요. 배터리가 마을을 밝히고 있어요',
+tut1h:'해를 향해 패널을 돌려요',tut1p:'아래 슬라이더를 움직이거나, 패널을 손가락으로 좌우로 끌어 보세요. 해를 정면으로 받을수록 전기가 많이 만들어져요.',tut2h:'전선이 빨갛게 달아올랐어요!',tut2p:'멀리 보내는 동안 전기가 열로 새고 있어요. 승압 변압기 버튼을 눌러 전압을 높이면 새는 전기가 확 줄어요.',tut3h:'전기는 전봇대를 타고 마을로',tut3p:'변전소가 전압을 낮추고, 전봇대가 집·병원·공장으로 나눠 보내요. 저녁에 전기가 모자라면 여기서 \'절약\'으로 바꿔 주세요.',tutgo:'하루 시작!',skip:'건너뛰기',nice:'좋아요!',step:n=>`STEP ${n} / 3`,c_go:'07시, 하루가 시작됐어요! 해가 움직이면 패널도 따라 돌려 주세요',c_aim:'아침이에요! 슬라이더나 패널을 끌어서 해 쪽으로 돌려 보세요',c_aimok:'좋아요! 해를 정면으로 받으면 발전량이 최대예요',c_up:'전선이 빨갛게 달아올랐어요. 전기가 열로 새고 있어요! 승압 변압기를 켜 보세요',c_upok:'154kV로 높이면 전류가 줄어서 손실이 35% → 3%!',c_reaim:'해가 움직였어요. 패널 각도를 다시 맞춰 주세요',c_cloud:'구름이 해를 가렸어요! 구름을 터치해서 날려 보세요',c_cloudok:'휘익! 다시 햇빛이 들어와요',c_store:'남는 전기는 ESS 배터리에 저장되고 있어요',c_dusk:'해가 지고 있어요. 낮에 모아 둔 배터리로 밤을 버텨야 해요',c_shed:'배터리가 밤까지 못 버틸 것 같아요. 공장과 주택가를 절약 모드로 바꿔 보세요',c_shedok:'현명해요! 사용량을 줄여서 배터리가 밤까지 버틸 수 있어요',c_short:'전기가 부족해요!',c_out:n=>`${n} 정전! 전기가 모자라 보호 장치가 끊었어요`,c_back:n=>`${n} 전기가 다시 들어왔어요`,c_ok:'잘하고 있어요. 전기가 마을 구석구석 흐르고 있어요',c_night:'밤이에요. 배터리가 마을을 밝히고 있어요',
 winT:'완벽한 하루!',goodT:'수고했어요!',badT:'정전이 많았던 하루',winS:'병원은 한 번도 꺼지지 않았고, 마을은 밤까지 환했어요.',goodS:'전기는 만드는 것만큼 잘 보내고, 잘 나누는 게 중요해요.',
 rSent:'마을에 보낸 전기',rLoss:'송전 손실',rOut:'정전 시간',min:'분',
 l1:'⚡ 전압을 높여 보내면 전선에서 새는 전기(송전 손실)가 줄어요.',l2:'🔋 낮에 남는 전기는 ESS에 저장했다가 해가 진 뒤에 써요.',l3:'🏠 전기가 모자라면 끄는 대신 절약 모드(수요 반응)로 사용량을 줄여요. 그래도 모자라면 덜 급한 곳부터 끊겨요.',l4:'🛡 그리고 이 모든 설비를 낙뢰로부터 지키는 게 SPD예요.',
@@ -260,7 +279,7 @@ pv:'태양광 발전소',up:'승압 변압기',sub2:'변전소',essL:'ESS',tw:'�
 en:{gen:'Generation',loss:'Line loss',dem:'Supply / demand',ess:'ESS battery',angle:'Panel angle',tx:'Transmission',stepup:'Step-up transformer',dist:'Distribution · usage mode',norm:'Normal',ecoL:'Saving',ecoF:n=>`Saving mode −${n}%`,normF:'Normal operation',dl:'22.9 kV distribution line (poles)',subV:'154 kV → 22.9 kV',poleV:'Pole transformer 220 V',saved:n=>` · saved by saving mode ${n} MWh`,c_school:'School starts! The school uses more power',c_school2:'School is out. Only the hospital keeps running',c_peak:'Rush hour! Lights and appliances switch on in every home (evening peak)',c_shift:'The factory switches to the night shift and uses less power',c_full:'The battery is full. Spare solar power is cut back (curtailment)',homes:'Homes',hosp:'Hospital·School',fact:'Factory',
 morning:'Morning',noon:'Midday',evening:'Evening',night:'Night',mission:'Today’s mission',bh:n=>`${n}, the power plant is yours!`,bsub:'From 07:00 to 21:00, keep the village powered for one day',
 g1:'Face the sun',g1s:'Re-aim the panels as the sun moves. Tap clouds away',g2:'Send it far, lose little',g2s:'Higher voltage means less power lost as heat',g3:'Keep the hospital lit',g3s:'When power runs short, switch to saving mode instead of cutting power',go:'Start!',bcd:n=>`Starting in ${n}s`,
-c_aim:'Good morning! Drag the slider or the panels to face the sun',c_aimok:'Nice! Facing the sun head-on gives the most power',c_up:'The lines are glowing red: power is leaking as heat! Switch on the step-up transformer',c_upok:'At 154 kV the current drops, so losses fall from 35% to 3%!',c_reaim:'The sun has moved. Re-aim the panels',c_cloud:'A cloud is blocking the sun! Tap it to blow it away',c_cloudok:'Whoosh! Sunlight is back',c_store:'Spare power is charging the ESS battery',c_dusk:'The sun is setting. The battery you charged has to carry the night',c_shed:'The battery won’t last the night. Put the factory and homes into saving mode',c_shedok:'Smart! Using less means the battery can last the night',c_short:'Not enough power!',c_out:n=>`${n} blackout!`,c_back:n=>`${n}: power restored`,c_ok:'Nice work. Power is reaching every corner of the village',c_night:'Night time. The battery is keeping the village lit',
+tut1h:'Turn the panels to the sun',tut1p:'Move the slider below, or drag the panels left and right. The more directly they face the sun, the more power they make.',tut2h:'The wires are glowing red!',tut2p:'Power is leaking as heat on the long trip. Press the step-up transformer to raise the voltage and the leak drops sharply.',tut3h:'Poles carry power into the village',tut3p:'The substation lowers the voltage and the poles share it between homes, the hospital and the factory. If power runs short in the evening, switch to Saving here.',tutgo:'Start the day!',skip:'Skip',nice:'Nice!',step:n=>`STEP ${n} / 3`,c_go:'07:00, the day has begun! Keep turning the panels as the sun moves',c_aim:'Good morning! Drag the slider or the panels to face the sun',c_aimok:'Nice! Facing the sun head-on gives the most power',c_up:'The lines are glowing red: power is leaking as heat! Switch on the step-up transformer',c_upok:'At 154 kV the current drops, so losses fall from 35% to 3%!',c_reaim:'The sun has moved. Re-aim the panels',c_cloud:'A cloud is blocking the sun! Tap it to blow it away',c_cloudok:'Whoosh! Sunlight is back',c_store:'Spare power is charging the ESS battery',c_dusk:'The sun is setting. The battery you charged has to carry the night',c_shed:'The battery won’t last the night. Put the factory and homes into saving mode',c_shedok:'Smart! Using less means the battery can last the night',c_short:'Not enough power!',c_out:n=>`${n} blackout!`,c_back:n=>`${n}: power restored`,c_ok:'Nice work. Power is reaching every corner of the village',c_night:'Night time. The battery is keeping the village lit',
 winT:'A perfect day!',goodT:'Well done!',badT:'A day of blackouts',winS:'The hospital never went dark and the village stayed lit into the night.',goodS:'Delivering and sharing power well matters as much as making it.',
 rSent:'Delivered to the village',rLoss:'Transmission loss',rOut:'Blackout time',min:'min',
 l1:'⚡ Sending power at high voltage cuts the energy lost in the wires.',l2:'🔋 Spare daytime power is stored in the ESS and used after sunset.',l3:'🏠 When power runs short, use less (demand response) instead of cutting it. If that’s not enough, the least urgent loads go first.',l4:'🛡 And the SPD protects all of this equipment from lightning.',
@@ -313,7 +332,7 @@ const DECO=[[260,120,1],[760,170,.8],[1180,96,1.1],[1450,190,.7]];
 const CAP=200,H0=7,H1=21,SEC_PER_H=5;
 
 const S={mode:'title',h:9,ang:-50,up:false,sw:[true,true,true],eco:[false,false,false],dark:[false,false,false],flk:[0,0,0],soc:80,parts:[],fx:[],cloud:null,shortT:0,restT:0,stats:null,cap:'',capHold:0,flags:{},gen:0,del:0,loss:0,dem:0,sup:0,eff:0,batt:0,charging:false,endT:0,briefT:0,shake:0,upT:0,birds:[],cars:[],glint:0};
-function reset(){Object.assign(S,{h:H0,ang:-50,up:false,sw:[true,true,true],eco:[false,false,false],dark:[false,false,false],flk:[0,0,0],soc:80,parts:[],fx:[],cloud:null,shortT:0,restT:0,cap:'',capHold:0,flags:{},shake:0,upT:0,glint:0,stats:{sent:0,gen:0,lost:0,saved:0,out:[0,0,0]}});$('ang').value=-50;syncSw();capT.textContent='';}
+function reset(){Object.assign(S,{h:H0,ang:-50,up:false,sw:[true,true,true],eco:[false,false,false],dark:[false,false,false],flk:[0,0,0],soc:80,parts:[],fx:[],cloud:null,shortT:0,restT:0,cap:'',capHold:0,flags:{},shake:0,upT:0,glint:0,stats:{sent:0,gen:0,lost:0,saved:0,out:[0,0,0]},tut:0,tutOk:0});for(const id of ['spot','tip'])$(id).classList.add('hide');$('hand').className='hide';$('ang').value=-50;syncSw();capT.textContent='';}
 
 /* sun */
 const elev=h=>h<6||h>18?0:Math.sin(Math.PI*(h-6)/12);
@@ -400,8 +419,31 @@ $('lgc').addEventListener('click',()=>{const x=csv();const fail=()=>{const ta=$(
 /* ---------- flow: title → brief → play → end ---------- */
 function startGame(l){const n=nmEl.value.trim().slice(0,20);if(!n){nmEl.classList.remove('err');void nmEl.offsetWidth;nmEl.classList.add('err');nmEl.focus();return;}
 audio();lang=l;PLAYER=n;applyLang();nmEl.blur();recordStart(n);reset();S.mode='brief';S.briefT=8;$('bh').textContent=t('bh')(n);$('title').classList.add('hide');$('brief').classList.remove('hide');SFX.whoosh();}
-function play(){if(S.mode!=='brief')return;audio();S.mode='play';$('brief').classList.add('hide');stage.classList.remove('intro');SFX.start();cap('c_aim',5);idle=0;}
-function goTitle(){if(CUR)recordEnd('quit');LASTREC=null;S.mode='title';for(const id of ['end','brief','lg'])$(id).classList.add('hide');$('title').classList.remove('hide');stage.classList.add('intro');reset();S.h=9;nmEl.value='';nmEl.classList.remove('err');PLAYER='';renderCounts();fetchCounts();}
+function play(){if(S.mode!=='brief')return;audio();S.mode='play';$('brief').classList.add('hide');stage.classList.remove('intro');SFX.start();idle=0;if(TUTDONE)cap('c_aim',5);else showTut(0);}
+/* ---------- first-time tutorial: the clock waits while the player tries each control once ---------- */
+let TUTDONE=false;
+const box=e=>{const r=e.getBoundingClientRect(),q=stage.getBoundingClientRect(),k=W/q.width;return [(r.left-q.left)*k,(r.top-q.top)*k,(r.right-q.left)*k,(r.bottom-q.top)*k];};
+const TUT=[
+{h:'tut1h',p:'tut1p',area:()=>[[50,520,480,750],box($('ang').closest('.grp'))],hand:['swipe',()=>$('ang')],done:()=>S.eff>.92,at:[PX,560]},
+{h:'tut2h',p:'tut2p',area:()=>[[440,500,600,700],box($('sUp').closest('.grp'))],hand:['press',()=>$('sUp')],done:()=>S.up,at:[TX.x+TX.w/2,TX.y-60]},
+{h:'tut3h',p:'tut3p',area:()=>[[1060,470,1600,790],box($('d0').closest('.grp'))],go:true}];
+function showTut(i){
+S.tut=i+1;S.tutOk=0;const st=TUT[i],a=st.area();
+const x0=Math.min(...a.map(r=>r[0]))-12,y0=Math.min(...a.map(r=>r[1]))-12,x1=Math.max(...a.map(r=>r[2]))+12,y1=Math.max(...a.map(r=>r[3]))+12;
+const sp=$('spot');sp.classList.remove('hide');Object.assign(sp.style,{left:x0+'px',top:y0+'px',width:(x1-x0)+'px',height:(y1-y0)+'px'});
+const tn=$('tipn');tn.textContent='';const lb=document.createElement('span');lb.textContent=t('step')(i+1);tn.append(lb);for(let k=0;k<3;k++){const d=document.createElement('i');if(k<=i)d.className='on';tn.append(d);}
+$('tiph').textContent=t(st.h);$('tipp').textContent=t(st.p);$('tipok').textContent='';$('tipskip').textContent=t('skip');$('tipgo').textContent=t('tutgo');
+$('tipgo').classList.toggle('hide',!st.go);$('tipskip').classList.toggle('hide',!!st.go);
+const tip=$('tip');tip.classList.remove('hide');tip.style.animation='none';void tip.offsetWidth;tip.style.animation='';
+const hd=$('hand');if(st.hand){const b=box(st.hand[1]());hd.className=st.hand[0];hd.style.left=((b[0]+b[2])/2)+'px';hd.style.top=((b[1]+b[3])/2)+'px';}else hd.className='hide';
+}
+function tutStep(dt){const st=TUT[S.tut-1];if(!st)return;
+if(S.tutOk>0){S.tutOk-=dt;if(S.tutOk<=0){if(S.tut<TUT.length)showTut(S.tut);else endTut();}return;}
+if(st.done&&st.done()){S.tutOk=1.1;SFX.aim();$('tipok').textContent='✓ '+t('nice');$('hand').className='hide';if(st.at)floatTxt(t('nice'),st.at[0],st.at[1],'#7dffb0',28);}}
+function endTut(){S.tut=0;TUTDONE=true;for(const id of ['spot','tip'])$(id).classList.add('hide');$('hand').className='hide';S.flags.aimed=1;S.flags.upok=1;cap('c_go',4);SFX.start();}
+$('tipgo').addEventListener('click',()=>{audio();SFX.click();endTut();});
+$('tipskip').addEventListener('click',()=>{audio();SFX.click();endTut();});
+function goTitle(){TUTDONE=false;if(CUR)recordEnd('quit');LASTREC=null;S.mode='title';for(const id of ['end','brief','lg'])$(id).classList.add('hide');$('title').classList.remove('hide');stage.classList.add('intro');reset();S.h=9;nmEl.value='';nmEl.classList.remove('err');PLAYER='';renderCounts();fetchCounts();}
 for(const b of document.querySelectorAll('[data-lang]'))b.addEventListener('click',()=>startGame(b.dataset.lang));
 nmEl.addEventListener('input',()=>nmEl.classList.remove('err'));
 nmEl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();startGame(lang);}});
@@ -439,7 +481,7 @@ for(let i=0;i<3;i++)spawn(PATH_D[i],LD[i],dem[i]&&S.sup>0&&!S.dark[i]?dem[i]*(S.
 if(!S.up&&S.gen>4&&Math.random()<dt*S.gen*.12){const d=rnd(.08,.95)*LT,[x,y]=pat(PATH_TX,d);S.parts.push({k:'ember',x,y,vx:rnd(-30,30),vy:rnd(-60,10),life:1,max:1});}
 }
 function step(dt){
-const h0=S.h;S.h=Math.min(H1,S.h+dt/SEC_PER_H);const dh=S.h-h0,h=S.h;
+const h0=S.h;S.h=Math.min(H1,S.h+(S.tut?0:dt/SEC_PER_H));const dh=S.h-h0,h=S.h;
 const opt=optAngle(h);S.eff=elev(h)>0?Math.max(0,Math.cos((S.ang-opt)*Math.PI/180)):0;
 S.gen=120*Math.pow(elev(h),.8)*Math.pow(S.eff,3)*cloudCover();
 S.loss=S.up?.03:.35;S.del=S.gen*(1-S.loss);
@@ -458,6 +500,7 @@ else{S.shortT=0;const dk=[1,0,2].filter(i=>S.dark[i]);if(dk.length){S.restT+=dt;
 if(h0<10.5&&h>=10.5||h0<14&&h>=14)S.cloud={x:-180,y:sunPos(h)[1]+10,state:'in',t:0};
 const c=S.cloud;if(c){const sx=sunPos(h)[0];if(c.state==='in'){c.x+=dt*440;if(c.x>=sx){c.state='cover';c.t=0;}}else if(c.state==='cover'){c.x=sx;c.y=sunPos(h)[1]+10;c.t+=dt;if(c.t>7)c.state='out';}else{c.x+=dt*900;if(c.x>W+220)S.cloud=null;}}
 /* coaching */
+if(S.tut){tutStep(dt);flow(dt,dem,need);return;}
 S.capHold-=dt;const F=S.flags;
 if(!F.aimed){if(S.eff>.92&&elev(h)>.05){F.aimed=1;SFX.aim();cap('c_aimok',3);S.glint=1;}else if(S.capHold<=0&&elev(h)>.05)cap('c_aim',2);}
 else if(!S.up&&S.gen>10&&S.capHold<=0){cap('c_up',2.5);$('sUp').classList.add('hint');}
@@ -659,7 +702,7 @@ else if(S.mode==='title')demo(dt);
 else if(S.mode==='brief'){S.briefT-=dt;$('bcd').textContent=t('bcd')(Math.max(0,Math.ceil(S.briefT)));if(S.briefT<=0)play();}
 else if(S.mode==='end'){S.endT-=dt;$('ecd').textContent=t('back')(Math.max(0,Math.ceil(S.endT)));if(S.endT<=0)goTitle();}
 tickParts(dt);updateAudio(dt);draw();if(S.mode!=='title')hud();requestAnimationFrame(frame);}
-window.__grid={S,step,startGame,goTitle,play,demo};
+window.__grid={S,step,startGame,goTitle,play,demo,endTut};
 reset();S.h=9;applyLang();renderCounts();requestAnimationFrame(frame);
 }
 </script>
