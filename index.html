@@ -1,17 +1,239 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AIES 체험 게임</title>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070d1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AIES 전기 체험관">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>AIES Electric Arcade · 전기 체험관</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:#0b1630;color:#f4f6fb;font:18px/1.5 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;padding:24px;box-sizing:border-box}
-h1{margin:0;font-size:40px}p{margin:0;color:#9fb0d0}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;width:min(900px,100%)}
-a{display:block;padding:32px;border-radius:22px;background:#0f1d3d;border:2px solid #22345e;color:inherit;text-decoration:none}
-a:hover,a:focus-visible{border-color:#ff7a1a;outline:none}
-a b{display:block;font-size:30px;margin-bottom:8px}
-</style></head><body>
-<h1>AIES 체험 게임</h1><p>SPD 열화방지 모니터링 시스템 · AIES</p>
-<div class="g">
-<a href="zeus/"><b>⚡ Life of Zeus</b>낙뢰와 서지, SPD가 설비를 지키는 과정</a>
-<a href="grid/"><b>☀ Power Journey</b>발전 → 송전 → 배전, 전기가 우리 집까지 오는 길</a>
-<a href="dcgen/"><b>🔁 직류 발전기 실험실</b>분권 · 직권 · 복권 발전기를 직접 돌리며 배우는 전기기기 실험</a>
-</div></body></html>
+:root{--ink:#f4f6fb;--mute:#a9b7d3;--or:#ff7a1a;--cy:#5fd4ff;--gd:#ffd36b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#050a1a;color:var(--ink);font:16px/1.45 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;word-break:keep-all;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body{overflow-x:hidden}
+#sky{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;z-index:0}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5;transition:opacity .25s}
+main{position:relative;z-index:2;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(28px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));gap:28px}
+header{text-align:center;max-width:860px;animation:rise .8s ease-out}
+.kick{display:inline-flex;gap:10px;align-items:center;font-size:13px;font-weight:900;letter-spacing:3px;color:var(--or)}
+.kick::before,.kick::after{content:"";width:28px;height:2px;background:var(--or);border-radius:2px}
+h1{margin:10px 0 0;font-size:clamp(38px,6.4vw,84px);line-height:.98;font-weight:900;letter-spacing:-1px;text-shadow:0 6px 30px #000a}
+h1 em{font-style:normal;background:linear-gradient(90deg,#ffe08a,#ff9a3c 45%,#ff5a3c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #ff7a1a66)}
+.sub{margin:14px auto 0;font-size:clamp(15px,1.9vw,21px);color:#dfe6f3;text-shadow:0 2px 10px #000}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;width:min(1180px,100%)}
+.card{position:relative;display:flex;flex-direction:column;gap:10px;padding:22px 22px 20px;border-radius:24px;background:linear-gradient(180deg,#101f44e8,#0a1430f0);color:inherit;text-decoration:none;overflow:hidden;isolation:isolate;box-shadow:0 18px 50px #0009;animation:rise .7s ease-out both;transition:transform .18s}
+.card:nth-child(2){animation-delay:.1s}.card:nth-child(3){animation-delay:.2s}
+.card::before{content:"";position:absolute;inset:-60%;z-index:-2;background:conic-gradient(from 0deg,transparent 0 70%,var(--c) 80%,#fff 84%,var(--c) 88%,transparent 95%);animation:spin 4s linear infinite;opacity:.9}
+.card::after{content:"";position:absolute;inset:2px;z-index:-1;border-radius:22px;background:linear-gradient(180deg,#12234cf2,#0a1430fa)}
+.card:hover,.card:focus-visible{transform:translateY(-6px)}
+.card:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.card:active{transform:scale(.98)}
+.ic{width:72px;height:72px;border-radius:20px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 45%,transparent),#0000 70%),#0a1430;border:1px solid #ffffff22}
+.ic svg{width:46px;height:46px;filter:drop-shadow(0 0 10px var(--c))}
+.card small,.card b{display:block}
+.card small{font-size:13px;font-weight:900;letter-spacing:1.5px;color:var(--c)}
+.card b{font-size:clamp(22px,2.4vw,28px);line-height:1.15}
+.card p{margin:0;color:#cfd8ea;font-size:15.5px;flex:1}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{padding:4px 10px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff22;font-size:12.5px;font-weight:700;color:#dfe6f3}
+.play{display:flex;align-items:center;justify-content:space-between;margin-top:4px;padding:12px 16px;border-radius:14px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,transparent),transparent);font-weight:900;font-size:17px}
+.play i{font-style:normal;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--c);color:#0a1020;font-size:16px;box-shadow:0 0 18px var(--c)}
+footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;color:var(--mute);font-size:13px;font-weight:700;letter-spacing:1px;text-shadow:0 2px 8px #000}
+footer button{height:40px;padding:0 16px;border-radius:20px;border:1px solid #ffffff33;background:#0a1430cc;color:#fff;font:inherit;font-weight:900;letter-spacing:0;cursor:pointer}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+@media (max-width:900px),(orientation:portrait){
+ main{justify-content:flex-start;padding-top:max(36vh,250px)}
+ .cards{grid-template-columns:1fr;max-width:560px}
+ .card{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:16px;padding:18px}
+ .card .txt{flex:1 1 200px}
+ .card p{flex-basis:100%}
+ .play{flex-basis:100%}
+}
+@media (orientation:landscape) and (max-height:560px){
+ main{padding-top:16px;gap:14px;justify-content:center}
+ header .sub{display:none}
+ h1{font-size:40px}
+ .cards{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;width:min(1000px,100%);gap:12px}
+ .card{flex-direction:column;flex-wrap:nowrap;align-items:stretch;padding:14px;gap:6px}
+ .card .txt{flex:none}
+ .play{flex-basis:auto;margin-top:auto}
+ .card p,.tags{display:none}
+ .ic{width:52px;height:52px}.ic svg{width:34px;height:34px}
+ .play{padding:8px 12px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="flash"></div>
+<main>
+<header>
+<div class="kick">TEAM AIES · ELECTRIC ARCADE</div>
+<h1>번개를 막고,<br><em>전기를 깨워라</em></h1>
+<p class="sub">낙뢰에서 발전소, 그리고 발전기의 심장까지 — 손끝으로 만지는 세 가지 전기 체험</p>
+</header>
+<nav class="cards">
+<a class="card" href="zeus/" style="--c:#ffb347" data-go>
+<div class="ic"><svg viewBox="0 0 48 48"><path d="M28 3 10 27h12l-4 18 20-26H26z" fill="#ffd36b" stroke="#fff6" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+<div class="txt"><small>EXPERIENCE 01 · 낙뢰와 SPD</small><b>Life of Zeus</b></div>
+<p>제우스의 번개가 태양광 마을을 덮친다! 서지보호기(SPD)로 서지를 땅으로 흘려보내 마을을 지켜라.</p>
+<div class="tags"><span>⚡ 약 1분</span><span>박람회</span><span>KO · EN</span></div>
+<div class="play">지금 플레이<i>▶</i></div>
+</a>
+<a class="card" href="grid/" style="--c:#5fd4ff" data-go>
+<div class="ic"><svg viewBox="0 0 48 48"><circle cx="13" cy="13" r="7" fill="#ffd36b"/><path d="M30 44 36 12l6 32M31.5 36h9M33 28h6M27 18h18" stroke="#bfe9ff" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M4 40h20" stroke="#5fd4ff" stroke-width="3" stroke-linecap="round"/></svg></div>
+<div class="txt"><small>EXPERIENCE 02 · 발전 → 송전 → 배전</small><b>Power Journey</b></div>
+<p>해를 따라 패널을 돌리고, 전압을 높여 멀리 보내고, 전봇대로 나눠 밤까지 마을의 불을 지켜라.</p>
+<div class="tags"><span>☀ 약 1.5분</span><span>박람회</span><span>KO · EN</span></div>
+<div class="play">지금 플레이<i>▶</i></div>
+</a>
+<a class="card" href="dcgen/" style="--c:#7dffb0" data-go>
+<div class="ic"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="none" stroke="#9aa6bd" stroke-width="3"/><rect x="2" y="17" width="9" height="14" rx="2" fill="#ff5a5a"/><rect x="37" y="17" width="9" height="14" rx="2" fill="#4d8dff"/><circle cx="24" cy="24" r="10" fill="#e8913a"/><circle cx="24" cy="24" r="4" fill="#1a2030"/><path d="M24 9v6M24 33v6" stroke="#7dffb0" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+<div class="txt"><small>EXPERIENCE 03 · 전기기기 실험</small><b>직류 발전기 실험실</b></div>
+<p>패러데이의 법칙부터 타여자·분권·직권·복권까지. 발전기를 직접 돌리고 특성 곡선을 그려 수료증을 받아라.</p>
+<div class="tags"><span>🔁 15분+</span><span>강의용</span><span>퀴즈 · 수료증</span></div>
+<div class="play">실험실 입장<i>▶</i></div>
+</a>
+</nav>
+<footer><span>TEAM AIES · SPD 열화방지 모니터링 시스템</span><button id="fs">⛶ 전체 화면</button><button id="snd">🔈 소리 켜기</button></footer>
+</main>
+
+<script>
+{
+const cv=document.getElementById('sky'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1,portrait=false;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fit(){DPR=Math.min(2,window.devicePixelRatio||1);W=document.documentElement.clientWidth;H=window.innerHeight;cv.width=W*DPR;cv.height=H*DPR;portrait=(H>W*1.05||W<900)&&!(W>H&&H<560);buildScene();}
+addEventListener('resize',fit);
+const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),now=()=>performance.now()/1000;
+const circ=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,Math.max(0,r),0,Math.PI*2);};
+
+/* ---------- scene ---------- */
+let SC={};
+function buildScene(){
+let seed=11;const sr=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const gy=H*(portrait?.30:.82);   /* horizon */
+const bld=[];let x=-20;while(x<W+40){const w=24+sr()*46,h=(portrait?20:40)+sr()*(portrait?60:H*.16);const wins=[];for(let yy=8;yy<h-6;yy+=12)for(let xx=6;xx<w-8;xx+=11)if(sr()<.55)wins.push([xx,yy,sr()]);bld.push({x,w,h,wins});x+=w+2+sr()*6;}
+const towers=[];const n=Math.max(3,Math.round(W/320));for(let i=0;i<n;i++)towers.push(W*(i+.5)/n);
+const clouds=[];for(let i=0;i<(portrait?14:22);i++)clouds.push({x:sr()*W,y:sr()*(portrait?H*.16:H*.34),s:.5+sr()*1.2,v:4+sr()*10,a:.25+sr()*.45});
+const stars=[];for(let i=0;i<120;i++)stars.push([sr()*W,sr()*gy*.9,sr()]);
+const short=W>H&&H<560,side=(W-Math.min(1180,W-48))/2;
+const zs=portrait?clamp(W/520,.48,.9):short?clamp(H/700,.36,.55):clamp(Math.min(H/900,side/150),.45,1.1);
+const ex=portrait?0:clamp(side*.5,60,190);
+SC={gy,bld,towers,clouds,stars,zeus:portrait?{x:W*.2,y:H*.17,s:zs}:{x:short?W*.06:ex,y:H*(short?.62:.44),s:zs},thor:portrait?{x:W*.8,y:H*.21,s:zs}:{x:short?W*.94:W-ex,y:H*(short?.66:.5),s:zs}};
+SC.orb=()=>{const z=SC.zeus;return [z.x+40*z.s,z.y-150*z.s];};
+SC.ham=()=>{const t=SC.thor;return [t.x-58*t.s,t.y-150*t.s];};
+}
+/* ---------- lightning ---------- */
+const bolts=[];
+function bolt(x1,y1,x2,y2,opt={}){const pts=[[x1,y1],[x2,y2]];let d=Math.hypot(x2-x1,y2-y1)*.18;let seg=pts;
+for(let k=0;k<6;k++){const nx=[];for(let i=0;i<seg.length-1;i++){const a=seg[i],b=seg[i+1],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,ang=Math.atan2(b[1]-a[1],b[0]-a[0])+Math.PI/2,o=rnd(-d,d);nx.push(a,[mx+Math.cos(ang)*o,my+Math.sin(ang)*o]);}nx.push(seg[seg.length-1]);seg=nx;d*=.55;}
+const br=[];if(!opt.noBranch)for(let i=0;i<3;i++){const s=seg[Math.floor(rnd(.2,.7)*seg.length)],L=Math.hypot(x2-x1,y2-y1)*rnd(.15,.3),a=Math.atan2(y2-y1,x2-x1)+rnd(-.9,.9);br.push(boltPts(s[0],s[1],s[0]+Math.cos(a)*L,s[1]+Math.sin(a)*L));}
+bolts.push({seg,br,life:opt.life||.45,max:opt.life||.45,col:opt.col||'190,220,255',w:opt.w||3});}
+function boltPts(x1,y1,x2,y2){let seg=[[x1,y1],[x2,y2]],d=Math.hypot(x2-x1,y2-y1)*.2;for(let k=0;k<4;k++){const nx=[];for(let i=0;i<seg.length-1;i++){const a=seg[i],b=seg[i+1],ang=Math.atan2(b[1]-a[1],b[0]-a[0])+Math.PI/2,o=rnd(-d,d);nx.push(a,[(a[0]+b[0])/2+Math.cos(ang)*o,(a[1]+b[1])/2+Math.sin(ang)*o]);}nx.push(seg[seg.length-1]);seg=nx;d*=.55;}return seg;}
+function drawBolts(dt){ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';ctx.lineCap='round';
+for(const b of bolts){const a=Math.max(0,b.life/b.max),fl=a*(.6+.4*Math.random());const path=s=>{ctx.beginPath();s.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();};
+ctx.shadowColor=`rgb(${b.col})`;ctx.shadowBlur=24;ctx.strokeStyle=`rgba(${b.col},${.35*fl})`;ctx.lineWidth=b.w*4;path(b.seg);ctx.shadowBlur=0;ctx.strokeStyle=`rgba(255,255,255,${fl})`;ctx.lineWidth=b.w;path(b.seg);
+ctx.lineWidth=b.w*.5;ctx.strokeStyle=`rgba(${b.col},${.8*fl})`;for(const s of b.br)path(s);b.life-=dt;}
+ctx.restore();for(let i=bolts.length-1;i>=0;i--)if(bolts[i].life<=0)bolts.splice(i,1);}
+let flashA=0;
+/* ---------- characters (original designs) ---------- */
+function puff(x,y,s,col){ctx.fillStyle=col;for(const [dx,dy,r] of [[-70,10,40],[-30,-12,52],[25,-6,50],[72,12,38],[0,18,48]]){circ(x+dx*s,y+dy*s,r*s);ctx.fill();}}
+function drawZeus(t){const {x,y,s}=SC.zeus,b=Math.sin(t*1.6)*3*s;ctx.save();ctx.translate(x,y+b);ctx.scale(s,s);
+puff(0,92,1.15,'#cfd8ea');puff(0,86,1.05,'#eef2f8');
+/* robe */
+const rg=ctx.createLinearGradient(-60,-40,60,90);rg.addColorStop(0,'#ffffff');rg.addColorStop(1,'#c9d2e2');ctx.fillStyle=rg;ctx.beginPath();ctx.moveTo(-34,-48);ctx.quadraticCurveTo(-58,20,-54,86);ctx.lineTo(54,86);ctx.quadraticCurveTo(58,20,34,-48);ctx.closePath();ctx.fill();
+ctx.strokeStyle='#aab6cc';ctx.lineWidth=2;for(const fx of [-30,-12,8,26]){ctx.beginPath();ctx.moveTo(fx*.7,-10);ctx.quadraticCurveTo(fx,40,fx*1.1,84);ctx.stroke();}
+ctx.fillStyle='#e0b13e';ctx.fillRect(-36,6,72,9);ctx.strokeStyle='#e0b13e';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-30,-46);ctx.lineTo(28,8);ctx.stroke();
+/* left arm down, right arm up to the orb */
+ctx.strokeStyle='#e9c3a0';ctx.lineWidth=15;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-34,-36);ctx.quadraticCurveTo(-56,0,-46,30);ctx.stroke();
+ctx.beginPath();ctx.moveTo(32,-40);ctx.quadraticCurveTo(58,-80,40,-128);ctx.stroke();ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(40,-128);ctx.lineTo(40,-142);ctx.stroke();
+/* head */
+ctx.fillStyle='#e9c3a0';circ(0,-70,24);ctx.fill();
+ctx.fillStyle='#f4f6fb';for(const [dx,dy,r] of [[-22,-58,13],[22,-58,13],[-16,-44,15],[16,-44,15],[0,-38,17],[-8,-26,12],[8,-26,12],[0,-18,10]]){circ(dx,dy,r);ctx.fill();}
+for(const [dx,dy,r] of [[-24,-80,12],[24,-80,12],[-14,-94,13],[14,-94,13],[0,-98,12]]){circ(dx,dy,r);ctx.fill();}
+ctx.fillStyle='#f4f6fb';ctx.fillRect(-14,-74,28,6);ctx.fillStyle='#2a1a10';ctx.fillRect(-11,-70,6,3);ctx.fillRect(5,-70,6,3);
+ctx.strokeStyle='#e0b13e';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,-82,25,Math.PI*1.08,Math.PI*1.92);ctx.stroke();ctx.fillStyle='#7cc46a';for(let i=0;i<7;i++){const a=Math.PI*(1.1+i*.13);ctx.beginPath();ctx.ellipse(Math.cos(a)*25,-82+Math.sin(a)*25,6,3,a+1.2,0,Math.PI*2);ctx.fill();}
+ctx.restore();
+/* energy orb */
+const [ox,oy]=SC.orb(),pr=(14+3*Math.sin(t*7))*s;ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(ox,oy,1,ox,oy,pr*4);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.25,'rgba(150,210,255,.8)');g.addColorStop(1,'rgba(90,160,255,0)');ctx.fillStyle=g;circ(ox,oy,pr*4);ctx.fill();
+ctx.strokeStyle='rgba(200,230,255,.9)';ctx.lineWidth=1.6;for(let i=0;i<4;i++){const a=Math.random()*6.28,r=pr*rnd(1.5,3.2);ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox+Math.cos(a)*r*.5+rnd(-4,4),oy+Math.sin(a)*r*.5+rnd(-4,4));ctx.lineTo(ox+Math.cos(a)*r,oy+Math.sin(a)*r);ctx.stroke();}ctx.restore();}
+function drawThor(t){const {x,y,s}=SC.thor,b=Math.sin(t*1.4+1)*3*s;ctx.save();ctx.translate(x,y+b);ctx.scale(s,s);
+puff(0,96,1.1,'#cfd8ea');puff(0,90,1,'#eef2f8');
+/* legs, body: work suit + safety vest */
+ctx.fillStyle='#2f4f8a';ctx.fillRect(-24,40,20,50);ctx.fillRect(4,40,20,50);ctx.fillStyle='#1b2433';ctx.fillRect(-28,84,26,10);ctx.fillRect(2,84,26,10);
+ctx.fillStyle='#35599a';ctx.beginPath();ctx.moveTo(-36,-44);ctx.lineTo(36,-44);ctx.lineTo(32,46);ctx.lineTo(-32,46);ctx.closePath();ctx.fill();
+ctx.fillStyle='#ff8a1e';ctx.beginPath();ctx.moveTo(-34,-40);ctx.lineTo(-8,-40);ctx.lineTo(-6,44);ctx.lineTo(-30,44);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(34,-40);ctx.lineTo(8,-40);ctx.lineTo(6,44);ctx.lineTo(30,44);ctx.closePath();ctx.fill();
+ctx.fillStyle='#e8f0ff';ctx.fillRect(-33,6,27,6);ctx.fillRect(6,6,27,6);ctx.fillRect(-32,22,26,6);ctx.fillRect(6,22,26,6);
+/* left arm raised with the hammer */
+ctx.strokeStyle='#35599a';ctx.lineWidth=15;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-32,-36);ctx.quadraticCurveTo(-60,-70,-50,-112);ctx.stroke();
+ctx.beginPath();ctx.moveTo(32,-34);ctx.quadraticCurveTo(50,0,40,26);ctx.stroke();ctx.fillStyle='#f0c7a4';circ(40,30,8);ctx.fill();circ(-50,-114,8);ctx.fill();
+ctx.save();ctx.translate(-52,-118);ctx.rotate(-.25+Math.sin(t*1.4)*.06);ctx.fillStyle='#6b4a2a';ctx.fillRect(-4,-36,8,44);ctx.fillStyle='#8d97a8';ctx.fillRect(-20,-60,40,26);ctx.fillStyle='#b9c4d6';ctx.fillRect(-20,-60,40,7);ctx.strokeStyle='#5a6478';ctx.lineWidth=2;ctx.strokeRect(-20,-60,40,26);ctx.restore();
+/* head, red braided beard, hard hat */
+ctx.fillStyle='#f0c7a4';circ(0,-66,22);ctx.fill();
+ctx.fillStyle='#c4421f';ctx.beginPath();ctx.moveTo(-22,-66);ctx.quadraticCurveTo(-24,-30,0,-22);ctx.quadraticCurveTo(24,-30,22,-66);ctx.quadraticCurveTo(10,-52,0,-54);ctx.quadraticCurveTo(-10,-52,-22,-66);ctx.fill();
+for(const sx of [-8,8]){ctx.fillStyle='#b23a1a';for(let k=0;k<4;k++){ctx.beginPath();ctx.ellipse(sx,-24+k*9,5,6,0,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#e0b13e';ctx.fillRect(sx-4,11,8,4);}
+ctx.fillStyle='#2a1a10';ctx.fillRect(-11,-72,6,4);ctx.fillRect(5,-72,6,4);ctx.fillStyle='#c4421f';ctx.fillRect(-13,-78,10,3);ctx.fillRect(3,-78,10,3);
+ctx.fillStyle='#ffd23a';ctx.beginPath();ctx.ellipse(0,-84,30,9,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(0,-86,22,Math.PI,0);ctx.fill();ctx.fillStyle='#e0b020';ctx.fillRect(-3,-108,6,22);
+ctx.fillStyle='#0b1630';ctx.font='900 9px sans-serif';ctx.textAlign='center';ctx.fillText('AIES',0,-90);
+ctx.restore();
+/* hammer sparks */
+const [hx,hy]=SC.ham();ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(hx,hy,1,hx,hy,46*s);g.addColorStop(0,'rgba(255,240,180,.55)');g.addColorStop(1,'rgba(255,200,80,0)');ctx.fillStyle=g;circ(hx,hy,46*s);ctx.fill();
+ctx.strokeStyle='rgba(255,230,160,.9)';ctx.lineWidth=1.5;for(let i=0;i<3;i++){const a=Math.random()*6.28,r=rnd(18,42)*s;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx+Math.cos(a)*r*.5+rnd(-5,5),hy+Math.sin(a)*r*.5+rnd(-5,5));ctx.lineTo(hx+Math.cos(a)*r,hy+Math.sin(a)*r);ctx.stroke();}ctx.restore();}
+/* ---------- city, grid, sky ---------- */
+function drawSky(t,dt){const {gy}=SC;
+const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#03061a');g.addColorStop(.55,'#0d1a3d');g.addColorStop(1,'#1b2a55');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+for(const [x,y,k] of SC.stars){ctx.fillStyle=`rgba(255,255,255,${.25+.5*Math.abs(Math.sin(t*1.3+k*20))})`;ctx.fillRect(x,y,1.4,1.4);}
+for(const c of SC.clouds){c.x+=c.v*dt;if(c.x>W+160)c.x=-160;ctx.globalAlpha=c.a;puff(c.x,c.y,c.s*.9,'#2a3a66');ctx.globalAlpha=c.a*.7;puff(c.x+8,c.y-6,c.s*.75,'#3b4d80');ctx.globalAlpha=1;}
+if(flashA>0){ctx.fillStyle=`rgba(200,220,255,${flashA*.35})`;ctx.fillRect(0,0,W,H);}
+/* skyline */
+for(const b of SC.bld){ctx.fillStyle='#0a1228';ctx.fillRect(b.x,gy-b.h,b.w,b.h+H);for(const [wx,wy,k] of b.wins){const on=Math.sin(t*.3+k*40)>-.7;ctx.fillStyle=on?`rgba(255,${200+Math.round(k*40)},${110+Math.round(k*60)},${.55+.35*k})`:'#16203a';ctx.fillRect(b.x+wx,gy-b.h+wy,5,6);}}
+ctx.fillStyle='#070d1f';ctx.fillRect(0,gy,W,H-gy);
+/* transmission line with travelling energy */
+const ty=gy-(portrait?70:110);ctx.strokeStyle='#5a6888';ctx.lineWidth=2;
+for(const x of SC.towers){ctx.beginPath();ctx.moveTo(x-16,gy);ctx.lineTo(x-3,ty);ctx.lineTo(x+3,ty);ctx.lineTo(x+16,gy);ctx.moveTo(x-22,ty+8);ctx.lineTo(x+22,ty+8);for(let k=0;k<4;k++){const yy=ty+14+k*((gy-ty-14)/4);ctx.moveTo(x-4-k*3,yy);ctx.lineTo(x+7+k*3,yy+(gy-ty)/4);}ctx.stroke();}
+ctx.strokeStyle='#8aa0c8aa';ctx.lineWidth=1.4;const line=[[-20,ty+20]];for(const x of SC.towers)line.push([x-22,ty+8]);line.push([W+20,ty+20]);
+ctx.beginPath();for(let i=0;i<line.length-1;i++){const a=line[i],b=line[i+1];ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+18,b[0],b[1]);}ctx.stroke();
+ctx.save();ctx.globalCompositeOperation='lighter';for(let k=0;k<6;k++){const u=((t*.12+k/6)%1)*(line.length-1),i=Math.floor(u),f=u-i,a=line[i],b=line[i+1];if(!b)continue;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2+18,px=(1-f)*(1-f)*a[0]+2*(1-f)*f*mx+f*f*b[0],py=(1-f)*(1-f)*a[1]+2*(1-f)*f*my+f*f*b[1];const gg=ctx.createRadialGradient(px,py,1,px,py,12);gg.addColorStop(0,'rgba(140,220,255,.95)');gg.addColorStop(1,'rgba(95,212,255,0)');ctx.fillStyle=gg;circ(px,py,12);ctx.fill();}ctx.restore();}
+/* ---------- loop ---------- */
+let last=performance.now(),nextBolt=1.2,nextDuel=3;
+function frame(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;const t=ts/1000;
+ctx.setTransform(DPR,0,0,DPR,0,0);
+if(!RM){nextBolt-=dt;nextDuel-=dt;
+if(nextBolt<=0){const x=rnd(W*.15,W*.85);bolt(x+rnd(-80,80),0,x,SC.gy-rnd(0,60));flashA=1;nextBolt=rnd(2.5,5.5);thunder(.25);}
+if(nextDuel<=0){const [a,b]=SC.orb(),[c,d]=SC.ham();bolt(a,b,c,d,{col:'255,210,140',w:2.4,life:.55,noBranch:true});nextDuel=rnd(3.5,6);}}
+flashA=Math.max(0,flashA-dt*4);
+drawSky(t,dt);drawBolts(dt);drawZeus(t);drawThor(t);
+requestAnimationFrame(frame);}
+fit();requestAnimationFrame(frame);
+
+/* ---------- sound: off until the visitor turns it on or taps a card ---------- */
+let AC=null,on=false;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
+function thunder(v=1){if(!on||!AC)return;try{const n=AC.sampleRate*2.2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+.04*(Math.random()*2-1))/1.04;d[i]=l*3.2*Math.exp(-i/n*3)*(i<800?i/800:1);}
+const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=900;g.gain.value=.9*v;s.connect(f).connect(g).connect(AC.destination);s.start();
+const c=AC.createBufferSource(),cf=AC.createBiquadFilter(),cg=AC.createGain();c.buffer=b;cf.type='highpass';cf.frequency.value=2500;cg.gain.setValueAtTime(.5*v,AC.currentTime);cg.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.25);c.connect(cf).connect(cg).connect(AC.destination);c.start();}catch(e){}}
+const sb=document.getElementById('snd');sb.addEventListener('click',()=>{audio();on=!on;sb.textContent=on?'🔊 소리 끄기':'🔈 소리 켜기';if(on)thunder(.6);});
+/* fullscreen */
+const fb=document.getElementById('fs');const fsEl=document.documentElement;
+if(!(fsEl.requestFullscreen||fsEl.webkitRequestFullscreen))fb.style.display='none';
+fb.addEventListener('click',()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}else{(fsEl.requestFullscreen||fsEl.webkitRequestFullscreen).call(fsEl);}}catch(e){}});
+/* choosing a game: lightning strikes the card, then go */
+for(const a of document.querySelectorAll('[data-go]'))a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();audio();on=true;
+const r=a.getBoundingClientRect(),tx=r.left+r.width/2,ty=r.top+Math.min(60,r.height/2);const [ox,oy]=Math.random()<.5?SC.orb():SC.ham();
+bolt(ox,oy,tx,ty,{w:4,life:.6});bolt(tx+rnd(-200,200),0,tx,ty,{w:3,life:.5});thunder(1);const f=document.getElementById('flash');f.style.transition='none';f.style.opacity=.85;requestAnimationFrame(()=>{f.style.transition='opacity .45s';f.style.opacity=0;});
+setTimeout(()=>{location.href=a.getAttribute('href');},RM?0:420);});
+}
+</script>
+</body>
+</html>

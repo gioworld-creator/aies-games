@@ -2,7 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070d1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-192.png">
 <title>직류 발전기 실험실 · DC Generator Lab</title>
 <meta name="claude:search" content="An interactive DC generator lab for electric machinery lectures by team AIES. After entering a name and a short Faraday prologue, learners pick one of four labs: the induction principle (spin a coil between poles, see which conductors cut flux, switch slip rings to a commutator, add coils to smooth the DC), and shunt, series and compound generators. Each lab animates the machine cross-section with flux lines and glowing conductors, an animated circuit with field windings, rheostat and lamp loads, live characteristic curves (open-circuit curve with field-resistance line, build-up and critical resistance, external characteristics, flat/over/differential compounding), context notes with the governing equations, missions, synthesized sound and a completion certificate. Korean.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,7 +16,7 @@
 <style>
 :root{--bg:#070d1f;--navy:#0b1630;--panel:#0f1d3d;--line:#22345e;--ink:#f4f6fb;--mute:#9fb0d0;--or:#ff7a1a;--cu:#e8913a;--ok:#2fbf71;--warn:#f4c430;--bad:#e5484d;--cy:#5fd4ff;--n:#ff5a5a;--s:#4d8dff}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#03060f;color:var(--ink);font:16px/1.45 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;overflow:hidden;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#03060f;color:var(--ink);font:16px/1.45 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;overflow:hidden;word-break:keep-all;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-touch-callout:none}
 button{font-family:inherit;cursor:pointer;color:inherit}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .hide{display:none!important}
@@ -158,8 +164,68 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;
 .cact{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:12px}
 .cact .btn{height:54px;font-size:18px;padding:0 24px}
 #rot{position:fixed;left:0;right:0;bottom:10px;text-align:center;color:var(--mute);display:none;font-size:14px}
-@media (orientation:portrait){#rot{display:block}}
+@media (orientation:portrait) and (min-aspect-ratio:1/1){#rot{display:block}}
 #artg{position:absolute;left:300px;top:80px;display:flex;gap:6px}
+/* ===== portrait: one scrolling column (cross-section → meters → controls → notes → circuit → graph) ===== */
+html.ptdoc,html.ptdoc body{overflow-x:hidden;overflow-y:auto;height:auto}
+#stage.pt{left:0;top:0;transform:scale(var(--s));transform-origin:0 0}
+.slot{display:none}
+#lab{pointer-events:none}#lab>*{pointer-events:auto}#lab>.slot{pointer-events:none}
+.pt .slot{display:block;flex:none;width:800px}
+.pt #lab{bottom:auto;right:auto;width:820px;display:flex;flex-direction:column;gap:12px;padding:0 10px 30px}
+.pt #lab:not(.hide){display:flex}
+.pt #top{position:static;height:auto;flex-wrap:wrap;gap:10px;padding:12px 4px;margin:0 -10px;padding-left:14px;padding-right:14px}
+.pt #top .tb{height:58px;font-size:20px;padding:0 18px;border-radius:29px}
+.pt #ltitle{order:-1;flex-basis:100%;font-size:30px}
+.pt #ltitle small{font-size:18px}
+.pt #mdots{margin-left:0;flex-basis:100%;font-size:18px}
+.pt #mdots i{width:40px;height:10px}
+.pt #artg{left:auto;right:24px;gap:8px}
+.pt #artg button{height:44px;font-size:17px;padding:0 14px;border-radius:22px}
+.pt #mt{position:static;width:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pt .mc{padding:8px 12px}.pt .mc small{font-size:15px}.pt .mc b{font-size:27px}.pt .mc span{font-size:14px}
+.pt #ctrl{position:static;width:auto;height:auto;padding:20px;gap:16px 18px}
+.pt .cg>label,.pt .cg>span{font-size:20px}
+.pt .cg>label b,.pt .cg>span b{font-size:20px}
+.pt .cg input[type=range]{height:52px}
+.pt .seg button,.pt .tg{height:64px;font-size:21px;border-radius:16px}
+.pt .tg::before{width:16px;height:16px}
+.pt .stp button{width:72px;height:64px;font-size:34px;border-radius:16px}
+.pt .stp b{font-size:28px;min-width:84px}
+.pt .stp .lamps i{height:22px}
+.pt .ro{font-size:20px;padding:12px 14px}
+.pt #note{position:static;width:auto;height:auto;max-height:680px}
+.pt #feed{max-height:520px}
+.pt #mis{padding:18px 22px}.pt #mis small{font-size:16px}.pt #mis b{font-size:24px}
+.pt .nt{padding:16px 20px}.pt .nt small{font-size:15px}.pt .nt>b{font-size:23px}.pt .nt p{font-size:19px}.pt .nt .f{font-size:20px}
+.pt #title{align-items:flex-end;padding:0 40px 70px;background:linear-gradient(0deg,#070d1f 0%,#070d1ff2 52%,#070d1f00 70%)}
+.pt .tbox{width:100%}
+.pt #title h1{font-size:112px}
+.pt #title .sub{font-size:30px}.pt #title .sub span{font-size:22px}
+.pt .chips span{font-size:22px;padding:10px 18px}
+.pt .nm span{font-size:22px}
+.pt #nm{height:100px;font-size:40px}.pt #nm::placeholder{font-size:30px}
+.pt #title .btn{height:104px;font-size:36px;padding:0 50px;border-radius:52px}
+.pt .vc{font-size:22px}.pt .vc b{font-size:36px}.pt .pn{font-size:19px}.pt #clr{font-size:18px}
+.pt #back{font-size:22px;height:62px;padding:0 24px;border-radius:31px}
+.pt .pbox{width:760px}
+.pt #ptext p{font-size:36px}.pt #ptext p.q{font-size:46px}.pt #ptext p.d{font-size:24px}
+.pt #pgo{height:100px;font-size:34px;padding:0 50px;border-radius:50px}.pt #pskip{font-size:24px}
+.pt #menu{bottom:auto;padding:40px 24px 60px}
+.pt #menu h2{font-size:40px}.pt #menu .lead{font-size:22px}
+.pt .cards{grid-template-columns:1fr 1fr;gap:14px}
+.pt .lc canvas{height:170px}.pt .lc small{font-size:16px}.pt .lc b{font-size:28px}.pt .lc p{font-size:19px;min-height:0}.pt .lc .pg{font-size:16px}
+.pt .mfoot{flex-wrap:wrap}.pt .mfoot .btn{height:84px;font-size:26px}.pt .mfoot span{flex-basis:100%;font-size:20px}
+.pt .qbox{width:790px;padding:32px}.pt .qbox h3{font-size:32px}.pt .qopts button{font-size:23px;padding:18px 20px}.pt #qexp{font-size:20px}
+.pt .qfoot .btn{height:80px;font-size:28px}.pt .qfoot span{font-size:20px}
+.pt .tbox2{width:800px;max-height:none;height:calc(100% - 40px);padding:24px}
+.pt .tbtns .btn{height:70px;font-size:22px}
+.pt .dbox{width:780px;padding:36px}.pt .dbox h3{font-size:40px}.pt .dbox p{font-size:23px}.pt .dbox .btn{height:84px;font-size:26px}
+.pt .cbox{width:790px;margin-top:-80px;padding:34px 30px;border-width:8px}.pt .cbox h2{font-size:42px}.pt .cbox .cn{font-size:46px;margin:14px 0 4px}.pt .cbox p{font-size:18px}.pt .cbox .cq{font-size:16px}
+.pt .cbox .cb{flex-wrap:wrap;gap:8px}.pt .cbox .cb span{font-size:15px}.pt .cbox .seal{width:90px;height:90px;font-size:14px}
+.pt .cact{flex-wrap:wrap;justify-content:center;width:780px;bottom:30px}.pt .cact .btn{height:70px;font-size:22px}
+.pt #toast{font-size:26px;padding:16px 30px}
+
 #artg button{height:32px;padding:0 12px;border-radius:16px;border:1px solid #34508a;background:#0a1631;font-size:13px;font-weight:900;color:#cfe0ff}
 #artg button.on{border-color:var(--cy);background:#0c2a3a;color:#bff0ff}
 #logb.flash{animation:glow .6s 1}
@@ -236,9 +302,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;
 <div id="lab" class="ov hide">
 <div id="top"><button class="tb" id="tolist">← 실험 목록</button><div id="ltitle"></div><div id="mdots"></div><button class="tb" id="logb">● 측정값 기록</button><button class="tb" id="tblb">📋 기록표 <span id="logn">0</span></button><button class="tb" id="snd" aria-label="sound">🔊</button></div>
 <div id="artg"><button id="a_ar">전기자 반작용 보기</button><button id="a_ip">보극</button><button id="a_cw">보상권선</button></div>
+<div class="slot" id="slot_m"></div>
 <div id="mt"></div>
 <div id="ctrl"></div>
 <div id="note"><div id="mis"><small id="misk"></small><b id="mist"></b></div><div id="feed"></div></div>
+<div class="slot" id="slot_c"></div>
+<div class="slot" id="slot_g"></div>
 </div>
 
 <div id="quiz" class="ov2 hide"><div class="qbox"><div class="kick" id="qk">확인 퀴즈</div><h3 id="qq"></h3><div class="qopts" id="qo"></div><div id="qexp" class="hide"></div><div class="qfoot"><span id="qn"></span><button class="btn" id="qnext" disabled>다음 →</button></div></div></div>
@@ -272,8 +341,25 @@ const GAME='dcgen';
 const W=1600,H=900,$=id=>document.getElementById(id);
 const stage=$('stage'),cv=$('cv');let ctx=cv.getContext('2d');
 let res=1;
-function fit(){const s=Math.min(innerWidth/W,innerHeight/H);stage.style.setProperty('--s',s);res=Math.min(2,Math.max(1,s*(devicePixelRatio||1)));cv.width=W*res;cv.height=H*res;}
-addEventListener('resize',fit);fit();
+/* canvas regions: source rectangle in the 1600×900 design → destination [x, y, scale] on the stage */
+const REG={m:{s:[8,72,632,512]},c:{s:[648,134,940,334]},g:{s:[648,478,460,410]}};
+let PT=false,SW=W,SHh=H,SC=1,VWp=0,VHp=0;
+const SLOT={m:'slot_m',c:'slot_c',g:'slot_g'};
+function slotPos(){for(const k in REG){const r=REG[k];if(!PT){r.d=[r.s[0],r.s[1],1];continue;}const el=document.getElementById(SLOT[k]);if(!el){r.d=[r.s[0],r.s[1],1];continue;}
+const lab=document.getElementById('lab');const kk=800/r.s[2];el.style.height=Math.round(r.s[3]*kk)+'px';r.d=[lab.offsetLeft+el.offsetLeft,lab.offsetTop+el.offsetTop,kk];}
+const a=document.getElementById('artg');if(a&&PT){a.style.top=(REG.m.d[1]+12)+'px';}else if(a)a.style.top='';}
+function fit(){VWp=document.documentElement.clientWidth;VHp=window.innerHeight;PT=VHp>VWp*1.05;
+document.documentElement.classList.toggle('ptdoc',PT);stage.classList.toggle('pt',PT);
+if(PT){SW=820;const scrEl=G&&document.getElementById(G.scr);slotPos();const base=Math.round(SW*VHp/VWp);const content=scrEl&&(G.scr==='lab'||G.scr==='menu')?scrEl.scrollHeight:0;SHh=Math.max(base,content);SC=VWp/SW;}
+else{SW=W;SHh=H;SC=Math.min(VWp/W,VHp/H);}
+stage.style.width=SW+'px';stage.style.height=SHh+'px';stage.style.setProperty('--s',SC);document.body.style.height=PT?Math.ceil(SHh*SC)+'px':'';
+res=Math.min(2,Math.max(1,SC*(devicePixelRatio||1)));cv.style.width=SW+'px';cv.style.height=SHh+'px';cv.width=Math.round(SW*res);cv.height=Math.round(SHh*res);slotPos();}
+addEventListener('resize',()=>fit());
+/* overlays that should stay in view while the portrait column scrolls */
+function pinOverlays(){if(!PT){for(const id of ['quiz','tbl','ldone','cert','toast','pro']){const e=document.getElementById(id);if(e){e.style.top='';e.style.height='';}}return;}
+const top=(window.scrollY||0)/SC,h=VHp/SC;for(const id of ['quiz','tbl','ldone','cert']){const e=document.getElementById(id);if(e){e.style.top=top+'px';e.style.height=h+'px';e.style.bottom='auto';}}
+const t=document.getElementById('toast');if(t)t.style.top=(top+24)+'px';}
+addEventListener('scroll',pinOverlays,{passive:true});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,now=()=>performance.now()/1000,TAU=Math.PI*2;
 const circ=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,Math.max(0,r),0,TAU);};
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);}
@@ -405,13 +491,14 @@ const LABS=[
  ms:[['직권 계자를 끄고 램프 10개 — 분권의 전압 강하 확인',M=>M.cm==='off'&&M.fsw&&M.lamps>=10&&M.rpm>1400&&M.steadyT>1],['가동 복권으로 전압 변동률 ±3 % 이내 (평복권) 만들기',M=>M.cm==='cum'&&M.fsw&&M.rpm>1400&&M.lamps>=10&&Math.abs(M.reg)<3&&M.steadyT>1],['차동 복권으로 바꿔 전압 급강하 보기',M=>M.cm==='diff'&&M.fsw&&M.lamps>=6&&M.V0>100&&M.V<.6*M.V0]]}];
 const EMPTY=()=>({far:[],sep:[],shunt:[],series:[],comp:[]});
 const G={scr:'title',done:EMPTY(),quiz:{},log:[],seen:{}};
+fit();
 let M=null,DT=0;
 const labDone=id=>G.done[id].length===LABS.find(l=>l.id===id).ms.length;
 const labPass=id=>labDone(id)&&!!G.quiz[id];
 const NL=()=>LABS.filter(l=>labPass(l.id)).length;
 
 /* ======================= screens ======================= */
-function show(scr){G.scr=scr;for(const id of ['title','pro','menu','lab'])$(id).classList.toggle('hide',id!==scr);}
+function show(scr){G.scr=scr;for(const id of ['title','pro','menu','lab'])$(id).classList.toggle('hide',id!==scr);if(PT){scrollTo(0,0);requestAnimationFrame(()=>fit());}}
 function enter(){const n=nmEl.value.trim().slice(0,20);if(!n){nmEl.classList.remove('err');void nmEl.offsetWidth;nmEl.classList.add('err');nmEl.focus();return;}
 audio();PLAYER=n;recordStart(n);G.done=EMPTY();G.quiz={};G.log=[];G.seen={};const had=loadProg(n);show('pro');prologue();if(had)setTimeout(()=>toast('이전 진행 상황을 불러왔어요'),400);}
 $('enter').addEventListener('click',enter);nmEl.addEventListener('keydown',e=>{if(e.key==='Enter')enter();});nmEl.addEventListener('input',()=>nmEl.classList.remove('err'));
@@ -427,7 +514,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const toMenu=()=>{clearTimeout(proTimer);M=null;show('menu');buildMenu();};
 $('pgo').addEventListener('click',()=>{SFX.click();toMenu();});$('pskip').addEventListener('click',toMenu);
 /* menu */
-function buildMenu(){$('mh').textContent=`${PLAYER} 엔지니어님, 어떤 발전기부터 돌려 볼까요?`;const C=$('cards');C.textContent='';
+function buildMenu(){if(PT)requestAnimationFrame(()=>fit());$('mh').textContent=`${PLAYER} 엔지니어님, 어떤 발전기부터 돌려 볼까요?`;const C=$('cards');C.textContent='';
 LABS.forEach((L,i)=>{const b=document.createElement('button');b.className='lc';b.style.animationDelay=(i*.08)+'s';
 const c=document.createElement('canvas');c.width=600;c.height=340;const sm=document.createElement('small');sm.textContent=L.k;const t=document.createElement('b');t.textContent=L.name;const p=document.createElement('p');p.textContent=L.desc;
 const pg=document.createElement('div');pg.className='pg';L.ms.forEach((_,k)=>{const d=document.createElement('i');if(G.done[L.id].includes(k))d.className='on';pg.append(d);});const ps=document.createElement('span');ps.textContent=`${G.done[L.id].length}/${L.ms.length}`;pg.append(ps);
@@ -456,7 +543,7 @@ $('cmenu').addEventListener('click',()=>{$('cert').classList.add('hide');toMenu(
 /* ======================= lab UI ======================= */
 let CUR_LAB=null;
 function openLab(id){CUR_LAB=LABS.find(l=>l.id===id);M=newM(id);if(id!=='far'){M.rh=44;}if(id==='comp'){M.fsw=true;M.cm='off';}
-show('lab');$('ltitle').innerHTML=`<small>${CUR_LAB.k}</small>${CUR_LAB.name}`;$('feed').textContent='';buildCtrl();buildMeters();updMission();
+show('lab');requestAnimationFrame(()=>fit());$('ltitle').innerHTML=`<small>${CUR_LAB.k}</small>${CUR_LAB.name}`;$('feed').textContent='';buildCtrl();buildMeters();updMission();
 note({far:'far_intro',sep:'sep_intro',shunt:'sh_intro',series:'se_intro',comp:'co_intro'}[id],true);if(id!=='far')setTimeout(()=>M&&note('gen_E'),300);
 $('artg').classList.toggle('hide',id==='far');syncAR();$('logn').textContent=G.log.length;if(labDone(id)&&!G.quiz[id])setTimeout(()=>M&&M.lab===id&&startQuiz(id),600);}
 function syncAR(){if(!M)return;$('a_ar').classList.toggle('on',M.showAR);$('a_ip').classList.toggle('on',M.ip);$('a_cw').classList.toggle('on',M.cw);}
@@ -609,7 +696,7 @@ M.scope.push([M.t,e]);while(M.scope.length&&M.t-M.scope[0][0]>(M.slow?6:2.4))M.s
 if(Math.abs(e)>5)note('far_first');if(M.slow&&rpmEq>20)note('far_zero');if(M.efMax>60)note('far_bv');if(rpmEq>20&&M.t>6)note('far_rh');}
 /* drag the cross-section to spin the coil by hand */
 const MC={x:320,y:330};
-const toStage=e=>{const r=stage.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];};
+const toStage=e=>{const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)*SW/r.width,y=(e.clientY-r.top)*SHh/r.height,g=REG.m;return g.d?[g.s[0]+(x-g.d[0])/g.d[2],g.s[1]+(y-g.d[1])/g.d[2]]:[x,y];};
 cv.addEventListener('pointerdown',e=>{if(!M||G.scr!=='lab'||M.lab!=='far')return;const [x,y]=toStage(e);if(Math.hypot(x-MC.x,y-MC.y)>240)return;audio();M.drag={a:Math.atan2(y-MC.y,x-MC.x),w:0,t:now()};M.rpmT=0;cv.setPointerCapture(e.pointerId);});
 cv.addEventListener('pointermove',e=>{if(!M||!M.drag)return;const [x,y]=toStage(e);const a=Math.atan2(y-MC.y,x-MC.x);let d=a-M.drag.a;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;const t=now(),dtt=Math.max(.008,t-M.drag.t);M.drag.w=lerp(M.drag.w,d/dtt,.5);M.drag.a=a;M.drag.t=t;});
 const endDrag=()=>{if(M&&M.drag){const w=M.drag.w;M.drag=null;M.rpmT=clamp(Math.abs(w)/TAU/.085/(M.slow?.22:1)*60,0,1200);M.rpm=M.rpmT;refreshCtrl();}};
@@ -787,7 +874,7 @@ else txt(`자속 Φ ${(phiN(M)*100).toFixed(0)} %${M.sparks.length&&!M.ip?' · �
 
 /* title backdrop: a generator spinning on its own */
 let demoTh=0;
-function drawTitle(dt){demoTh+=dt*.9;ctx.save();ctx.globalAlpha=.95;drawMachine(1150,450,1.45,{th:demoTh,phi:.8,glowF:.7+.2*Math.sin(now()*2),glowS:0,conds:12,emf:1,single:false,coils:1});ctx.restore();
+function drawTitle(dt){demoTh+=dt*.9;ctx.save();ctx.globalAlpha=.95;if(PT)drawMachine(410,Math.min(520,SHh*.27),1.15,{th:demoTh,phi:.8,glowF:.7+.2*Math.sin(now()*2),glowS:0,conds:12,emf:1,single:false,coils:1});else drawMachine(1150,450,1.45,{th:demoTh,phi:.8,glowF:.7+.2*Math.sin(now()*2),glowS:0,conds:12,emf:1,single:false,coils:1});ctx.restore();
 ctx.strokeStyle='#ffffff10';ctx.lineWidth=1;for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}}
 function drawIcon(c,id){const g=c.getContext('2d');const o={th:.3,phi:.75,glowF:id==='series'?0:.8,glowS:id==='series'||id==='comp'?.8:0,conds:12,emf:1,single:id==='far',coils:id==='far'?1:1,vel:id==='far'?1:0,commut:id!=='far'};
 g.setTransform(1,0,0,1,0,0);g.fillStyle='#070d1f';g.fillRect(0,0,600,340);
@@ -796,13 +883,18 @@ const real=ctx;ctx=g;try{drawMachine(300,170,.62,o);}finally{ctx=real;}}
 /* main loop */
 let last=performance.now();
 function frame(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;
-ctx.setTransform(res,0,0,res,0,0);ctx.clearRect(0,0,W,H);
+ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(res,0,0,res,0,0);
 if(G.scr==='title')drawTitle(dt);
-if(G.scr==='lab'&&M){tick(dt);drawMachinePanel();drawCircuit();drawGraph();}
+if(G.scr==='lab'&&M){tick(dt);if(PT&&!REG.m.d)slotPos();regDraw('m',drawMachinePanel);regDraw('c',drawCircuit);regDraw('g',drawGraph);}
+if(PT){pinOverlays();slotPos();const el=document.getElementById(G.scr);if(el&&(G.scr==='lab'||G.scr==='menu')){const need=Math.max(Math.round(SW*VHp/VWp),el.scrollHeight);if(Math.abs(need-SHh)>4)fit();}}
 updAudio();requestAnimationFrame(frame);}
+function regDraw(k,fn){const r=REG[k],[sx,sy,sw,sh]=r.s,[dx,dy,kk]=r.d||[sx,sy,1];ctx.save();ctx.setTransform(res*kk,0,0,res*kk,res*(dx-sx*kk),res*(dy-sy*kk));ctx.beginPath();ctx.rect(sx-2,sy-2,sw+4,sh+4);ctx.clip();fn();ctx.restore();}
 window.__dg={G,get M(){return M},get QZ(){return QZ},openLab,enter,toMenu,tick,LABS};
 show('title');requestAnimationFrame(frame);
 }
 </script>
+<script>/* keep the screen awake while a game is open (booth tablets, lectures) */
+(function(){let wl=null;const req=async()=>{try{if('wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}}catch(e){}};
+addEventListener('pointerdown',req,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')req();});})();</script>
 </body>
 </html>

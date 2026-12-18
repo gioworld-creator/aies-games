@@ -2,7 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070d1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-192.png">
 <title>Life of Zeus: Surge Defense Test</title>
 <meta name="claude:search" content="A touch demo game: Zeus sits in a sky full of storm clouds and gathers crackling lightning on his raised fingertip each time you tap, until he flicks it down onto a solar plant, where a surge protective device (SPD) absorbs the surge and wears down a little each time. A live dashboard shows SPD health, impedance and a normal, caution, replace light; a thunder-god technician arrives by truck to swap the SPD, and ignoring it lets fire spread into a village with a school and hospital. Visitors type a name and pick Korean or English, and the page counts visitors. Has hidden easter eggs: tap the truck and Zeus goes on a rampage for a sad ending.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,7 +16,7 @@
 <style>
 :root{--navy:#0b1630;--panel:#0f1d3d;--line:#22345e;--ink:#f4f6fb;--mute:#9fb0d0;--or:#ff7a1a;--ok:#2fbf71;--warn:#f4c430;--bad:#e5484d}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--navy);color:var(--ink);font:16px/1.4 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;overflow:hidden;word-break:keep-all;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--navy);color:var(--ink);font:16px/1.4 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;overflow:hidden;word-break:keep-all;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-touch-callout:none}
 button{font-family:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:4px}
 .hide{display:none!important}
@@ -214,8 +220,8 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let res=1,SW=1600,SH=900,TOP=0,PORT=false;
 /* landscape: game world left, dashboard right. portrait: world on top with extra sky, dashboard underneath */
 function fit(){
-const vw=innerWidth,vh=innerHeight;PORT=vh>vw*1.05;
-if(PORT){SW=WW;SH=Math.round(Math.min(2140,Math.max(1580,WW*vh/vw)));TOP=Math.min(300,Math.max(0,SH-H-680));}
+const vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight;PORT=vh>vw*1.05;
+if(PORT){SW=WW;SH=Math.round(Math.min(2720,Math.max(1580,WW*vh/vw)));TOP=Math.min(460,Math.max(0,SH-H-760));}
 else{SW=1600;SH=H;TOP=0;}
 const VH=H+TOP;
 stage.classList.toggle('portrait',PORT);
@@ -1034,5 +1040,8 @@ window.__zeus={S,tap,replaceSPD,startRage,zeusFall,update,draw,startGame,truckX}
 goTitle();requestAnimationFrame(frame);
 }
 </script>
+<script>/* keep the screen awake while a game is open (booth tablets, lectures) */
+(function(){let wl=null;const req=async()=>{try{if('wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}}catch(e){}};
+addEventListener('pointerdown',req,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')req();});})();</script>
 </body>
 </html>

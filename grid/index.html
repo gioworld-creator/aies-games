@@ -2,7 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070d1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-192.png">
 <title>Power Journey: 발전소에서 우리 집까지</title>
 <meta name="claude:search" content="A touch demo game about the power grid by team AIES: enter your name, then over one compressed day aim solar panels at the moving sun, blow clouds away, switch on a step-up transformer to cut transmission losses on high-voltage lines, let surplus power charge a battery (ESS), and decide which districts (homes, hospital and school, factory) stay powered through the evening peak. Glowing energy particles flow from the solar plant over transmission towers to a substation and into a village whose windows and street lamps light up at night. Synthesized sound, Korean and English, visitor counter and log.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,14 +16,14 @@
 <style>
 :root{--navy:#0b1630;--panel:#0f1d3d;--line:#22345e;--ink:#f4f6fb;--mute:#9fb0d0;--or:#ff7a1a;--ok:#2fbf71;--warn:#f4c430;--bad:#e5484d;--cy:#5fd4ff}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#050a18;color:var(--ink);font:16px/1.4 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;overflow:hidden;word-break:keep-all;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#050a18;color:var(--ink);font:16px/1.4 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;overflow:hidden;word-break:keep-all;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-touch-callout:none}
 button{font-family:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .hide{display:none!important}
 #stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,.5));overflow:hidden;background:var(--navy)}
 #cv{position:absolute;inset:0;width:1600px;height:900px}
 #rot{position:fixed;left:0;right:0;bottom:12px;text-align:center;color:var(--mute);display:none;font-size:14px}
-@media (orientation:portrait){#rot{display:block}}
+@media (orientation:portrait) and (min-aspect-ratio:1/1){#rot{display:block}}
 @keyframes pop{from{opacity:0;transform:translateY(-10px) scale(.96)}}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 #ff7a1a99}60%{box-shadow:0 0 0 12px #ff7a1a00}}
@@ -164,6 +170,70 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3
 #hand.press{animation:press .9s ease-in-out infinite}
 @keyframes swipe{0%,100%{transform:translateX(-90px)}50%{transform:translateX(90px)}}
 @keyframes press{50%{transform:translateY(14px) scale(.9)}}
+
+/* ===== portrait phones and tablets: dashboard on top, the scene in the middle, big controls below ===== */
+#cv{left:0;top:0}
+.pt #hud{flex-wrap:wrap;gap:14px;padding:18px 20px}
+.pt .clock{width:100%;display:flex;align-items:center;gap:24px;padding:12px 22px}
+.pt .clock .row{flex:none}
+.pt .clock b{font-size:56px}
+.pt .clock span{font-size:24px}
+.pt .dayb{flex:1;margin-top:0;height:12px}
+.pt .meters{width:100%;grid-template-columns:repeat(4,1fr);gap:10px}
+.pt .m{padding:10px 12px}
+.pt .m small{font-size:17px}
+.pt .m small em{font-size:20px}
+.pt .m .v b{font-size:31px}
+.pt .m .v span{font-size:18px}
+.pt .m i{height:9px}
+.pt #cap{left:16px;right:16px;top:728px}
+.pt #cap span{font-size:28px;padding:16px 30px;border-radius:28px}
+.pt #ctl{left:20px;right:20px;top:auto;bottom:28px;height:auto;display:grid;grid-template-columns:1fr auto;gap:18px}
+.pt .grp{padding:24px 28px;gap:16px}
+.pt .grp:first-child,.pt .grp:nth-child(3){grid-column:1/-1}
+.pt .grp>small{font-size:24px}
+.pt .grp>small b{width:32px;height:32px;font-size:18px}
+.pt .angw{gap:20px}
+.pt #ang{flex:1;width:auto;height:90px}
+.pt #angv{font-size:32px;min-width:110px}
+.pt .sw{height:112px;font-size:30px;padding:0 26px;border-radius:24px}
+.pt .sw::before{width:20px;height:20px}
+.pt #sUp{width:100%}
+.pt #sUp span{font-size:22px}
+.pt .grp:nth-child(3) div{display:grid!important;grid-template-columns:repeat(3,1fr)}
+.pt .grp:nth-child(3) .sw{font-size:24px;padding:0 12px;justify-content:center}
+.pt .grp.tools{margin-left:0;grid-column:2;grid-row:2;flex-direction:row;align-items:center;justify-content:center;gap:16px}
+.pt .ib{width:100px;height:100px;font-size:44px;border-radius:24px}
+.pt.intro #cv{top:0!important}
+.pt #title{align-items:flex-start;padding:470px 40px 50px;background:linear-gradient(0deg,#071029 0%,#071029f5 62%,#07102900 76%)}
+.pt .tbox{width:100%}
+.pt #title h1{font-size:118px}
+.pt #title .sub{font-size:36px}
+.pt #title .sub span{font-size:26px}
+.pt .steps div{padding:16px 18px}
+.pt .steps b{font-size:20px}.pt .steps span{font-size:32px}.pt .steps small{font-size:20px}
+.pt .nm span{font-size:24px}
+.pt #nm{height:104px;font-size:42px}
+.pt #nm::placeholder{font-size:32px}
+.pt #title .btns button,.pt .bbox .btns button,.pt .ebox .btns button{height:100px;font-size:32px;padding:0 40px;border-radius:52px}
+.pt .vc{font-size:24px}.pt .vc b{font-size:40px}.pt .vc small{font-size:20px}.pt .pn{font-size:20px}
+.pt .org{display:none}
+.pt .bbox,.pt .ebox,.pt .lbox{width:790px;padding-left:34px;padding-right:34px}
+.pt .bbox h2{font-size:46px}.pt .bbox p{font-size:28px}
+.pt .goals b{font-size:32px}.pt .goals span{font-size:24px}.pt .goals i{width:72px;height:72px;font-size:38px}
+.pt #bcd{font-size:24px}
+.pt .ebox h1{font-size:56px}.pt .ebox .sub{font-size:30px}.pt #thx{font-size:28px}
+.pt .res small{font-size:20px}.pt .res b{font-size:32px}
+.pt #eres2{font-size:24px}
+.pt .learn{grid-template-columns:1fr}.pt .learn span{font-size:24px}
+.pt #ecd{font-size:22px}
+.pt #tip{top:12px;width:796px;padding:22px 28px}
+.pt #tip .tn{font-size:20px}.pt #tip .tn i{width:44px;height:8px}
+.pt #tip h3{font-size:36px}.pt #tip p{font-size:25px}
+.pt #tipgo{height:84px;font-size:32px;padding:0 40px;border-radius:42px}
+.pt #tipskip{font-size:24px}.pt #tipok{font-size:28px}
+.pt #hand{font-size:96px}
+.pt #back{font-size:24px;height:64px;padding:0 26px;border-radius:32px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #back{position:absolute;left:28px;top:24px;display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 22px;border-radius:26px;background:#0b1630cc;border:1px solid #ffffff33;color:#fff;font-weight:900;font-size:19px;text-decoration:none;backdrop-filter:blur(6px);z-index:5}
 #back:hover,#back:focus-visible{border-color:#ff7a1a}
@@ -262,8 +332,15 @@ const W=1600,H=900;
 const $=id=>document.getElementById(id);
 const stage=$('stage'),cv=$('cv'),ctx=cv.getContext('2d');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let res=1;
-function fit(){const s=Math.min(innerWidth/W,innerHeight/H);stage.style.setProperty('--s',s);res=Math.min(2,Math.max(1,s*(devicePixelRatio||1)));cv.width=W*res;cv.height=H*res;}
+let res=1,PT=false,SW=W,SHh=H,CVR={x:0,y:0,w:W,h:H},LSZ=1;
+/* the world is always drawn at 1600×900; in portrait the stage is 1000 wide and the scene sits under the dashboard */
+function fit(){const vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight;PT=vh>vw*1.05;
+if(PT){SW=820;SHh=Math.round(Math.min(2000,Math.max(1360,SW*vh/vw)));CVR={x:0,y:250,w:820,h:461.25};LSZ=1.55;}else{SW=W;SHh=H;CVR={x:0,y:0,w:W,h:H};LSZ=1;}
+stage.classList.toggle('pt',PT);stage.style.width=SW+'px';stage.style.height=SHh+'px';
+const s=Math.min(vw/SW,vh/SHh);stage.style.setProperty('--s',s);
+Object.assign(cv.style,{left:CVR.x+'px',top:CVR.y+'px',width:CVR.w+'px',height:CVR.h+'px'});
+res=Math.min(2,Math.max(1,s*(devicePixelRatio||1)*CVR.w/W));cv.width=Math.round(W*res);cv.height=Math.round(H*res);}
+const w2s=r=>{const k=CVR.w/W;return [CVR.x+r[0]*k,CVR.y+r[1]*k,CVR.x+r[2]*k,CVR.y+r[3]*k];};
 addEventListener('resize',fit);fit();
 
 const T={
@@ -422,11 +499,11 @@ audio();lang=l;PLAYER=n;applyLang();nmEl.blur();recordStart(n);reset();S.mode='b
 function play(){if(S.mode!=='brief')return;audio();S.mode='play';$('brief').classList.add('hide');stage.classList.remove('intro');SFX.start();idle=0;if(TUTDONE)cap('c_aim',5);else showTut(0);}
 /* ---------- first-time tutorial: the clock waits while the player tries each control once ---------- */
 let TUTDONE=false;
-const box=e=>{const r=e.getBoundingClientRect(),q=stage.getBoundingClientRect(),k=W/q.width;return [(r.left-q.left)*k,(r.top-q.top)*k,(r.right-q.left)*k,(r.bottom-q.top)*k];};
+const box=e=>{const r=e.getBoundingClientRect(),q=stage.getBoundingClientRect(),k=SW/q.width;return [(r.left-q.left)*k,(r.top-q.top)*k,(r.right-q.left)*k,(r.bottom-q.top)*k];};
 const TUT=[
-{h:'tut1h',p:'tut1p',area:()=>[[50,520,480,750],box($('ang').closest('.grp'))],hand:['swipe',()=>$('ang')],done:()=>S.eff>.92,at:[PX,560]},
-{h:'tut2h',p:'tut2p',area:()=>[[440,500,600,700],box($('sUp').closest('.grp'))],hand:['press',()=>$('sUp')],done:()=>S.up,at:[TX.x+TX.w/2,TX.y-60]},
-{h:'tut3h',p:'tut3p',area:()=>[[1060,470,1600,790],box($('d0').closest('.grp'))],go:true}];
+{h:'tut1h',p:'tut1p',area:()=>[w2s([50,520,480,750]),box($('ang').closest('.grp'))],hand:['swipe',()=>$('ang')],done:()=>S.eff>.92,at:[PX,560]},
+{h:'tut2h',p:'tut2p',area:()=>[w2s([440,500,600,700]),box($('sUp').closest('.grp'))],hand:['press',()=>$('sUp')],done:()=>S.up,at:[TX.x+TX.w/2,TX.y-60]},
+{h:'tut3h',p:'tut3p',area:()=>[w2s([1060,470,1600,790]),box($('d0').closest('.grp'))],go:true}];
 function showTut(i){
 S.tut=i+1;S.tutOk=0;const st=TUT[i],a=st.area();
 const x0=Math.min(...a.map(r=>r[0]))-12,y0=Math.min(...a.map(r=>r[1]))-12,x1=Math.max(...a.map(r=>r[2]))+12,y1=Math.max(...a.map(r=>r[3]))+12;
@@ -463,7 +540,7 @@ $('sUp').addEventListener('click',()=>{if(S.mode!=='play')return;audio();S.up=!S
 for(let i=0;i<3;i++)$('d'+i).addEventListener('click',()=>{if(S.mode!=='play')return;audio();S.eco[i]=!S.eco[i];const [x,y]=DIST_AT[i];if(S.eco[i]){SFX.off();floatTxt(t('ecoF')(Math.round((1-DIST[i].eco)*100)),x,y-50,'#ffd36b',22);$('d'+i).classList.remove('hint');}else{SFX.on();floatTxt(t('normF'),x,y-50,'#7dffb0',22);}if(S.eco[i]&&S.flags.shed&&!S.flags.shedok){S.flags.shedok=1;cap('c_shedok',4);}syncSw();});
 let drag=null,idle=0;
 for(const ev of ['pointerdown','keydown','input'])addEventListener(ev,()=>idle=0,true);
-const toStage=e=>{const r=stage.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];};
+const toStage=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];};
 stage.addEventListener('pointerdown',e=>{
 if(S.mode!=='play'||e.target.closest('button,input,.card'))return;
 const [x,y]=toStage(e),c=S.cloud;
@@ -571,8 +648,8 @@ ctx.fillStyle=mix('#5d6470','#1c2028',L.night);ctx.fillRect(1214,686,24,96);
 }
 function tree(x,y,s,L){ctx.fillStyle=mix('#5a4030','#1a1410',L.night);ctx.fillRect(x-s*.12,y,s*.24,s*.7);ctx.fillStyle=mix('#4f8a4a','#15261a',L.night);circ(x,y-s*.2,s*.62);ctx.fill();ctx.fillStyle=mix('#68a35a','#1a2e20',L.night);circ(x-s*.18,y-s*.4,s*.42);ctx.fill();}
 function wire(p,col,w){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(const q of p)ctx.lineTo(q[0],q[1]);ctx.stroke();}
-function label(s,x,y,sz=17,col='#fff'){ctx.font=`800 ${sz}px "Noto Sans KR",sans-serif`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=6;ctx.strokeStyle='rgba(6,12,28,.8)';ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y);}
-function chip(s,x,y,bg,fg='#fff'){ctx.font='900 15px "Noto Sans KR",sans-serif';const w=ctx.measureText(s).width+22;ctx.fillStyle=bg;rr(x-w/2,y-14,w,26,13);ctx.fill();ctx.fillStyle=fg;ctx.textAlign='center';ctx.fillText(s,x,y+5);}
+function label(s,x,y,sz=17,col='#fff'){sz*=LSZ;ctx.font=`800 ${sz}px "Noto Sans KR",sans-serif`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=6;ctx.strokeStyle='rgba(6,12,28,.8)';ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y);}
+function chip(s,x,y,bg,fg='#fff'){ctx.font=`900 ${15*LSZ}px "Noto Sans KR",sans-serif`;const w=ctx.measureText(s).width+22*LSZ;ctx.fillStyle=bg;rr(x-w/2,y-14*LSZ,w,26*LSZ,13*LSZ);ctx.fill();ctx.fillStyle=fg;ctx.textAlign='center';ctx.fillText(s,x,y+5*LSZ);}
 function tower(x,L){const c=mix('#8d97a8','#3e475a',L.night);ctx.strokeStyle=c;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-38,690);ctx.lineTo(x-8,376);ctx.lineTo(x+8,376);ctx.lineTo(x+38,690);for(let k=0;k<7;k++){const y0=400+k*42,y1=y0+42,w0=8+(y0-376)/314*30,w1=8+(y1-376)/314*30;ctx.moveTo(x-w0,y0);ctx.lineTo(x+w1,y1);ctx.moveTo(x+w0,y0);ctx.lineTo(x-w1,y1);}ctx.moveTo(x-48,394);ctx.lineTo(x+48,394);ctx.moveTo(x-40,420);ctx.lineTo(x+40,420);ctx.stroke();
 ctx.fillStyle=mix('#cfe3ff','#5a6a88',L.night);for(const dx of [-44,44])ctx.fillRect(x+dx-2,394,4,14);}
 function panel(x,y,s,L){ctx.strokeStyle=mix('#6a7484','#2a303a',L.night);ctx.lineWidth=5*s;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+46*s);ctx.stroke();
@@ -706,5 +783,8 @@ window.__grid={S,step,startGame,goTitle,play,demo,endTut};
 reset();S.h=9;applyLang();renderCounts();requestAnimationFrame(frame);
 }
 </script>
+<script>/* keep the screen awake while a game is open (booth tablets, lectures) */
+(function(){let wl=null;const req=async()=>{try{if('wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}}catch(e){}};
+addEventListener('pointerdown',req,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')req();});})();</script>
 </body>
 </html>
