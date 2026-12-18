@@ -92,7 +92,7 @@ th{position:sticky;top:0;background:#132447;color:var(--mute);font-size:13px}
 <script>
 const $=id=>document.getElementById(id);
 const GN={zeus:'Life of Zeus',grid:'Power Journey',dcgen:'직류 발전기 실험실'};
-const RES={playing:'진행 중',win:'성공',fail:'실패',sad:'새드 엔딩',perfect:'완벽',good:'수고',bad:'정전 多',quit:'중단',cert:'수료','labs:0':'실험 0개','labs:1':'실험 1개','labs:2':'실험 2개','labs:3':'실험 3개'};
+const RES={playing:'진행 중',win:'성공',fail:'실패',sad:'새드 엔딩',perfect:'완벽',good:'수고',bad:'정전 多',quit:'중단',cert:'수료','labs:0':'실험 0개','labs:1':'실험 1개','labs:2':'실험 2개','labs:3':'실험 3개','labs:4':'실험 4개'};
 let DATA=[],timer=null;
 const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const localDay=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
