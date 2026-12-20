@@ -57,7 +57,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;
 #back{position:absolute;left:28px;top:24px;display:inline-flex;align-items:center;height:48px;padding:0 20px;border-radius:24px;background:#0b1630cc;border:1px solid #ffffff33;color:#fff;font-weight:900;font-size:17px;text-decoration:none}
 
 /* prologue */
-#pro{display:flex;align-items:center;justify-content:center;background:#03060fe8}
+#pro{display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 600px at 50% 50%,#03060f88,#03060fe0)}
 .pbox{width:1000px;text-align:center}
 #ptext p{font-size:30px;line-height:1.6;margin:0 0 22px;min-height:48px;color:#dfe6f3}
 #ptext p.q{font-size:40px;font-weight:900;color:#fff}
@@ -506,7 +506,7 @@ $('enter').addEventListener('click',enter);nmEl.addEventListener('keydown',e=>{i
 let proTimer=null;
 function prologue(){const lines=[['d','1831년 8월 29일 · 런던 왕립연구소'],['','마이클 패러데이는 철 고리에 감은 두 코일 사이에서,<br>검류계 바늘이 아주 잠깐 흔들리는 것을 보았습니다.'],['q','“자기가 <em>변하면</em>, 전기가 생긴다.”'],['','그 작은 떨림이, 지금 이 순간에도<br>세상의 모든 불을 밝히고 있습니다.'],['q',`오늘은 <em>${esc(PLAYER)}</em> 엔지니어님 차례입니다.`]];
 const box=$('ptext');box.textContent='';$('pact').classList.add('hide');let li=0;clearTimeout(proTimer);
-const next=()=>{if(li>=lines.length){$('pact').classList.remove('hide');return;}const [c,h]=lines[li++];const p=document.createElement('p');if(c)p.className=c;box.append(p);
+const next=()=>{if(li===2||li===3)G.flick=now();if(li>=lines.length){$('pact').classList.remove('hide');return;}const [c,h]=lines[li++];const p=document.createElement('p');if(c)p.className=c;box.append(p);
 const tmp=document.createElement('div');tmp.innerHTML=h;const full=tmp.innerHTML;const plain=tmp.textContent;let k=0;
 const tick=()=>{k++;let cnt=0,out='';const walk=n=>{for(const ch of n.childNodes){if(cnt>=k)return;if(ch.nodeType===3){const s=ch.textContent.slice(0,k-cnt);out+=esc(s);cnt+=s.length;}else if(ch.nodeName==='BR'){out+='<br>';}else{out+=`<${ch.nodeName.toLowerCase()}>`;walk(ch);out+=`</${ch.nodeName.toLowerCase()}>`;}}};walk(tmp);
 p.innerHTML=out+(k<plain.length?'<span class="cur"></span>':'');if(k%2===0)SFX.type();if(k<plain.length)proTimer=setTimeout(tick,38);else proTimer=setTimeout(next,c==='q'?900:550);};tick();};next();}
@@ -538,6 +538,7 @@ T('⚡ 전자기 유도   ·   🔌 타여자   ·   🔁 분권   ·   📈 직
 g.font='600 28px "Noto Sans KR",sans-serif';g.fillStyle='#5a4320';g.textAlign='left';g.fillText($('cdate').textContent,140,1090);g.textAlign='right';g.fillText('AIES 전기기기 실험실',1614,1090);
 g.save();g.translate(877,1050);g.rotate(-.2);const sg=g.createRadialGradient(0,0,10,0,0,90);sg.addColorStop(0,'#ff9440');sg.addColorStop(1,'#c9541a');g.fillStyle=sg;g.beginPath();g.arc(0,0,90,0,Math.PI*2);g.fill();g.fillStyle='#fff';g.font='900 30px "Noto Sans KR",sans-serif';g.textAlign='center';g.fillText('TEAM',0,-6);g.fillText('AIES',0,30);g.restore();
 try{const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download=`수료증_${PLAYER}.png`;document.body.append(a);a.click();a.remove();}catch(e){toast('이 화면에서는 저장할 수 없어요. 인쇄 · PDF를 이용해 주세요.');}});
+$('certb').addEventListener('click',()=>setTimeout(()=>confAt(220),200));
 $('cmenu').addEventListener('click',()=>{$('cert').classList.add('hide');toMenu();});$('chome').addEventListener('click',()=>{$('cert').classList.add('hide');goTitle();});
 
 /* ======================= lab UI ======================= */
@@ -573,14 +574,14 @@ $('csvc').addEventListener('click',()=>{const x=csvText().slice(1);const fb=()=>
 {let armed=0;$('logclr').addEventListener('click',()=>{if(!armed){armed=1;$('logclr').textContent='한 번 더 누르면 삭제';setTimeout(()=>{armed=0;$('logclr').textContent='기록 지우기';},3000);return;}armed=0;G.log=[];saveProg();$('logn').textContent=0;$('logclr').textContent='기록 지우기';openTbl();});}
 function toast(s){const t=$('toast');t.textContent=s;t.classList.remove('hide');t.style.animation='none';void t.offsetWidth;t.style.animation='';clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hide'),2600);}
 function checkMissions(){const L=CUR_LAB,D=G.done[L.id];const nx=L.ms.findIndex((_,i)=>!D.includes(i));if(nx<0)return;
-if(L.ms[nx][1](M)){D.push(nx);SFX.mission();toast(`✓ 미션 ${nx+1} 완료!`);updMission();recordProgress();
+if(L.ms[nx][1](M)){D.push(nx);SFX.mission();confAt(70);toast(`✓ 미션 ${nx+1} 완료!`);updMission();recordProgress();
 if(labDone(L.id))setTimeout(()=>{if(M&&M.lab===L.id)startQuiz(L.id);},1200);}}
 const DONE_TXT={far:['원리를 손에 쥐었어요','자속을 끊으면 전압이 생기고, 정류자가 그것을 직류로 바꿉니다. 이제 이 원리로 진짜 발전기를 돌려 볼 차례예요.'],
 sep:['곡선을 손으로 그리다','계자 전류를 직접 돌려 가며 무부하 포화 곡선을 그렸어요. 이 곡선 하나로 분권 발전기의 전압 확립과 임계 저항을 모두 설명할 수 있어요.'],
 shunt:['스스로 일어서는 발전기','8 V의 잔류 자기에서 220 V를 세웠어요. 작은 씨앗을 되먹임으로 키우는 것, 그것이 자여자 발전기의 마법이에요.'],
 series:['부하가 곧 힘','부하가 늘수록 강해지는 발전기를 직접 확인했어요. 직권 계자의 성질은 직권 전동기의 큰 기동 토크와도 이어집니다.'],
 comp:['전압을 지키는 기술','분권과 직권을 섞어 부하가 변해도 흔들리지 않는 전압을 만들었어요. 엔지니어링은 결국 이런 균형을 찾는 일입니다.']};
-function labComplete(L){if(!M||M.lab!==L.id)return;SFX.lab();const n=NL(),all=n===LABS.length;$('dbdg').textContent=all?'🎓':'🏅';$('dh').textContent=DONE_TXT[L.id][0];
+function labComplete(L){if(!M||M.lab!==L.id)return;SFX.lab();confAt(180);const n=NL(),all=n===LABS.length;$('dbdg').textContent=all?'🎓':'🏅';$('dh').textContent=DONE_TXT[L.id][0];
 $('dp').textContent=DONE_TXT[L.id][1]+(all?` 다섯 가지 실험을 모두 마쳤어요. 수료증을 받으세요, ${PLAYER} 엔지니어님!`:'');
 const nextL=LABS.find(l=>!labPass(l.id));$('dnext').textContent=all?'🎓 수료증 받기':'다음 실험 →';$('dnext').onclick=()=>{$('ldone').classList.add('hide');if(all){toMenu();showCert();}else openLab(nextL.id);};
 $('dstay').onclick=()=>$('ldone').classList.add('hide');$('ldone').classList.remove('hide');}
@@ -869,13 +870,43 @@ ctx.strokeStyle='#ffffff55';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(MC.x,MC.y,
 txt('회전',MC.x+Math.cos(-1.7)*282,MC.y+Math.sin(-1.7)*282,12,'#9fb0d0');
 /* legend */
 const ly=576;txt('⊗ 들어가는 기전력   ⊙ 나오는 기전력   빛나는 도체 = 자속을 끊는 중',22,ly,12,'#9fb0d0','left',700);
-if(M.lab==='far')txt('주황 화살표 = 자속을 끊는 속도 성분 v·sinθ',620,ly,12,'#ff9a3c','right',700);
+if(M.lab==='far'){txt('주황 화살표 = 자속을 끊는 속도 성분 v·sinθ',620,ly,12,'#ff9a3c','right',700);
+const a=M.th-Math.PI/2,kx=MC.x+Math.cos(a)*205,ky=MC.y+Math.sin(a)*205;ctx.strokeStyle='#9aa6bd';ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(MC.x,MC.y);ctx.lineTo(kx,ky);ctx.stroke();ctx.lineCap='butt';
+const kg=ctx.createRadialGradient(kx-5,ky-5,2,kx,ky,22);kg.addColorStop(0,'#ffcf8a');kg.addColorStop(1,'#c8742a');ctx.fillStyle=kg;circ(kx,ky,20);ctx.fill();ctx.strokeStyle='#3a2410';ctx.lineWidth=2;circ(kx,ky,20);ctx.stroke();
+if((M.rpmShow||0)<5&&!M.drag){const p=.5+.5*Math.sin(now()*4);ctx.save();ctx.globalAlpha=.5+.5*p;ctx.strokeStyle='#ff9a3c';ctx.lineWidth=3;ctx.setLineDash([8,8]);ctx.lineDashOffset=-now()*30;circ(MC.x,MC.y,205);ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle='#ff7a1a';circ(kx,ky,26+6*p);ctx.globalAlpha=.25;ctx.fill();ctx.restore();ctx.fillStyle='#0a1430';rr(MC.x-180,80,360,30,15);ctx.fill();ctx.strokeStyle='#ff9a3c88';ctx.lineWidth=1.5;rr(MC.x-180,80,360,30,15);ctx.stroke();txt('손잡이를 잡고 빙글 돌려 보세요 ↻',MC.x,101,16,'#ffd1a8','center',900);}}
 else txt(`자속 Φ ${(phiN(M)*100).toFixed(0)} %${M.sparks.length&&!M.ip?' · ✦ 브러시 불꽃':''}`,620,ly,13,M.sparks.length&&!M.ip?'#ffb36b':'#96c8ff','right',900,MONO);}
 
 /* title backdrop: a generator spinning on its own */
 let demoTh=0;
+/* ---- celebration confetti (stage coordinates) ---- */
+const CONF=[];
+function confetti(x,y,n=70){const cols=['#ffd36b','#ff7a1a','#5fd4ff','#7dffb0','#ff8ad0','#ffffff'];for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.4,v=300+Math.random()*520;CONF.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6.28,vr:(Math.random()-.5)*14,w:6+Math.random()*8,h:4+Math.random()*5,c:cols[i%cols.length],l:1.8+Math.random()*.8});}}
+function drawConf(dt){if(!CONF.length)return;for(const c of CONF){c.vy+=900*dt;c.vx*=.99;c.x+=c.vx*dt;c.y+=c.vy*dt;c.r+=c.vr*dt;c.l-=dt;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.r);ctx.globalAlpha=Math.min(1,c.l*2);ctx.fillStyle=c.c;ctx.fillRect(-c.w/2,-c.h/2,c.w,c.h*Math.abs(Math.cos(c.r*1.7))+1);ctx.restore();}for(let i=CONF.length-1;i>=0;i--)if(CONF[i].l<=0)CONF.splice(i,1);}
+function confAt(n){if(PT){confetti(SW/2,(window.scrollY||0)/SC+90,n);}else confetti(W/2,110,n);}
+/* ---- lightning for the title ---- */
+const TB=[];let tbNext=1.5;
+function zig(x1,y1,x2,y2,dd=.2){let seg=[[x1,y1],[x2,y2]],d=Math.hypot(x2-x1,y2-y1)*dd;for(let k=0;k<6;k++){const nx=[];for(let i=0;i<seg.length-1;i++){const a=seg[i],b=seg[i+1],ang=Math.atan2(b[1]-a[1],b[0]-a[0])+Math.PI/2,o=(Math.random()*2-1)*d;nx.push(a,[(a[0]+b[0])/2+Math.cos(ang)*o,(a[1]+b[1])/2+Math.sin(ang)*o]);}nx.push(seg[seg.length-1]);seg=nx;d*=.55;}return seg;}
+function drawBoltList(L,dt){ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';for(const b of L){const a=Math.max(0,b.l/b.m)*(.6+.4*Math.random());const path=()=>{ctx.beginPath();b.p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();};ctx.strokeStyle=`rgba(150,200,255,${.35*a})`;ctx.lineWidth=b.w*4;path();ctx.strokeStyle=`rgba(255,255,255,${a})`;ctx.lineWidth=b.w;path();b.l-=dt;}ctx.restore();for(let i=L.length-1;i>=0;i--)if(L[i].l<=0)L.splice(i,1);}
+/* ---- prologue: Faraday's induction ring, battery and galvanometer ---- */
+function drawPro(){const cx=SW/2,cy=PT?SHh*.5:H*.5,sc=PT?1.6:1.5,t=now();ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);ctx.globalAlpha=.55;
+const g=ctx.createRadialGradient(0,0,40,0,0,420);g.addColorStop(0,'rgba(255,170,80,.25)');g.addColorStop(1,'rgba(255,170,80,0)');ctx.fillStyle=g;ctx.fillRect(-460,-300,920,600);
+ctx.strokeStyle='#6b7486';ctx.lineWidth=34;circ(0,0,120);ctx.stroke();ctx.strokeStyle='#8d97a8';ctx.lineWidth=6;circ(0,0,134);ctx.stroke();
+for(const sd of [-1,1]){ctx.strokeStyle='#e8913a';ctx.lineWidth=5;for(let k=0;k<9;k++){const a=(sd<0?Math.PI:0)+(k-4)*.1;ctx.beginPath();ctx.ellipse(Math.cos(a)*120,Math.sin(a)*120,8,22,a,0,Math.PI*2);ctx.stroke();}}
+ctx.strokeStyle='#c98a3a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-140,-30);ctx.lineTo(-250,-30);ctx.lineTo(-250,-80);ctx.moveTo(-140,30);ctx.lineTo(-250,30);ctx.lineTo(-250,80);ctx.stroke();
+for(let i=0;i<3;i++){ctx.fillStyle='#b9c4d6';ctx.fillRect(-268,-60+i*44,36,10);ctx.fillStyle='#e8913a';ctx.fillRect(-262,-46+i*44,24,6);}
+ctx.beginPath();ctx.moveTo(140,-30);ctx.lineTo(260,-30);ctx.lineTo(260,-60);ctx.moveTo(140,30);ctx.lineTo(260,30);ctx.lineTo(260,60);ctx.stroke();
+ctx.fillStyle='#efe6cf';circ(300,0,62);ctx.fill();ctx.strokeStyle='#2a2010';ctx.lineWidth=3;circ(300,0,62);ctx.stroke();
+for(let v=-4;v<=4;v++){const a=-Math.PI/2+v*.18;ctx.beginPath();ctx.moveTo(300+Math.cos(a)*48,Math.sin(a)*48);ctx.lineTo(300+Math.cos(a)*56,Math.sin(a)*56);ctx.stroke();}
+const ft=G.flick?t-G.flick:99,sw=ft<4?.95*Math.exp(-ft*1.6)*Math.sin(ft*8):0;const a=-Math.PI/2+sw;ctx.globalAlpha=Math.min(1,.42+(ft<1.5?.5*(1-ft/1.5):0));ctx.strokeStyle='#d6301f';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(300,10);ctx.lineTo(300+Math.cos(a)*52,10+Math.sin(a)*52);ctx.stroke();ctx.fillStyle='#2a2010';circ(300,10,6);ctx.fill();
+if(ft<1.2){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.6*(1-ft/1.2);ctx.fillStyle='#ffd36b';circ(0,0,170);ctx.fill();}
+ctx.restore();}
 function drawTitle(dt){demoTh+=dt*.9;ctx.save();ctx.globalAlpha=.95;if(PT)drawMachine(410,Math.min(520,SHh*.27),1.15,{th:demoTh,phi:.8,glowF:.7+.2*Math.sin(now()*2),glowS:0,conds:12,emf:1,single:false,coils:1});else drawMachine(1150,450,1.45,{th:demoTh,phi:.8,glowF:.7+.2*Math.sin(now()*2),glowS:0,conds:12,emf:1,single:false,coils:1});ctx.restore();
-ctx.strokeStyle='#ffffff10';ctx.lineWidth=1;for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}}
+ctx.strokeStyle='#ffffff10';ctx.lineWidth=1;for(let x=0;x<SW;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,SHh);ctx.stroke();}
+tbNext-=dt;const mx=PT?410:1150,my=PT?Math.min(520,SHh*.27):450,R0=PT?250:330;
+if(tbNext<=0){tbNext=2.5+Math.random()*3;const a=-Math.PI/2+(Math.random()-.5)*1.4;TB.push({p:zig(mx+Math.cos(a)*R0*2.2,-20,mx+Math.cos(a)*R0*.5,my+Math.sin(a)*R0*.5),l:.45,m:.45,w:3});tone(60,.8,'sine',.06,30);}
+if(Math.random()<dt*3){const a=Math.random()*6.28,b=a+(Math.random()-.5)*1.2;TB.push({p:zig(mx+Math.cos(a)*R0*.62,my+Math.sin(a)*R0*.62,mx+Math.cos(b)*R0*.95,my+Math.sin(b)*R0*.95,.3),l:.18,m:.18,w:1.6});}
+drawBoltList(TB,dt);}
 function drawIcon(c,id){const g=c.getContext('2d');const o={th:.3,phi:.75,glowF:id==='series'?0:.8,glowS:id==='series'||id==='comp'?.8:0,conds:12,emf:1,single:id==='far',coils:id==='far'?1:1,vel:id==='far'?1:0,commut:id!=='far'};
 g.setTransform(1,0,0,1,0,0);g.fillStyle='#070d1f';g.fillRect(0,0,600,340);
 /* draw with the shared routine into the card canvas */
@@ -885,9 +916,10 @@ let last=performance.now();
 function frame(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;
 ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(res,0,0,res,0,0);
 if(G.scr==='title')drawTitle(dt);
+if(G.scr==='pro')drawPro();
 if(G.scr==='lab'&&M){tick(dt);if(PT&&!REG.m.d)slotPos();regDraw('m',drawMachinePanel);regDraw('c',drawCircuit);regDraw('g',drawGraph);}
 if(PT){pinOverlays();slotPos();const el=document.getElementById(G.scr);if(el&&(G.scr==='lab'||G.scr==='menu')){const need=Math.max(Math.round(SW*VHp/VWp),el.scrollHeight);if(Math.abs(need-SHh)>4)fit();}}
-updAudio();requestAnimationFrame(frame);}
+ctx.setTransform(res,0,0,res,0,0);drawConf(dt);updAudio();requestAnimationFrame(frame);}
 function regDraw(k,fn){const r=REG[k],[sx,sy,sw,sh]=r.s,[dx,dy,kk]=r.d||[sx,sy,1];ctx.save();ctx.setTransform(res*kk,0,0,res*kk,res*(dx-sx*kk),res*(dy-sy*kk));ctx.beginPath();ctx.rect(sx-2,sy-2,sw+4,sh+4);ctx.clip();fn();ctx.restore();}
 window.__dg={G,get M(){return M},get QZ(){return QZ},openLab,enter,toMenu,tick,LABS};
 show('title');requestAnimationFrame(frame);

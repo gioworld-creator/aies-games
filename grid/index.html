@@ -130,6 +130,20 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3
 .ebox h1{font-size:52px;line-height:1.1;margin:0}
 .ebox .sub{font-size:22px;color:#dfe6f3;margin:10px 0 6px}
 #thx{font-size:19px;color:var(--or);font-weight:900;margin:0 0 20px}
+.stars{display:flex;justify-content:center;gap:8px;margin:-4px 0 10px;font-size:40px;line-height:1}
+.stars i{font-style:normal;color:#2c3c66;transition:color .3s}.stars i.on{color:#ffd36b;text-shadow:0 0 18px #ffb347;animation:starpop .5s ease-out both}
+.stars i:nth-child(2){animation-delay:.2s}.stars i:nth-child(3){animation-delay:.4s}
+@keyframes starpop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
+.bdgs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 16px}
+.bdgs span{padding:6px 12px;border-radius:999px;background:#ffd36b1c;border:1px solid #ffd36b66;color:#ffe9b0;font-weight:900;font-size:15px}
+.bdgs span.off{background:#ffffff08;border-color:#ffffff1a;color:#5f6f92}
+#bdg{position:absolute;left:50%;top:150px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:10px 22px 10px 12px;border-radius:999px;background:linear-gradient(90deg,#3a2306f0,#1a1206f0);border:2px solid #ffd36b;box-shadow:0 0 30px #ffb34766,0 12px 30px #0008;z-index:6;pointer-events:none;animation:bdgin 2.6s ease-out forwards}
+#bdg i{font-style:normal;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:radial-gradient(circle,#ffd36b55,#ff7a1a22)}
+#bdg small{display:block;font-size:12px;letter-spacing:2px;color:#ffb347;font-weight:900}
+#bdg b{font-size:20px}
+@keyframes bdgin{0%{opacity:0;transform:translate(-50%,-20px) scale(.8)}10%{opacity:1;transform:translate(-50%,0) scale(1.06)}16%{transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
+.pt #bdg{top:268px}.pt #bdg b{font-size:28px}.pt #bdg small{font-size:16px}.pt #bdg i{width:60px;height:60px;font-size:32px}
+.pt .stars{font-size:60px}.pt .bdgs span{font-size:22px;padding:8px 14px}
 .res{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 14px}
 .res div{background:#0a1631;border:1px solid var(--line);border-radius:16px;padding:14px}
 .res small{display:block;color:var(--mute);font-size:14px;font-weight:700}
@@ -186,9 +200,9 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3
 .pt .m .v b{font-size:31px}
 .pt .m .v span{font-size:18px}
 .pt .m i{height:9px}
-.pt #cap{left:16px;right:16px;top:728px}
+.pt #cap{left:16px;right:16px;top:722px;height:128px;display:flex;align-items:center;justify-content:center}
 .pt #cap span{font-size:28px;padding:16px 30px;border-radius:28px}
-.pt #ctl{left:20px;right:20px;top:auto;bottom:28px;height:auto;display:grid;grid-template-columns:1fr auto;gap:18px}
+.pt #ctl{left:20px;right:20px;top:864px;bottom:auto;height:auto;display:grid;grid-template-columns:1fr auto;gap:18px}
 .pt .grp{padding:24px 28px;gap:16px}
 .pt .grp:first-child,.pt .grp:nth-child(3){grid-column:1/-1}
 .pt .grp>small{font-size:24px}
@@ -253,6 +267,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3
 </div>
 </div>
 <div id="cap" aria-live="polite"><span id="capt"></span></div>
+<div id="bdg" class="hide"><i id="bdgi"></i><p style="margin:0"><small id="bdgk">BADGE</small><b id="bdgt"></b></p></div>
 <div id="spot" class="hide"></div>
 <div id="tip" class="hide" role="dialog" aria-live="polite"><div class="tn" id="tipn"></div><h3 id="tiph"></h3><p id="tipp"></p><div class="tb"><span id="tipok"></span><button id="tipskip"></button><button id="tipgo" class="hide"></button></div></div>
 <div id="hand" class="hide">👆</div>
@@ -299,7 +314,9 @@ button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3
 <div class="badge" id="eb"></div>
 <h1 id="et"></h1>
 <p class="sub" id="es"></p>
+<div class="stars" id="stars"><i>★</i><i>★</i><i>★</i></div>
 <p id="thx"></p>
+<div class="bdgs" id="bdgs"></div>
 <div class="res"><div><small data-t="rSent">마을에 보낸 전기</small><b id="r1"></b></div><div><small data-t="rLoss">송전 손실</small><b id="r2"></b></div><div><small data-t="rOut">정전 시간</small><b id="r3"></b></div></div>
 <p id="eres2"></p>
 <div class="learn" id="learn"></div>
@@ -335,8 +352,9 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let res=1,PT=false,SW=W,SHh=H,CVR={x:0,y:0,w:W,h:H},LSZ=1;
 /* the world is always drawn at 1600×900; in portrait the stage is 1000 wide and the scene sits under the dashboard */
 function fit(){const vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight;PT=vh>vw*1.05;
-if(PT){SW=820;SHh=Math.round(Math.min(2000,Math.max(1360,SW*vh/vw)));CVR={x:0,y:250,w:820,h:461.25};LSZ=1.55;}else{SW=W;SHh=H;CVR={x:0,y:0,w:W,h:H};LSZ=1;}
+if(PT){SW=820;const ctlH=($('ctl')&&$('ctl').offsetHeight)||560;SHh=Math.round(Math.min(2100,Math.max(864+ctlH+24,SW*vh/vw)));CVR={x:0,y:250,w:820,h:461.25};LSZ=1.55;}else{SW=W;SHh=H;CVR={x:0,y:0,w:W,h:H};LSZ=1;}
 stage.classList.toggle('pt',PT);stage.style.width=SW+'px';stage.style.height=SHh+'px';
+if(PT&&$('ctl')){$('ctl').style.top=Math.max(864,SHh-$('ctl').offsetHeight-24)+'px';}else if($('ctl'))$('ctl').style.top='';
 const s=Math.min(vw/SW,vh/SHh);stage.style.setProperty('--s',s);
 Object.assign(cv.style,{left:CVR.x+'px',top:CVR.y+'px',width:CVR.w+'px',height:CVR.h+'px'});
 res=Math.min(2,Math.max(1,s*(devicePixelRatio||1)*CVR.w/W));cv.width=Math.round(W*res);cv.height=Math.round(H*res);}
@@ -347,7 +365,7 @@ const T={
 ko:{gen:'발전',loss:'송전 손실',dem:'공급 / 수요',ess:'ESS 배터리',angle:'패널 각도',tx:'송전',stepup:'승압 변압기',dist:'배전 · 사용 모드',norm:'정상',ecoL:'절약',ecoF:n=>`절약 모드 −${n}%`,normF:'정상 운전',dl:'배전선 22.9kV · 전봇대',subV:'154kV → 22.9kV',poleV:'주상변압기 220V',saved:n=>` · 절약으로 아낀 전기 ${n} MWh`,c_school:'등교 시간! 학교 전력 사용이 늘어나요',c_school2:'하교 시간. 학교는 쉬고 병원만 남아요',c_peak:'퇴근 시간! 집집마다 불과 가전이 켜져요 (저녁 피크)',c_shift:'공장은 야간 조로 바뀌어 사용량이 줄어요',c_full:'배터리가 가득 찼어요. 남는 햇빛 전기는 출력을 줄여요 (출력 제한)',homes:'주택가',hosp:'병원·학교',fact:'공장',
 morning:'아침',noon:'낮',evening:'저녁',night:'밤',mission:'오늘의 미션',bh:n=>`${n}님, 발전소 운영을 맡겨요!`,bsub:'07시부터 21시까지, 하루 동안 마을의 전기를 책임져 주세요',
 g1:'패널을 해 쪽으로',g1s:'해가 움직이면 각도를 다시 맞춰요. 구름은 터치해서 날려요',g2:'손실 없이 멀리 보내기',g2s:'전압을 높여야 전선에서 열로 덜 새요',g3:'병원은 끝까지 밝게',g3s:'전기가 모자라면 끄지 말고 절약 모드로 사용량을 줄여요',go:'시작!',bcd:n=>`${n}초 후 자동으로 시작해요`,
-tut1h:'해를 향해 패널을 돌려요',tut1p:'아래 슬라이더를 움직이거나, 패널을 손가락으로 좌우로 끌어 보세요. 해를 정면으로 받을수록 전기가 많이 만들어져요.',tut2h:'전선이 빨갛게 달아올랐어요!',tut2p:'멀리 보내는 동안 전기가 열로 새고 있어요. 승압 변압기 버튼을 눌러 전압을 높이면 새는 전기가 확 줄어요.',tut3h:'전기는 전봇대를 타고 마을로',tut3p:'변전소가 전압을 낮추고, 전봇대가 집·병원·공장으로 나눠 보내요. 저녁에 전기가 모자라면 여기서 \'절약\'으로 바꿔 주세요.',tutgo:'하루 시작!',skip:'건너뛰기',nice:'좋아요!',step:n=>`STEP ${n} / 3`,c_go:'07시, 하루가 시작됐어요! 해가 움직이면 패널도 따라 돌려 주세요',c_aim:'아침이에요! 슬라이더나 패널을 끌어서 해 쪽으로 돌려 보세요',c_aimok:'좋아요! 해를 정면으로 받으면 발전량이 최대예요',c_up:'전선이 빨갛게 달아올랐어요. 전기가 열로 새고 있어요! 승압 변압기를 켜 보세요',c_upok:'154kV로 높이면 전류가 줄어서 손실이 35% → 3%!',c_reaim:'해가 움직였어요. 패널 각도를 다시 맞춰 주세요',c_cloud:'구름이 해를 가렸어요! 구름을 터치해서 날려 보세요',c_cloudok:'휘익! 다시 햇빛이 들어와요',c_store:'남는 전기는 ESS 배터리에 저장되고 있어요',c_dusk:'해가 지고 있어요. 낮에 모아 둔 배터리로 밤을 버텨야 해요',c_shed:'배터리가 밤까지 못 버틸 것 같아요. 공장과 주택가를 절약 모드로 바꿔 보세요',c_shedok:'현명해요! 사용량을 줄여서 배터리가 밤까지 버틸 수 있어요',c_short:'전기가 부족해요!',c_out:n=>`${n} 정전! 전기가 모자라 보호 장치가 끊었어요`,c_back:n=>`${n} 전기가 다시 들어왔어요`,c_ok:'잘하고 있어요. 전기가 마을 구석구석 흐르고 있어요',c_night:'밤이에요. 배터리가 마을을 밝히고 있어요',
+tut1h:'해를 향해 패널을 돌려요',tut1p:'아래 슬라이더를 움직이거나, 패널을 손가락으로 좌우로 끌어 보세요. 해를 정면으로 받을수록 전기가 많이 만들어져요.',tut2h:'전선이 빨갛게 달아올랐어요!',tut2p:'멀리 보내는 동안 전기가 열로 새고 있어요. 승압 변압기 버튼을 눌러 전압을 높이면 새는 전기가 확 줄어요.',tut3h:'전기는 전봇대를 타고 마을로',tut3p:'변전소가 전압을 낮추고, 전봇대가 집·병원·공장으로 나눠 보내요. 저녁에 전기가 모자라면 여기서 \'절약\'으로 바꿔 주세요.',tutgo:'하루 시작!',skip:'건너뛰기',nice:'좋아요!',step:n=>`STEP ${n} / 3`,c_go:'07시, 하루가 시작됐어요! 해가 움직이면 패널도 따라 돌려 주세요',b_aim:'해바라기 패널',b_hv:'154 kV 고압 송전',b_full:'배터리 가득',b_spd:'SPD 수호자',b_heat:'폭염 극복',b_eco:'절약의 달인',b_night:'불 꺼지지 않는 밤',bkick:'배지 획득',c_storm:'⛈ 낙뢰 경보! 먹구름이 송전선 위로 몰려와요',c_strike:'번개가 송전탑을 쳤어요! 서지가 변전소로 달려가요…',c_spd:'🛡 SPD가 서지를 땅으로 흘려보냈어요. 마을 전기는 그대로예요!',c_heat:'🔥 폭염! 집집마다 에어컨이 켜져 주택가 수요가 늘었어요',c_heatok:'폭염이 지나갔어요. 잘 버텼어요!',c_light:'✨ 해가 지고 마을에 불이 켜져요',spdL:'SPD',c_aim:'아침이에요! 슬라이더나 패널을 끌어서 해 쪽으로 돌려 보세요',c_aimok:'좋아요! 해를 정면으로 받으면 발전량이 최대예요',c_up:'전선이 빨갛게 달아올랐어요. 전기가 열로 새고 있어요! 승압 변압기를 켜 보세요',c_upok:'154kV로 높이면 전류가 줄어서 손실이 35% → 3%!',c_reaim:'해가 움직였어요. 패널 각도를 다시 맞춰 주세요',c_cloud:'구름이 해를 가렸어요! 구름을 터치해서 날려 보세요',c_cloudok:'휘익! 다시 햇빛이 들어와요',c_store:'남는 전기는 ESS 배터리에 저장되고 있어요',c_dusk:'해가 지고 있어요. 낮에 모아 둔 배터리로 밤을 버텨야 해요',c_shed:'배터리가 밤까지 못 버틸 것 같아요. 공장과 주택가를 절약 모드로 바꿔 보세요',c_shedok:'현명해요! 사용량을 줄여서 배터리가 밤까지 버틸 수 있어요',c_short:'전기가 부족해요!',c_out:n=>`${n} 정전! 전기가 모자라 보호 장치가 끊었어요`,c_back:n=>`${n} 전기가 다시 들어왔어요`,c_ok:'잘하고 있어요. 전기가 마을 구석구석 흐르고 있어요',c_night:'밤이에요. 배터리가 마을을 밝히고 있어요',
 winT:'완벽한 하루!',goodT:'수고했어요!',badT:'정전이 많았던 하루',winS:'병원은 한 번도 꺼지지 않았고, 마을은 밤까지 환했어요.',goodS:'전기는 만드는 것만큼 잘 보내고, 잘 나누는 게 중요해요.',
 rSent:'마을에 보낸 전기',rLoss:'송전 손실',rOut:'정전 시간',min:'분',
 l1:'⚡ 전압을 높여 보내면 전선에서 새는 전기(송전 손실)가 줄어요.',l2:'🔋 낮에 남는 전기는 ESS에 저장했다가 해가 진 뒤에 써요.',l3:'🏠 전기가 모자라면 끄는 대신 절약 모드(수요 반응)로 사용량을 줄여요. 그래도 모자라면 덜 급한 곳부터 끊겨요.',l4:'🛡 그리고 이 모든 설비를 낙뢰로부터 지키는 게 SPD예요.',
@@ -356,7 +374,7 @@ pv:'태양광 발전소',up:'승압 변압기',sub2:'변전소',essL:'ESS',tw:'�
 en:{gen:'Generation',loss:'Line loss',dem:'Supply / demand',ess:'ESS battery',angle:'Panel angle',tx:'Transmission',stepup:'Step-up transformer',dist:'Distribution · usage mode',norm:'Normal',ecoL:'Saving',ecoF:n=>`Saving mode −${n}%`,normF:'Normal operation',dl:'22.9 kV distribution line (poles)',subV:'154 kV → 22.9 kV',poleV:'Pole transformer 220 V',saved:n=>` · saved by saving mode ${n} MWh`,c_school:'School starts! The school uses more power',c_school2:'School is out. Only the hospital keeps running',c_peak:'Rush hour! Lights and appliances switch on in every home (evening peak)',c_shift:'The factory switches to the night shift and uses less power',c_full:'The battery is full. Spare solar power is cut back (curtailment)',homes:'Homes',hosp:'Hospital·School',fact:'Factory',
 morning:'Morning',noon:'Midday',evening:'Evening',night:'Night',mission:'Today’s mission',bh:n=>`${n}, the power plant is yours!`,bsub:'From 07:00 to 21:00, keep the village powered for one day',
 g1:'Face the sun',g1s:'Re-aim the panels as the sun moves. Tap clouds away',g2:'Send it far, lose little',g2s:'Higher voltage means less power lost as heat',g3:'Keep the hospital lit',g3s:'When power runs short, switch to saving mode instead of cutting power',go:'Start!',bcd:n=>`Starting in ${n}s`,
-tut1h:'Turn the panels to the sun',tut1p:'Move the slider below, or drag the panels left and right. The more directly they face the sun, the more power they make.',tut2h:'The wires are glowing red!',tut2p:'Power is leaking as heat on the long trip. Press the step-up transformer to raise the voltage and the leak drops sharply.',tut3h:'Poles carry power into the village',tut3p:'The substation lowers the voltage and the poles share it between homes, the hospital and the factory. If power runs short in the evening, switch to Saving here.',tutgo:'Start the day!',skip:'Skip',nice:'Nice!',step:n=>`STEP ${n} / 3`,c_go:'07:00, the day has begun! Keep turning the panels as the sun moves',c_aim:'Good morning! Drag the slider or the panels to face the sun',c_aimok:'Nice! Facing the sun head-on gives the most power',c_up:'The lines are glowing red: power is leaking as heat! Switch on the step-up transformer',c_upok:'At 154 kV the current drops, so losses fall from 35% to 3%!',c_reaim:'The sun has moved. Re-aim the panels',c_cloud:'A cloud is blocking the sun! Tap it to blow it away',c_cloudok:'Whoosh! Sunlight is back',c_store:'Spare power is charging the ESS battery',c_dusk:'The sun is setting. The battery you charged has to carry the night',c_shed:'The battery won’t last the night. Put the factory and homes into saving mode',c_shedok:'Smart! Using less means the battery can last the night',c_short:'Not enough power!',c_out:n=>`${n} blackout!`,c_back:n=>`${n}: power restored`,c_ok:'Nice work. Power is reaching every corner of the village',c_night:'Night time. The battery is keeping the village lit',
+tut1h:'Turn the panels to the sun',tut1p:'Move the slider below, or drag the panels left and right. The more directly they face the sun, the more power they make.',tut2h:'The wires are glowing red!',tut2p:'Power is leaking as heat on the long trip. Press the step-up transformer to raise the voltage and the leak drops sharply.',tut3h:'Poles carry power into the village',tut3p:'The substation lowers the voltage and the poles share it between homes, the hospital and the factory. If power runs short in the evening, switch to Saving here.',tutgo:'Start the day!',skip:'Skip',nice:'Nice!',step:n=>`STEP ${n} / 3`,c_go:'07:00, the day has begun! Keep turning the panels as the sun moves',b_aim:'Sunflower panels',b_hv:'154 kV transmission',b_full:'Battery full',b_spd:'SPD guardian',b_heat:'Heatwave survived',b_eco:'Saving master',b_night:'A night that stayed lit',bkick:'BADGE',c_storm:'⛈ Lightning warning! Storm clouds are rolling over the line',c_strike:'Lightning hit a tower! A surge is racing to the substation…',c_spd:'🛡 The SPD sent the surge into the ground. The village stays powered!',c_heat:'🔥 Heatwave! Air conditioners are on in every home',c_heatok:'The heatwave is over. Well held!',c_light:'✨ The sun sets and the village lights up',spdL:'SPD',c_aim:'Good morning! Drag the slider or the panels to face the sun',c_aimok:'Nice! Facing the sun head-on gives the most power',c_up:'The lines are glowing red: power is leaking as heat! Switch on the step-up transformer',c_upok:'At 154 kV the current drops, so losses fall from 35% to 3%!',c_reaim:'The sun has moved. Re-aim the panels',c_cloud:'A cloud is blocking the sun! Tap it to blow it away',c_cloudok:'Whoosh! Sunlight is back',c_store:'Spare power is charging the ESS battery',c_dusk:'The sun is setting. The battery you charged has to carry the night',c_shed:'The battery won’t last the night. Put the factory and homes into saving mode',c_shedok:'Smart! Using less means the battery can last the night',c_short:'Not enough power!',c_out:n=>`${n} blackout!`,c_back:n=>`${n}: power restored`,c_ok:'Nice work. Power is reaching every corner of the village',c_night:'Night time. The battery is keeping the village lit',
 winT:'A perfect day!',goodT:'Well done!',badT:'A day of blackouts',winS:'The hospital never went dark and the village stayed lit into the night.',goodS:'Delivering and sharing power well matters as much as making it.',
 rSent:'Delivered to the village',rLoss:'Transmission loss',rOut:'Blackout time',min:'min',
 l1:'⚡ Sending power at high voltage cuts the energy lost in the wires.',l2:'🔋 Spare daytime power is stored in the ESS and used after sunset.',l3:'🏠 When power runs short, use less (demand response) instead of cutting it. If that’s not enough, the least urgent loads go first.',l4:'🛡 And the SPD protects all of this equipment from lightning.',
@@ -385,7 +403,7 @@ const PATH_GEN=[[440,652],[TX.x,652]];
 const PATH_TX=[[TX.x+TX.w,584],...sag([TX.x+TX.w,584],TP[0],22).slice(1),...sag(TP[0],TP[1]).slice(1),...sag(TP[1],TP[2]).slice(1),...sag(TP[2],[SUBS.x,566],26).slice(1)];
 const PATH_TX2=PATH_TX.map(([x,y])=>[x,y+22]);
 const DIST=[{name:'homes',eco:.7,dem:h=>h<9?18:h<17?10:h<17.6?22:34},{name:'hosp',eco:.85,dem:h=>h>=8&&h<17?24:13},{name:'fact',eco:.6,dem:h=>h>=8&&h<18?40:18}];
-const demOf=(i,h)=>DIST[i].dem(h)*(S.eco[i]?DIST[i].eco:1);
+const demOf=(i,h)=>(DIST[i].dem(h)+(i===0&&S.heatOn?10:0))*(S.eco[i]?DIST[i].eco:1);
 const POLES=[[1232,550],[1324,550],[1416,550],[1508,550]],POLE_BASE=664,TRANS=[1,2,3];
 const SUBOUT=[SUBS.x+SUBS.w-4,578];
 const SEGS=[[SUBOUT,...sag(SUBOUT,POLES[0],6,6).slice(1)],...[1,2,3].map(k=>sag(POLES[k-1],POLES[k],9,8).slice(1))];
@@ -409,7 +427,7 @@ const DECO=[[260,120,1],[760,170,.8],[1180,96,1.1],[1450,190,.7]];
 const CAP=200,H0=7,H1=21,SEC_PER_H=5;
 
 const S={mode:'title',h:9,ang:-50,up:false,sw:[true,true,true],eco:[false,false,false],dark:[false,false,false],flk:[0,0,0],soc:80,parts:[],fx:[],cloud:null,shortT:0,restT:0,stats:null,cap:'',capHold:0,flags:{},gen:0,del:0,loss:0,dem:0,sup:0,eff:0,batt:0,charging:false,endT:0,briefT:0,shake:0,upT:0,birds:[],cars:[],glint:0};
-function reset(){Object.assign(S,{h:H0,ang:-50,up:false,sw:[true,true,true],eco:[false,false,false],dark:[false,false,false],flk:[0,0,0],soc:80,parts:[],fx:[],cloud:null,shortT:0,restT:0,cap:'',capHold:0,flags:{},shake:0,upT:0,glint:0,stats:{sent:0,gen:0,lost:0,saved:0,out:[0,0,0]},tut:0,tutOk:0});for(const id of ['spot','tip'])$(id).classList.add('hide');$('hand').className='hide';$('ang').value=-50;syncSw();capT.textContent='';}
+function reset(){Object.assign(S,{lightWave:0,badges:{},storm:0,stormK:0,strikeT:0,surge:null,spdT:0,heatOn:false,slowT:0,bolts:[],flashA:0,h:H0,ang:-50,up:false,sw:[true,true,true],eco:[false,false,false],dark:[false,false,false],flk:[0,0,0],soc:80,parts:[],fx:[],cloud:null,shortT:0,restT:0,cap:'',capHold:0,flags:{},shake:0,upT:0,glint:0,stats:{sent:0,gen:0,lost:0,saved:0,out:[0,0,0]},tut:0,tutOk:0});for(const id of ['spot','tip'])$(id).classList.add('hide');$('hand').className='hide';$('ang').value=-50;syncSw();capT.textContent='';}
 
 /* sun */
 const elev=h=>h<6||h>18?0:Math.sin(Math.PI*(h-6)/12);
@@ -436,7 +454,13 @@ const w=AC.createBufferSource();w.buffer=NOISE;w.loop=true;const bp=AC.createBiq
 }
 function tone(f,d=.15,type='sine',v=.12,f2,delay=0){if(!AC)return;try{const t0=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.008);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(MASTER);o.start(t0);o.stop(t0+d+.03);}catch(e){}}
 function noise(d=.2,f=1000,v=.15,type='bandpass',f2,q=1,delay=0){if(!AC||!NOISE)return;try{const t0=AC.currentTime+delay,s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NOISE;fl.type=type;fl.Q.value=q;fl.frequency.setValueAtTime(f,t0);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);s.connect(fl).connect(g).connect(MASTER);s.start(t0,Math.random()*1.5);s.stop(t0+d+.03);}catch(e){}}
+function badge(k,icon){if(S.badges[k]||S.mode!=='play')return;S.badges[k]=icon;$('bdgi').textContent=icon;$('bdgk').textContent=t('bkick');$('bdgt').textContent=t('b_'+k);const b=$('bdg');b.classList.remove('hide');b.style.animation='none';void b.offsetWidth;b.style.animation='';clearTimeout(badge.h);badge.h=setTimeout(()=>b.classList.add('hide'),2600);[880,1175,1568].forEach((f,i)=>tone(f,.22,'triangle',.07,null,i*.07));}
+function boltPts(x1,y1,x2,y2){let seg=[[x1,y1],[x2,y2]],d=Math.hypot(x2-x1,y2-y1)*.2;for(let k=0;k<6;k++){const nx=[];for(let i=0;i<seg.length-1;i++){const a=seg[i],b=seg[i+1],ang=Math.atan2(b[1]-a[1],b[0]-a[0])+Math.PI/2,o=rnd(-d,d);nx.push(a,[(a[0]+b[0])/2+Math.cos(ang)*o,(a[1]+b[1])/2+Math.sin(ang)*o]);}nx.push(seg[seg.length-1]);seg=nx;d*=.55;}return seg;}
+function addBolt(x1,y1,x2,y2,life=.5,w=4){S.bolts.push({seg:boltPts(x1,y1,x2,y2),br:[0,1].map(()=>{const k=rnd(.25,.6),a=[lerp(x1,x2,k),lerp(y1,y2,k)];return boltPts(a[0],a[1],a[0]+rnd(-120,120),a[1]+rnd(40,120));}),life,max:life,w});}
 const SFX={
+thunder(v=1){noise(1.6,140,.6*v,'lowpass');noise(.25,3000,.35*v,'highpass');tone(50,1.2,'sine',.25*v,30);},
+surge(){tone(900,.6,'sawtooth',.06,2400);noise(.4,5000,.12,'highpass');},
+shield(){[523,784,1046,1568].forEach((f,i)=>tone(f,.3,'triangle',.08,null,i*.06));tone(140,.5,'sine',.2,60);},
 click(){noise(.04,3000,.25,'highpass');tone(1400,.04,'square',.04);},
 on(){SFX.click();tone(520,.09,'triangle',.1);tone(780,.12,'triangle',.1,null,.07);},
 off(){SFX.click();tone(500,.1,'triangle',.08,260);},
@@ -560,7 +584,7 @@ if(!S.up&&S.gen>4&&Math.random()<dt*S.gen*.12){const d=rnd(.08,.95)*LT,[x,y]=pat
 function step(dt){
 const h0=S.h;S.h=Math.min(H1,S.h+(S.tut?0:dt/SEC_PER_H));const dh=S.h-h0,h=S.h;
 const opt=optAngle(h);S.eff=elev(h)>0?Math.max(0,Math.cos((S.ang-opt)*Math.PI/180)):0;
-S.gen=120*Math.pow(elev(h),.8)*Math.pow(S.eff,3)*cloudCover();
+S.gen=120*Math.pow(elev(h),.8)*Math.pow(S.eff,3)*cloudCover()*(1-.35*S.stormK);
 S.loss=S.up?.03:.35;S.del=S.gen*(1-S.loss);
 const dem=DIST.map((d,i)=>!S.dark[i]?demOf(i,h):0),need=dem.reduce((a,b)=>a+b,0);
 const fromSolar=Math.min(S.del,need);const rest=need-fromSolar;
@@ -575,6 +599,18 @@ for(let i=0;i<3;i++){if(S.dark[i])st.out[i]+=dh*60;S.flk[i]=Math.max(0,S.flk[i]-
 if(short>1.5&&h>=8){S.shortT+=dt;S.restT=0;if(S.shortT>2.2){const on=[2,0,1].filter(i=>!S.dark[i]);if(on.length){const i=on[0];S.dark[i]=true;S.flk[i]=.8;S.shake=.35;cap('c_out',3,t(DIST[i].name));SFX.down();const [x,y]=DIST_AT[i];floatTxt('⚠ '+t(DIST[i].name),x,y-40,'#ff8a7a',24);syncSw();}S.shortT=0;}else if(S.capHold<=0){cap('c_short',1.5);if(Math.random()<dt*2)SFX.warn();}}
 else{S.shortT=0;const dk=[1,0,2].filter(i=>S.dark[i]);if(dk.length){S.restT+=dt;const i=dk[0],spare=S.del-need+(S.soc>5?60:0);if(S.restT>1.5&&spare>demOf(i,h)){S.dark[i]=false;S.restT=0;SFX.up();cap('c_back',2.5,t(DIST[i].name));const [x,y]=DIST_AT[i];for(let k=0;k<20;k++){const a=rnd(0,Math.PI*2),v=rnd(60,180);S.parts.push({k:'spark',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.8,max:.8,c:'255,220,120'});}syncSw();}}}
 if(h0<10.5&&h>=10.5||h0<14&&h>=14)S.cloud={x:-180,y:sunPos(h)[1]+10,state:'in',t:0};
+/* ⛈ 12:30 lightning on the line — the SPD at the substation saves the village */
+if(h0<12.4&&h>=12.4){S.storm=1;cap('c_storm',4);SFX.thunder(.4);}
+if(S.storm===1){S.stormK=Math.min(1,S.stormK+dt*.8);if(h>=12.85){S.storm=2;S.strikeT=0;S.slowT=1.4;S.flashA=1;S.shake=.5;addBolt(800,40,TP[1][0],TP[1][1],.7,6);addBolt(TP[1][0]+120,30,TP[1][0]+40,300,.4,3);SFX.thunder(1);cap('c_strike',2.5);S.surge={d:LT*.42};SFX.surge();}}
+if(S.surge){S.surge.d+=dt*900;if(Math.random()<.6)S.parts.push({k:'spark',x:pat(PATH_TX,S.surge.d)[0],y:pat(PATH_TX,S.surge.d)[1],vx:rnd(-80,80),vy:rnd(-80,40),life:.4,max:.4,c:'210,170,255'});if(S.surge.d>=LT){S.surge=null;S.spdT=2.2;SFX.shield();cap('c_spd',4.5);badge('spd','🛡');floatTxt(t('spdL')+' ✓',SUBS.x-30,SUBS.y-40,'#b9a6ff',26);for(let k=0;k<30;k++){const a=rnd(0,Math.PI*2),v=rnd(80,260);S.parts.push({k:'spark',x:SUBS.x-26,y:SUBS.y+40,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.8,max:.8,c:'185,160,255'});}}}
+if(S.storm===2&&h>=13.5){S.storm=3;}if(S.storm===3){S.stormK=Math.max(0,S.stormK-dt*.6);if(!S.stormK)S.storm=4;}
+if(S.storm===2&&Math.random()<dt*.35){addBolt(rnd(300,1300),30,rnd(300,1300),rnd(160,280),.35,2.5);SFX.thunder(.35);S.flashA=.5;}
+/* 🔥 15:00–16:20 heatwave: more air conditioning in the homes */
+if(h0<15&&h>=15){S.heatOn=true;cap('c_heat',4.5);SFX.warn();}
+if(h0<16.3&&h>=16.3&&S.heatOn){S.heatOn=false;if(!S.dark[0]&&!S.dark[1]){badge('heat','🔥');cap('c_heatok',3);}}
+/* badges */
+if(S.eff>.985&&elev(h)>.1)badge('aim','🌻');if(S.up)badge('hv','⚡');if(S.soc>=CAP-.5)badge('full','🔋');
+if(h>=18.6&&(S.eco[0]||S.eco[2])&&!S.dark.some(Boolean))badge('eco','🌿');if(h0<19.6&&h>=19.6&&!S.dark.some(Boolean))badge('night','🌙');
 const c=S.cloud;if(c){const sx=sunPos(h)[0];if(c.state==='in'){c.x+=dt*440;if(c.x>=sx){c.state='cover';c.t=0;}}else if(c.state==='cover'){c.x=sx;c.y=sunPos(h)[1]+10;c.t+=dt;if(c.t>7)c.state='out';}else{c.x+=dt*900;if(c.x>W+220)S.cloud=null;}}
 /* coaching */
 if(S.tut){tutStep(dt);flow(dt,dem,need);return;}
@@ -592,7 +628,7 @@ if(h>=17.7&&!F.shed&&!S.dark.some(Boolean)){const hrs=H1-h,needN=(demOf(0,19)+de
 for(let i=0;i<3;i++)if(S.eco[i])$('d'+i).classList.remove('hint');
 if(h0<8&&h>=8)cap('c_school',3.5);if(h0<17&&h>=17)cap('c_school2',3.5);if(h0<17.6&&h>=17.6)cap('c_peak',4);if(h0<18&&h>=18&&!F.shed)cap('c_shift',3.5);
 if(S.capHold<=0&&S.up&&F.aimed&&S.eff>.85&&!S.dark.some(Boolean)&&h<16.5&&Math.random()<dt*.2)cap('c_ok',2.5);
-if(h0<17.2&&h>=17.2)SFX.lamp();
+if(h0<17.2&&h>=17.2){SFX.lamp();cap('c_light',3);S.lightWave=1;}
 flow(dt,dem,need);
 if(S.h>=H1)finish();
 }
@@ -610,6 +646,8 @@ const rk=hosp===0&&tot<20?'perfect':tot<120?'good':'bad';recordEnd(rk);
 $('eb').textContent=rk==='perfect'?'🏆':rk==='good'?'⚡':'🌙';
 $('et').textContent=t(rk==='perfect'?'winT':rk==='good'?'goodT':'badT');$('es').textContent=t(rk==='perfect'?'winS':'goodS');
 $('thx').textContent=PLAYER?t('thx')(PLAYER):'';
+{const n=rk==='perfect'?3:rk==='good'?2:1;[...$('stars').children].forEach((e,i)=>{e.className=i<n?'on':'';});
+const B=$('bdgs');B.textContent='';for(const [k,ic] of [['aim','🌻'],['hv','⚡'],['full','🔋'],['spd','🛡'],['heat','🔥'],['eco','🌿'],['night','🌙']]){const sp=document.createElement('span');sp.textContent=`${ic} ${t('b_'+k)}`;if(!S.badges[k])sp.className='off';B.append(sp);}}
 $('r1').textContent=Math.round(st.sent)+' MWh';$('r2').textContent=Math.round(st.lost/Math.max(st.gen,1)*100)+'%';$('r3').textContent=tot+' '+t('min');
 $('eres2').textContent=t('outs')(...out)+(st.saved>=1?t('saved')(Math.round(st.saved)):'');
 const L=$('learn');L.textContent='';for(const k of ['l1','l2','l3','l4']){const s=document.createElement('span');s.textContent=t(k);L.append(s);}
@@ -630,6 +668,10 @@ if(L.night>0){const tw=now();for(let i=0;i<110;i++){const x=(i*277.3)%W,y=(i*131
 const mx=lerp(300,1300,clamp((h-18)/4,0,1)),my=170-Math.sin(clamp((h-18)/4,0,1)*Math.PI)*60;ctx.globalAlpha=L.night;const mg=ctx.createRadialGradient(mx,my,10,mx,my,90);mg.addColorStop(0,'rgba(230,240,255,.5)');mg.addColorStop(1,'rgba(230,240,255,0)');ctx.fillStyle=mg;circ(mx,my,90);ctx.fill();ctx.fillStyle='#eef2ff';circ(mx,my,26);ctx.fill();ctx.fillStyle=mix('#141c3e','#060c24',.5);circ(mx+12,my-8,22);ctx.fill();ctx.globalAlpha=1;}
 const e=elev(h);if(e>0){const [sx,sy]=sunPos(h);ctx.save();ctx.translate(sx,sy);ctx.rotate(now()*.05);ctx.fillStyle=`rgba(255,240,180,${.08+.06*e})`;for(let i=0;i<12;i++){ctx.rotate(Math.PI/6);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-30,-300);ctx.lineTo(30,-300);ctx.fill();}ctx.restore();
 const gg=ctx.createRadialGradient(sx,sy,10,sx,sy,150);gg.addColorStop(0,'#fffdf0');gg.addColorStop(.22,mix('#ffe27a','#ff9a4a',warm));gg.addColorStop(.5,'rgba(255,200,90,.25)');gg.addColorStop(1,'rgba(255,200,80,0)');ctx.fillStyle=gg;circ(sx,sy,150);ctx.fill();ctx.fillStyle='#fffbe8';circ(sx,sy,34);ctx.fill();}
+if(S.stormK>0){ctx.fillStyle=`rgba(20,24,44,${.55*S.stormK})`;ctx.fillRect(0,0,W,560);for(let i=0;i<7;i++){const x=((i*260+now()*14)%(W+400))-200;ctx.globalAlpha=.85*S.stormK;puff(x,70+(i%3)*30,1.1,'#3a4260','#2a3048');ctx.globalAlpha=1;}
+ctx.strokeStyle=`rgba(170,190,230,${.35*S.stormK})`;ctx.lineWidth=1.5;ctx.beginPath();for(let i=0;i<90;i++){const x=(i*97.3+now()*420)%W,y=(i*53.7+now()*900)%700;ctx.moveTo(x,y);ctx.lineTo(x-6,y+18);}ctx.stroke();}
+if(L.night>.4){const tt=now()%9;if(tt<.8){const k=tt/.8,x=lerp(1300,700,k),y=lerp(60,200,k);ctx.strokeStyle=`rgba(255,255,255,${(1-k)*L.night})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+60,y-20);ctx.stroke();}}
+if(S.heatOn){const [sx,sy]=sunPos(S.h),g=ctx.createRadialGradient(sx,sy,20,sx,sy,260);g.addColorStop(0,'rgba(255,120,60,.35)');g.addColorStop(1,'rgba(255,120,60,0)');ctx.fillStyle=g;circ(sx,sy,260);ctx.fill();}
 for(const [x0,y,s] of DECO){const x=((x0+now()*8*s)%(W+300))-150;ctx.globalAlpha=.75-.5*L.night;puff(x,y,.55*s,mix('#ffffff','#ffd2b0',warm*.6));ctx.globalAlpha=1;}
 const c=S.cloud;if(c){puff(c.x,c.y,1.25,mix('#eef2f8','#9aa6bd',.2),'#c3ccdc');if(c.state==='cover'&&S.mode==='play'){const p=.5+.5*Math.sin(now()*6);ctx.strokeStyle=`rgba(255,255,255,${.4+.5*p})`;ctx.lineWidth=4;ctx.setLineDash([10,10]);circ(c.x,c.y,118+p*8);ctx.stroke();ctx.setLineDash([]);ctx.font='900 24px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('👆 TAP',c.x,c.y+150);}}
 }
@@ -701,6 +743,11 @@ ctx.fillStyle=mix('#b8b39c','#2a2c2e',L.night);ctx.fillRect(SUBS.x-6,SUBS.y+SUBS
 ctx.strokeStyle=mix('#7a8496','#3a4252',L.night);ctx.lineWidth=2;ctx.strokeRect(SUBS.x,SUBS.y+10,SUBS.w,SUBS.h-10);for(let x=SUBS.x+10;x<SUBS.x+SUBS.w;x+=12){ctx.beginPath();ctx.moveTo(x,SUBS.y+10);ctx.lineTo(x,SUBS.y+SUBS.h);ctx.stroke();}
 for(const dx of [14,68]){ctx.fillStyle=mix('#d5dbe4','#4a5262',L.night);rr(SUBS.x+dx,SUBS.y+30,42,56,6);ctx.fill();ctx.fillStyle=mix('#9aa4b4','#363c48',L.night);for(let i=0;i<3;i++)ctx.fillRect(SUBS.x+dx+6,SUBS.y+40+i*13,30,6);ctx.fillStyle='#e6eef8';ctx.fillRect(SUBS.x+dx+19,SUBS.y+14,4,16);}
 label(t('sub2'),SUBS.x+SUBS.w/2,SUBS.y-8,16);
+/* SPD unit on the substation incomer */
+{const x=SUBS.x-40,y=SUBS.y+16,on=S.spdT>0;ctx.fillStyle=on?'#efe8ff':mix('#e6e9ef','#5a6272',L.night);rr(x,y,30,46,5);ctx.fill();ctx.fillStyle=on?'#8a5cff':'#2fbf71';circ(x+15,y+10,4);ctx.fill();ctx.fillStyle='#1b2433';ctx.font=`900 ${10*LSZ}px sans-serif`;ctx.textAlign='center';ctx.fillText('SPD',x+15,y+34);
+ctx.strokeStyle=mix('#5a6478','#2a303a',L.night);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+15,y+46);ctx.lineTo(x+15,y+70);ctx.moveTo(x+5,y+70);ctx.lineTo(x+25,y+70);ctx.moveTo(x+9,y+75);ctx.lineTo(x+21,y+75);ctx.moveTo(x+13,y+80);ctx.lineTo(x+17,y+80);ctx.stroke();
+if(on){const k=S.spdT/2.2;ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(170,140,255,${k})`;ctx.lineWidth=5;circ(x+15,y+23,30+40*(1-k));ctx.stroke();ctx.fillStyle=`rgba(170,140,255,${.35*k})`;circ(x+15,y+23,26);ctx.fill();
+for(let i=0;i<3;i++){const yy=y+46+((now()*120+i*14)%34);ctx.fillStyle=`rgba(200,180,255,${k})`;circ(x+15,yy,3);ctx.fill();}ctx.restore();}}
 /* ESS */
 const soc=S.soc/CAP;ctx.fillStyle=mix('#eef1f5','#596273',L.night*.7);rr(ESS.x,ESS.y,ESS.w,ESS.h,8);ctx.fill();ctx.fillStyle=mix('#cfd6e0','#465062',L.night*.7);for(let i=0;i<4;i++)ctx.fillRect(ESS.x+8+i*26,ESS.y+6,20,4);
 ctx.fillStyle='#14202e';rr(ESS.x+10,ESS.y+16,ESS.w-26,24,5);ctx.fill();ctx.fillRect(ESS.x+ESS.w-16,ESS.y+22,5,12);
@@ -756,6 +803,16 @@ if(S.charging&&glowK>.05){ctx.fillStyle=`rgba(80,255,160,${.15*glowK})`;circ(ESS
 ctx.restore();
 /* blackout warnings */
 for(let i=0;i<3;i++)if(S.dark[i]&&Math.floor(now()*3)%2){const [x,y]=DIST_AT[i];ctx.font='900 30px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ff6a5a';ctx.fillText('⚠',x,y-(i===2?62:46));}
+/* lightning bolts and surge */
+if(S.bolts.length){ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';for(const b of S.bolts){const a=b.life/b.max*(.6+.4*Math.random()),path=q=>{ctx.beginPath();q.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();};
+ctx.strokeStyle=`rgba(180,200,255,${.35*a})`;ctx.lineWidth=b.w*4;path(b.seg);ctx.strokeStyle=`rgba(255,255,255,${a})`;ctx.lineWidth=b.w;path(b.seg);ctx.lineWidth=b.w*.45;ctx.strokeStyle=`rgba(200,210,255,${.8*a})`;for(const q of b.br)path(q);}ctx.restore();}
+if(S.surge){const [x,y]=pat(PATH_TX,S.surge.d);ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(x,y,2,x,y,40);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(190,150,255,.8)');g.addColorStop(1,'rgba(150,110,255,0)');ctx.fillStyle=g;circ(x,y,40);ctx.fill();ctx.restore();}
+/* heatwave: shimmer and fans over the homes */
+if(S.heatOn){ctx.strokeStyle='rgba(255,170,110,.35)';ctx.lineWidth=2;for(let i=0;i<5;i++){const x=1215+i*55;ctx.beginPath();for(let k=0;k<6;k++){const yy=560-k*12;ctx.lineTo(x+Math.sin(now()*6+k+i)*5,yy);}ctx.stroke();}
+for(const [x,b,w] of HOUSES){ctx.save();ctx.translate(x+w-10,b-14);ctx.rotate(now()*12);ctx.fillStyle='#cfe7ff';for(let k=0;k<3;k++){ctx.rotate(Math.PI*2/3);ctx.fillRect(-1.5,0,3,8);}ctx.restore();}}
+/* the evening light-up wave along the street */
+if(S.lightWave){S.lightWave=Math.min(2,S.lightWave+.012);const k=S.lightWave-1,x=lerp(1180,1620,k);if(k>0&&k<1){ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(x,640,4,x,640,120);g.addColorStop(0,'rgba(255,220,140,.55)');g.addColorStop(1,'rgba(255,220,140,0)');ctx.fillStyle=g;circ(x,640,120);ctx.fill();ctx.restore();}}
+if(S.flashA>0){ctx.fillStyle=`rgba(225,230,255,${S.flashA*.55})`;ctx.fillRect(0,0,W,H);}
 /* floating texts */
 for(const f of S.fx){const a=clamp(f.life/f.max*1.6,0,1),dy=(1-f.life/f.max)*40;ctx.globalAlpha=a;label(f.s,f.x,f.y-dy,f.sz,f.col);ctx.globalAlpha=1;}
 /* vignette */
@@ -769,17 +826,17 @@ $('ml').textContent=Math.round(S.loss*100);$('mlb').style.setProperty('--w',Math
 $('md').textContent=Math.round(S.sup)+' / '+Math.round(S.dem);const r=S.dem>0?S.sup/S.dem:1;$('mdb').style.setProperty('--w',Math.round(clamp(r,0,1)*100)+'%');$('mdb').style.setProperty('--c',r>.99?'var(--ok)':r>.8?'var(--warn)':'var(--bad)');
 $('me').textContent=Math.round(S.soc/CAP*100);$('meb').style.setProperty('--w',Math.round(S.soc/CAP*100)+'%');$('meb').style.setProperty('--c',S.soc/CAP>.3?'var(--ok)':S.soc/CAP>.12?'var(--warn)':'var(--bad)');
 }
-function tickParts(dt){for(const p of S.parts){if(p.k==='e')p.d+=p.v*dt;else{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k==='ember')p.vy+=120*dt;if(p.g)p.vy+=500*dt;}}
+function tickParts(dt){for(const b of S.bolts)b.life-=dt;S.bolts=S.bolts.filter(b=>b.life>0);S.flashA=Math.max(0,S.flashA-dt*2.5);S.spdT=Math.max(0,S.spdT-dt);for(const p of S.parts){if(p.k==='e')p.d+=p.v*dt;else{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k==='ember')p.vy+=120*dt;if(p.g)p.vy+=500*dt;}}
 S.parts=S.parts.filter(p=>p.k==='e'?p.d<p.L:p.life>0);if(S.parts.length>1400)S.parts.splice(0,S.parts.length-1400);
 for(const f of S.fx)f.life-=dt;S.fx=S.fx.filter(f=>f.life>0);S.shake=Math.max(0,S.shake-dt);S.upT=Math.max(0,S.upT-dt);S.glint=Math.max(0,S.glint-dt*1.2);}
 let last=performance.now();
 function frame(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;
-if(S.mode==='play'){step(dt);idle+=dt;if(idle>40){idle=0;goTitle();}}
+if(S.mode==='play'){S.slowT=Math.max(0,S.slowT-dt);step(S.slowT>0?dt*.3:dt);idle+=dt;if(idle>40){idle=0;goTitle();}}
 else if(S.mode==='title')demo(dt);
 else if(S.mode==='brief'){S.briefT-=dt;$('bcd').textContent=t('bcd')(Math.max(0,Math.ceil(S.briefT)));if(S.briefT<=0)play();}
 else if(S.mode==='end'){S.endT-=dt;$('ecd').textContent=t('back')(Math.max(0,Math.ceil(S.endT)));if(S.endT<=0)goTitle();}
 tickParts(dt);updateAudio(dt);draw();if(S.mode!=='title')hud();requestAnimationFrame(frame);}
-window.__grid={S,step,startGame,goTitle,play,demo,endTut};
+window.__grid={S,step,startGame,goTitle,play,demo,endTut,tickParts};
 reset();S.h=9;applyLang();renderCounts();requestAnimationFrame(frame);
 }
 </script>
