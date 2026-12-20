@@ -928,5 +928,13 @@ show('title');requestAnimationFrame(frame);
 <script>/* keep the screen awake while a game is open (booth tablets, lectures) */
 (function(){let wl=null;const req=async()=>{try{if('wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}}catch(e){}};
 addEventListener('pointerdown',req,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')req();});})();</script>
+<style>body{background:transparent!important}</style><canvas id="bgf" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:none"></canvas>
+<script>/* 화면비가 달라 생기는 빈 여백을 게임 화면의 흐린 연장으로 채움 */
+(function(){const b=document.getElementById('bgf'),src=document.getElementById('cv'),st=document.getElementById('stage');if(!b||!src||!st)return;const bx=b.getContext('2d'),sm=document.createElement('canvas');sm.width=40;sm.height=24;const sx=sm.getContext('2d');let n=0;
+function f(){requestAnimationFrame(f);if(n++%4)return;const r=st.getBoundingClientRect(),vw=innerWidth,vh=innerHeight;
+if(document.documentElement.classList.contains('ptdoc')||(r.left<4&&r.top<4)||!src.width){if(b.style.display!=='none')b.style.display='none';return;}
+if(b.style.display==='none')b.style.display='';const w=Math.max(8,Math.round(vw/6)),h=Math.max(8,Math.round(vh/6));if(b.width!==w||b.height!==h){b.width=w;b.height=h;}
+try{sx.drawImage(src,0,0,40,24);bx.imageSmoothingEnabled=true;bx.drawImage(sm,0,0,w,h);bx.fillStyle='rgba(3,6,15,.62)';bx.fillRect(0,0,w,h);}catch(e){}}
+requestAnimationFrame(f);})();</script>
 </body>
 </html>
