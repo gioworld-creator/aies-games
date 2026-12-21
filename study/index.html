@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오늘의 학습</title>
-<meta name="claude:search" content="토익·SAT 공부용 개인 학습 사이트. 홈에서 과목(토익 또는 SAT), 학습 유형(단어, 영작 조각 배열, Part 7 독해, Skim & Scan, RC 모의고사, SAT Reading & Writing, Math, 미니 모듈), 난이도를 골라 바로 문제를 풀고 자동 채점과 해설을 봅니다. 짙은 남색 첫 화면에 단계별 선택 띠가 있고, 아래에 학습 기록과 오답노트가 있습니다. 영어 시험 대비 문제 풀이 웹앱, 학습 플래너와 비슷합니다.">
+<meta name="claude:search" content="토익·SAT 공부용 개인 학습 사이트. 홈에서 과목(토익 또는 SAT), 학습 유형(단어, 영작 조각 배열, Part 7 독해, Skim & Scan, RC 모의고사, SAT Reading & Writing, Math, 미니 모듈), 난이도를 골라 바로 문제를 풀고 자동 채점과 해설을 봅니다. 짙은 남색 첫 화면에 단계별 선택 띠가 있고, 아래에 학습자별 로그인(이름과 숫자 비밀번호), 오늘의 학습 브리핑, 학습 기록과 오답노트가 있습니다. 영어 시험 대비 문제 풀이 웹앱, 학습 플래너와 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
@@ -44,21 +44,97 @@ h1,h2,h3{line-height:1.12;margin:0}
 .sync[data-s=loading] i{background:#fff;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.25}}
 @media(max-width:520px){.sync{order:3;width:100%;justify-content:center;background:none;padding:0 0 4px}}
+.who{display:inline-flex;align-items:center;gap:6px;color:#fff;background:#ffffff1a;border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px}
+.who small{font-weight:500;color:#b9d4ea;font-size:12px}
+body.out .top nav{display:none}
 </style>
 <header class="top">
   <a class="brand" href="#home"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="5" width="24" height="20" rx="4" fill="#8fd3ff"/><path d="M15 7v17" stroke="#0a2540" stroke-width="2"/><path d="M7 11h5M7 15h5M18 11h5M18 15h5M18 19h3" stroke="#0a2540" stroke-width="1.6" stroke-linecap="round"/><circle cx="24" cy="6" r="4" fill="#ff5c8a"/></svg>오늘의 학습</a>
   <span class="sync" id="sync" data-s="local"><i></i><span id="sync-t">이 기기에만 저장</span></span>
   <nav aria-label="메뉴">
+    <a href="#today" id="nav-today">오늘</a>
     <a href="#home" id="nav-home">홈</a>
     <a href="#review" id="nav-review">오답노트<span class="n hide" id="wrong-n">0</span></a>
     <a href="#records" id="nav-records">기록</a>
+    <button class="who" id="who" title="다른 학습자로 바꾸기"><span id="who-name"></span><small>바꾸기</small></button>
   </nav>
 </header>
 
 <main id="app">
 
+<!-- ============ LOGIN ============ -->
+<section id="v-login" class="hide">
+<style>
+.login{background:var(--sea);color:#fff;min-height:calc(100vh - 66px);display:grid;place-items:start center}
+#login-body{width:100%;max-width:760px;margin:0 auto}
+#login-body h1{font:300 clamp(32px,5vw,48px)/1.1 var(--f);letter-spacing:-.02em}
+.lg-sub{color:#b9d4ea;margin:10px 0 26px}
+.lg-wait{color:#b9d4ea;text-align:center;padding:60px 0}
+.who-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.who-card{background:var(--sea2);border:1.5px solid #ffffff1f;border-radius:20px;padding:20px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;text-align:center}
+.who-card:hover{border-color:var(--sky)}
+.who-card b{font-size:18px}.who-card small{color:#9fbcd5;font-size:13px}
+.av{width:64px;height:64px;border-radius:50%;background:var(--sky);color:var(--sea);display:grid;place-items:center;font:700 28px/1 var(--g)}
+.av.big{width:84px;height:84px;font-size:36px;margin:0 auto 12px}
+.who-card.add .av{background:none;border:2px dashed #8fd3ff88;color:var(--sky)}
+.lg-back,.lg-link{color:#b9d4ea;font-weight:600;padding:8px 0}
+.lg-link{display:block;margin:18px auto 0;text-decoration:underline;font-size:14px}
+.pin-wrap{text-align:center;max-width:340px;margin:0 auto}
+.dots4{display:flex;justify-content:center;gap:16px;margin:8px 0 6px}
+.dots4 i{width:16px;height:16px;border-radius:50%;border:2px solid var(--sky)}
+.dots4 i.on{background:var(--sky)}
+.pin-in{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.lg-err{color:#ff9ab6;min-height:1.6em;margin:6px 0;font-size:15px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.pad button{min-height:62px;border-radius:16px;background:var(--sea2);color:#fff;font:600 24px/1 var(--g)}
+.pad button:hover{background:#1d4a74}
+.pad button:disabled{opacity:.4}
+.lg-note{color:#9fbcd5;font-size:13px;margin-top:16px}
+.lg-form{display:grid;gap:8px;max-width:440px}
+.lg-form label{font-weight:600;color:#cfe6f7;margin-top:6px}
+.lg-form input{background:#fff;color:var(--sea);border:0;font-size:18px}
+.lg-form .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;background:var(--sea2);padding:12px;border-radius:12px}
+.lg-form .chk input{width:22px;height:22px;flex:none;margin-top:2px}
+</style>
+<div class="login band"><div id="login-body"></div></div>
+</section>
+
+<!-- ============ TODAY ============ -->
+<section id="v-today" class="hide">
+<style>
+.bhead{background:var(--sea);color:#fff}
+.bhead h1{font:300 clamp(32px,5vw,50px)/1.08 var(--f);letter-spacing:-.02em}
+.bhead p{color:#b9d4ea;margin:10px 0 0}
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(16px,2.6vw,32px);margin-top:clamp(20px,3vw,34px)}
+@media(max-width:860px){.bgrid{grid-template-columns:minmax(0,1fr)}}
+.bcard{background:#fff;color:var(--sea);border-radius:22px;padding:clamp(18px,2.4vw,26px)}
+.bcard h2{font:700 20px/1.2 var(--f);color:var(--sea)}
+.bcard .sub{color:#4b6077;margin:10px 0 0}
+.bigno{margin:6px 0 8px}.bigno b{font:700 64px/1 var(--g);color:var(--pink)}
+.gchips{display:flex;flex-wrap:wrap;gap:6px}.gchips span{background:#eef4fa;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600}
+.bcard .btn.ghost{color:var(--sea);border-color:#c9d6e3}
+.bcard .btn:not(.pk):not(.ghost){background:var(--sea);color:#fff}
+.todo{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px;counter-reset:t}
+.todo li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:#f2f6fa;border-radius:14px;padding:12px 14px}
+.todo li::before{counter-increment:t;content:counter(t);width:30px;height:30px;border-radius:50%;background:var(--sea);color:#fff;display:grid;place-items:center;font:700 15px/1 var(--g)}
+.todo b{display:block}.todo span{display:block;color:#4b6077;font-size:14px}
+.bweak{margin-top:clamp(16px,2.6vw,32px)}
+.wl{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.wl li{background:#f2f6fa;border-radius:14px;padding:12px 14px;border-left:4px solid var(--pink)}
+.wl em{font-style:normal;color:#d6245a;font-weight:700;font-size:14px;margin-left:8px}
+.wl span{display:block;color:#4b6077;font-size:14px;margin-top:4px}
+.bmore{margin-top:22px}.bmore .btn{background:none;border:1.5px solid #ffffff40;color:#fff}
+</style>
+<div class="bhead band"><div class="wrap">
+  <div id="brief-head"></div>
+  <div class="bgrid"><div class="bcard" id="brief-y"></div><div class="bcard" id="brief-today"></div></div>
+  <div class="bcard bweak" id="brief-weak"></div>
+  <div class="bmore"><a class="btn" href="#home" style="display:inline-flex;align-items:center;text-decoration:none;min-height:44px">직접 골라서 공부하기 →</a></div>
+</div></div>
+</section>
+
 <!-- ============ HOME ============ -->
-<section id="v-home">
+<section id="v-home" class="hide">
 <style>
 .hero{background:var(--sea);color:#fff}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
@@ -296,6 +372,7 @@ h1,h2,h3{line-height:1.12;margin:0}
 .legend{max-width:1000px;margin:0 auto 10px;color:var(--mut);font-size:14px}
 .backup{max-width:1000px;margin:34px auto 0;border-top:1px solid var(--line);padding-top:24px}
 .backup h2{font:700 22px/1.2 var(--f)}.backup p{color:var(--mut);margin:8px 0 0;max-width:70ch}
+.pwf{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.pwf input{width:auto;flex:1 1 150px}
 .backup textarea{margin-top:12px;font:14px/1.5 var(--g);font-family:var(--g),var(--f)}
 </style>
 <div class="phead band"><div class="wrap"><h1>학습 기록</h1><p id="rec-note">최근 2주 동안 공부한 날과 지금까지의 모든 학습 기록이에요.</p></div></div>
@@ -307,7 +384,12 @@ h1,h2,h3{line-height:1.12;margin:0}
   <div class="btns"><button class="btn" id="bk-copy">백업 복사</button><button class="btn ghost" id="bk-open">백업으로 복원</button></div>
   <div id="bk-area" class="hide"><textarea id="bk-text" rows="5" aria-label="백업 글" placeholder="복사해 둔 백업 글을 여기에 붙여 넣으세요"></textarea><div class="btns"><button class="btn pk" id="bk-apply">복원하기</button></div></div>
   <p class="hint" id="bk-msg" aria-live="polite"></p></div>
-  <button class="reset" id="reset">기록 모두 지우기</button>
+  <div class="backup"><h2>내 비밀번호 바꾸기</h2><form id="pw-form" class="pwf" novalidate>
+    <input id="pw-cur" type="password" inputmode="numeric" maxlength="4" placeholder="지금 비밀번호" aria-label="지금 비밀번호" autocomplete="current-password">
+    <input id="pw-new" type="password" inputmode="numeric" maxlength="4" placeholder="새 비밀번호 4자리" aria-label="새 비밀번호" autocomplete="new-password">
+    <input id="pw-new2" type="password" inputmode="numeric" maxlength="4" placeholder="새 비밀번호 확인" aria-label="새 비밀번호 확인" autocomplete="new-password">
+    <button class="btn" type="submit">바꾸기</button></form><p class="hint" id="pw-msg" aria-live="polite"></p></div>
+  <button class="reset" id="reset">이 학습자의 기록 모두 지우기</button>
 </div>
 </section>
 
@@ -421,14 +503,23 @@ const groupOf=id=>GROUP[id.split('-')[0]];
 const K='study-site.v1';
 let DATA=null, sel={subj:'toeic',type:'compose',lv:'mid',count:10,set:0}, sess=null, timer=null, view='home';
 
-/* ================= storage: this browser + (when available) every device ================= */
+/* ================= storage: learners (profiles) + per-learner records ================= */
 const localLoad=()=>{try{const v=JSON.parse(localStorage.getItem(K));if(v&&v.log){v.log.forEach(e=>{if(!e.id)e.id='l'+e.ts;if(!e.subj)e.subj=TYPES[e.type]?.subj||'toeic'});return v}}catch(e){}return{log:[],wrong:{}}};
-let DB=localLoad();
-const localSave=()=>{try{localStorage.setItem(K,JSON.stringify(DB))}catch(e){}};
-try{const s=JSON.parse(localStorage.getItem(K+'.sel'));if(s)sel={...sel,...s}}catch(e){}
-const saveSel=()=>{try{localStorage.setItem(K+'.sel',JSON.stringify(sel))}catch(e){}};
+const KV2=K+'.v2';
+const L2=(()=>{try{const v=JSON.parse(localStorage.getItem(KV2));if(v&&v.stores)return v}catch(e){}return{profiles:{},stores:{},legacy:localLoad()}})();
+let PROFILES=L2.profiles,STORES=L2.stores,LEGACY=L2.legacy||{log:[],wrong:{}};
+let ME=null;try{ME=sessionStorage.getItem(K+'.me')}catch(e){}
+if(ME&&!PROFILES[ME])ME=null;
+const storeOf=pid=>STORES[pid]||(STORES[pid]={log:[],wrong:{}});
+let DB=ME?storeOf(ME):{log:[],wrong:{}};
+const localSave=()=>{try{localStorage.setItem(KV2,JSON.stringify({profiles:PROFILES,stores:STORES,legacy:LEGACY}))}catch(e){}};
+const selKey=()=>K+'.sel'+(ME?'.'+ME:'');
+function loadSel(){try{const s=JSON.parse(localStorage.getItem(selKey()));if(s)sel={...sel,...s}}catch(e){}}
+loadSel();
+const saveSel=()=>{try{localStorage.setItem(selKey(),JSON.stringify(sel))}catch(e){}};
+function setMe(pid){ME=pid;try{pid?sessionStorage.setItem(K+'.me',pid):sessionStorage.removeItem(K+'.me')}catch(e){}DB=pid?storeOf(pid):{log:[],wrong:{}};if(pid)loadSel()}
 
-const SY={state:'local',col:null,uid:null,docs:new Set(),q:Promise.resolve()};
+const SY={state:'local',col:null,uid:null,owner:false,docs:new Set(),q:Promise.resolve()};
 const SYNC_TEXT={local:'이 기기에만 저장',loading:'기록 불러오는 중',on:'모든 기기에 저장 중',off:'연결 안 됨 · 이 기기에 저장'};
 function setSync(s){SY.state=s;$('#sync').dataset.s=s;$('#sync-t').textContent=SYNC_TEXT[s];
   $('#rec-note').textContent='최근 2주 동안 공부한 날과 지금까지의 모든 학습 기록이에요. '+(s==='on'?'기록은 계정에 저장돼서 폰·컴퓨터 어디서 열어도 똑같이 보여요.':'지금은 이 브라우저에만 저장돼요.')}
@@ -436,39 +527,76 @@ const qw=fn=>(SY.q=SY.q.then(fn).catch(()=>{}));
 async function upsert(docId,field,patch){
   const ref=SY.col.doc(docId);
   try{await ref.update({[field]:patch})}
-  catch(e){if(e&&e.code==='invalid_argument'&&!SY.docs.has(docId)){const c={};for(const[k,v]of Object.entries(patch))if(v!==null)c[k]=v;await ref.set({[field]:c})}else throw e}
+  catch(e){if(e&&e.code==='invalid_argument'&&!SY.docs.has(docId)){const c={};for(const[k,v]of Object.entries(patch))if(v!==null)c[k]=v;await ref.set({[field]:c});SY.docs.add(docId)}else throw e}
 }
-const writeLog=e=>{if(SY.col)qw(()=>upsert('log-'+e.day.slice(0,7),'entries',{[e.id]:e}))};
-const writeWrong=p=>{if(SY.col&&Object.keys(p).length)qw(()=>upsert('wrong','items',p))};
-function migrate(slog,swrong){
-  const flag=K+'.moved.'+SY.uid;let done=false;try{done=!!localStorage.getItem(flag)}catch(e){}
-  if(done)return{log:slog,wrong:swrong};
-  const ids=new Set(slog.map(e=>e.id));const extra=DB.log.filter(e=>!ids.has(e.id));
-  extra.forEach(writeLog);
-  const wp={};for(const[k,v]of Object.entries(DB.wrong))if(!swrong[k])wp[k]=v;writeWrong(wp);
+const logDoc=(pid,e)=>pid?`log-${pid}-${e.day.slice(0,7)}`:`log-${e.day.slice(0,7)}`;
+const writeLogFor=(pid,e)=>{if(SY.col)qw(()=>upsert(logDoc(pid,e),'entries',{[e.id]:e}))};
+const writeWrongFor=(pid,p)=>{if(SY.col&&Object.keys(p).length)qw(()=>upsert(pid?`wrong-${pid}`:'wrong','items',p))};
+const writeLog=e=>{if(ME)writeLogFor(ME,e)};
+const writeWrong=p=>{if(ME)writeWrongFor(ME,p)};
+const writeProfile=(pid,p)=>{if(SY.col)qw(()=>upsert('profiles','items',{[pid]:p}))};
+
+function migrateUp(P,S,LG){
+  const flag=K+'.moved2.'+SY.uid;let done=false;try{done=!!localStorage.getItem(flag)}catch(e){}
+  if(done)return;
+  for(const[pid,p]of Object.entries(PROFILES)){if(!P[pid]){P[pid]=p;writeProfile(pid,p)}}
+  for(const[pid,st]of Object.entries(STORES)){
+    const sv=S[pid]||(S[pid]={log:[],wrong:{}});const ids=new Set(sv.log.map(e=>e.id));
+    st.log.filter(e=>!ids.has(e.id)).forEach(e=>{sv.log.push(e);writeLogFor(pid,e)});
+    const wp={};for(const[k,v]of Object.entries(st.wrong))if(!sv.wrong[k]){sv.wrong[k]=v;wp[k]=v}writeWrongFor(pid,wp);
+  }
+  const lids=new Set(LG.log.map(e=>e.id));
+  LEGACY.log.filter(e=>!lids.has(e.id)).forEach(e=>{LG.log.push(e);writeLogFor(null,e)});
+  const lw={};for(const[k,v]of Object.entries(LEGACY.wrong))if(!LG.wrong[k]){LG.wrong[k]=v;lw[k]=v}writeWrongFor(null,lw);
   try{localStorage.setItem(flag,'1')}catch(e){}
-  return{log:[...slog,...extra],wrong:{...swrong,...wp}};
 }
 async function initSync(){
-  if(!window.claude?.use){setSync('local');return}
-  setSync('loading');
+  if(!window.claude?.use){setSync('local');refresh();return}
+  setSync('loading');refresh();
   try{
     const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
     const uid=await user?.id?.();
-    if(!db||!uid){setSync('local');return}
+    SY.owner=!!(await user?.isOwner?.());
+    if(!db||!uid){setSync('local');refresh();return}
     SY.uid=uid;SY.col=db.collection('data/users/'+uid);
-    let first=true;const to=setTimeout(()=>{if(SY.state==='loading')setSync('off')},10000);
+    let first=true;const to=setTimeout(()=>{if(SY.state==='loading'){setSync('off');refresh()}},10000);
     SY.col.onSnapshot(snap=>{
-      let log=[],wrong={};
-      snap.docs.forEach(d=>{const v=d.data()||{};
-        if(d.id.startsWith('log-')){SY.docs.add(d.id);Object.values(v.entries||{}).forEach(e=>{if(e&&e.id)log.push(e)})}
-        else if(d.id==='wrong'){SY.docs.add('wrong');for(const[k,x]of Object.entries(v.items||{}))if(x)wrong[k]=x}});
+      const P={},S={},LG={log:[],wrong:{}};
+      snap.docs.forEach(d=>{const id=d.id,v=d.data()||{};let m;SY.docs.add(id);
+        if(id==='profiles'){for(const[k,x]of Object.entries(v.items||{}))if(x)P[k]=x}
+        else if((m=id.match(/^log-(p[a-z0-9]+)-\d{4}-\d{2}$/))){const st=S[m[1]]||(S[m[1]]={log:[],wrong:{}});Object.values(v.entries||{}).forEach(e=>{if(e&&e.id)st.log.push(e)})}
+        else if((m=id.match(/^wrong-(p[a-z0-9]+)$/))){const st=S[m[1]]||(S[m[1]]={log:[],wrong:{}});for(const[k,x]of Object.entries(v.items||{}))if(x)st.wrong[k]=x}
+        else if(/^log-\d{4}-\d{2}$/.test(id))Object.values(v.entries||{}).forEach(e=>{if(e&&e.id)LG.log.push(e)});
+        else if(id==='wrong')for(const[k,x]of Object.entries(v.items||{}))if(x)LG.wrong[k]=x;
+      });
       if(snap.metadata.fromCache&&first)return;
-      if(first){first=false;clearTimeout(to);setSync('on');({log,wrong}=migrate(log,wrong))}
-      log.sort((a,b)=>a.ts-b.ts);DB={log,wrong};localSave();refresh();
-    },()=>{clearTimeout(to);setSync('off')});
-  }catch(e){setSync('local')}
+      if(first){first=false;clearTimeout(to);setSync('on');migrateUp(P,S,LG)}
+      Object.values(S).forEach(st=>st.log.sort((a,b)=>a.ts-b.ts));LG.log.sort((a,b)=>a.ts-b.ts);
+      PROFILES=P;STORES=S;LEGACY=LG;
+      if(ME&&!PROFILES[ME])setMe(null);
+      DB=ME?storeOf(ME):DB;localSave();refresh();
+    },()=>{clearTimeout(to);setSync('off');refresh()});
+  }catch(e){setSync('local');refresh()}
 }
+
+/* ---------- learners ---------- */
+const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const rid=()=>Math.random().toString(36).slice(2,10);
+const hasLegacy=()=>LEGACY.log.length>0||Object.keys(LEGACY.wrong).length>0;
+async function createProfile(name,pin,adopt){
+  const pid='p'+rid(),salt=rid()+rid();
+  const p={name,salt,hash:await sha(salt+pin),ts:Date.now()};
+  PROFILES[pid]=p;STORES[pid]={log:[],wrong:{}};writeProfile(pid,p);setMe(pid);
+  if(adopt&&hasLegacy()){
+    DB.log=[...LEGACY.log];DB.wrong={...LEGACY.wrong};
+    DB.log.forEach(writeLog);writeWrong({...DB.wrong});
+    if(SY.col)[...SY.docs].filter(id=>/^log-\d{4}-\d{2}$/.test(id)||id==='wrong').forEach(id=>qw(()=>SY.col.doc(id).delete()));
+    LEGACY={log:[],wrong:{}};
+  }
+  localSave();return pid;
+}
+async function checkPin(pid,pin){const p=PROFILES[pid];return !!p&&(await sha(p.salt+pin))===p.hash}
+async function setPin(pid,pin){const p={...PROFILES[pid]};p.salt=rid()+rid();p.hash=await sha(p.salt+pin);PROFILES[pid]=p;writeProfile(pid,p);localSave()}
 
 /* ================= data helpers ================= */
 const wordItem=(id,w,rev,pool)=>{const others=shuffle(pool.filter(x=>x.id!==id)).slice(0,3);const ch=shuffle([{...w,id},...others]);return{id,kind:'word',q:rev?w.m:w.w,tip:w.tip,ans:rev?w.w:w.m,choices:ch.map(x=>rev?x.w:x.m),rev}};
@@ -588,12 +716,13 @@ function paintClock(){
 const setProg=(a,b)=>{$('#prog').style.width=(b?a/b*100:0)+'%'};
 function renderStudy(){
   if(!sess)return go('home');
-  $('#st-title').innerHTML=`${esc(sess.label)}<small>${sess.retry?'오답노트에서 다시 풀기':esc(SUBJ[sess.subj].name)+' · 난이도 '+esc(LV[sess.lv]||'')}</small>`;
-  ({words:rWords,satwords:rWords,compose:rCompose,rw:rSatQ,math:rSatQ,module:rModule,reading:rReading,skim:rSkim,rc:rRC})[sess.type]();
+  $('#st-title').innerHTML=`${esc(sess.label)}<small>${sess.retry?'오답노트에서 다시 풀기':esc(SUBJ[sess.subj]?.name||'')+' · 난이도 '+esc(LV[sess.lv]||'')}</small>`;
+  ({mix:rMix,words:rWords,satwords:rWords,compose:rCompose,rw:rSatQ,math:rSatQ,module:rModule,reading:rReading,skim:rSkim,rc:rRC})[sess.type]();
   scrollTo({top:0});
 }
 const nextBtn=(label)=>`<div class="btns"><button class="btn pk" id="next">${sess.idx+1<sess.items.length?label:'결과 보기'}</button></div>`;
-function bindNext(f){const n=$('#next');if(n){n.onclick=()=>{if(++sess.idx>=sess.items.length)finish();else f()};n.focus()}}
+function bindNext(f){const g=sess.type==='mix'?rMix:f;const n=$('#next');if(n){n.onclick=()=>{if(++sess.idx>=sess.items.length)finish();else g()};n.focus()}}
+function rMix(){const k=sess.items[sess.idx].kind;({word:rWords,compose:rCompose,rw:rSatQ,math:rSatQ})[k]()}
 
 /* words (토익 · SAT) */
 function rWords(){
@@ -921,7 +1050,7 @@ function satResult(it,r){
   return `<h3>${esc(it.kind==='rw'?it.s:it.s.split('\n').join(' '))}</h3>${it.kind==='rw'?`<details><summary>지문 보기</summary>${esc(it.p)}</details>`:''}<p class="row"><b>정답</b>${right}</p>${r.ok?'':`<p class="row"><b>내 답</b>${mine}</p>`}<details ${r.ok?'':'open'}><summary>해설</summary>${esc(it.e)}</details>`;
 }
 function resultItem(r,i){
-  const t=sess.type;let h='';
+  const t=sess.type==='mix'?({word:'words',compose:'compose',rw:'rw',math:'math'})[sess.items[i]?.kind]:sess.type;let h='';
   if(t==='words'||t==='satwords'){const it=sess.items[i];h=`<h3>${esc(it.q)}</h3><p class="row"><b>정답</b>${esc(it.ans)}</p>${r.ok?'':`<p class="row"><b>내 답</b>${esc(r.mine)}</p>`}<details><summary>암기 포인트</summary>${esc(it.tip)}</details>`}
   else if(t==='compose'){const it=sess.items[i];h=`<h3>${esc(it.ko)}</h3><p class="row ans"><b>정답</b>${esc(it.ans)}</p>${r.level&&r.level!=='ok'?`<p class="row"><b>평가</b>${HEAD[r.level]}</p>${diagHTML(r,it.chunks)}`:''}<details><summary>해설</summary>${esc(it.exp)}</details>`}
   else if(t==='rw'||t==='math'||t==='module')h=satResult(sess.items[i],r);
@@ -930,7 +1059,7 @@ function resultItem(r,i){
     h=`<h3>${i+1}. ${esc(q.stem||'Part 6 빈칸 ('+(i+1)+')')}</h3><p class="row"><b>정답</b>(${q.a}) ${esc(q.opts['ABCD'.indexOf(q.a)])}</p>${r.ok?'':`<p class="row"><b>내 답</b>${r.mine?`(${esc(r.mine)}) ${esc(q.opts['ABCD'.indexOf(r.mine)])}`:'선택 안 함'}</p>`}<details ${r.ok?'':'open'}><summary>해설</summary>${esc(q.exp)}</details>`}
   return `<div class="ritem ${r.ok?'':'no'}"><span class="mark">${r.ok?(r.level==='alt'?'정답 (다른 어순)':'정답'):(r.level==='near'?'아까워요':'오답')}</span>${h}</div>`;
 }
-const RETRY=['words','satwords','compose','rw','math','module'];
+const RETRY=['words','satwords','compose','rw','math','module','mix'];
 function renderResult(){
   const score=sess.res.filter(r=>r&&r.ok).length,total=sess.res.length,p=total?Math.round(score/total*100):0;
   $('#ring-arc').setAttribute('stroke-dasharray',`${(p/100*326.7).toFixed(1)} 327`);
@@ -985,24 +1114,146 @@ function renderRecords(){
   $('#rtab tbody').innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(r.day)}</td><td>${esc(r.label)}</td><td>${esc(LV[r.lv]||'오답')}</td><td class="n">${r.score}/${r.total}</td><td>${mmss(r.sec)}</td></tr>`).join(''):`<tr><td colspan="5" class="empty">아직 기록이 없어요.</td></tr>`;
 }
 
+/* ================= login ================= */
+const LG_UI={step:'list',pid:null,pin:'',err:'',fails:{},lockUntil:{},busy:false,reset:false};
+const initial=n=>esc(String(n||'?').trim().charAt(0).toUpperCase());
+function lastDayOf(st){const d=[...new Set(st.log.map(r=>r.day))].sort();return d.at(-1)}
+function renderLogin(){
+  const box=$('#login-body');const U=LG_UI;const ids=Object.keys(PROFILES).sort((a,b)=>PROFILES[a].ts-PROFILES[b].ts);
+  if(SY.state==='loading'&&!ids.length){box.innerHTML=`<p class="lg-wait">학습자 목록을 불러오는 중이에요…</p>`;return}
+  if(U.step==='list'&&!ids.length){U.step='new';U.auto=true}
+  if(U.step==='new'&&U.auto&&ids.length){U.step='list';U.auto=false}
+  if(U.step==='list'){
+    box.innerHTML=`<h1>누가 공부하나요?</h1><p class="lg-sub">이름을 누르고 비밀번호 4자리를 입력하세요.</p>
+    <div class="who-grid">${ids.map(id=>{const p=PROFILES[id],st=STORES[id],ld=st&&lastDayOf(st);return `<button class="who-card" data-pid="${esc(id)}"><span class="av">${initial(p.name)}</span><b>${esc(p.name)}</b><small>${ld?`마지막 학습 ${esc(ld.slice(5).replace('-','/'))}`:'아직 기록 없음'}</small></button>`}).join('')}
+    <button class="who-card add" id="lg-new"><span class="av">+</span><b>새 학습자</b><small>이름과 비밀번호 만들기</small></button></div>`;
+    box.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{U.step='pin';U.pid=b.dataset.pid;U.pin='';U.err='';U.reset=false;renderLogin()});
+    $('#lg-new').onclick=()=>{U.step='new';U.auto=false;U.err='';renderLogin()};
+    return;
+  }
+  if(U.step==='pin'){
+    const p=PROFILES[U.pid];if(!p){U.step='list';return renderLogin()}
+    const locked=(U.lockUntil[U.pid]||0)>Date.now();
+    box.innerHTML=`<button class="lg-back" id="lg-back">← 다른 학습자</button>
+    <div class="pin-wrap"><span class="av big">${initial(p.name)}</span><h1>${esc(p.name)}님</h1><p class="lg-sub">${U.reset?'새 비밀번호 4자리를 입력하세요.':'비밀번호 4자리를 입력하세요.'}</p>
+    <div class="dots4" aria-hidden="true">${[0,1,2,3].map(i=>`<i class="${i<U.pin.length?'on':''}"></i>`).join('')}</div>
+    <input id="pin-in" class="pin-in" type="password" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="비밀번호 4자리" value="" ${locked?'disabled':''}>
+    <p class="lg-err" aria-live="polite">${esc(locked?'여러 번 틀렸어요. 30초 뒤에 다시 시도하세요.':U.err)}</p>
+    <div class="pad">${[1,2,3,4,5,6,7,8,9,'',0,'←'].map(k=>k===''?'<span></span>':`<button data-k="${k}" ${locked?'disabled':''} aria-label="${k==='←'?'지우기':k}">${k}</button>`).join('')}</div>
+    ${SY.owner&&!U.reset?`<button class="lg-link" id="lg-reset">비밀번호를 잊었나요? (사이트 주인만 초기화 가능)</button>`:!U.reset?'<p class="lg-note">비밀번호를 잊었다면 사이트 주인에게 초기화를 부탁하세요.</p>':''}</div>`;
+    const inp=$('#pin-in');inp.focus();
+    const submit=async()=>{if(U.busy)return;U.busy=true;
+      if(U.reset){await setPin(U.pid,U.pin);U.reset=false;U.busy=false;return enter(U.pid)}
+      const ok=await checkPin(U.pid,U.pin);U.busy=false;
+      if(ok){U.fails[U.pid]=0;return enter(U.pid)}
+      U.fails[U.pid]=(U.fails[U.pid]||0)+1;U.pin='';U.err=`비밀번호가 달라요. (${U.fails[U.pid]}/5)`;
+      if(U.fails[U.pid]>=5){U.lockUntil[U.pid]=Date.now()+30000;U.fails[U.pid]=0;setTimeout(()=>{if(U.step==='pin')renderLogin()},30500)}
+      renderLogin()};
+    const typed=v=>{U.pin=v.replace(/\D/g,'').slice(0,4);U.err='';box.querySelectorAll('.dots4 i').forEach((d,i)=>d.classList.toggle('on',i<U.pin.length));if(U.pin.length===4)submit()};
+    inp.oninput=()=>typed(inp.value);
+    box.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;inp.value=k==='←'?U.pin.slice(0,-1):(U.pin+k);typed(inp.value);inp.focus()});
+    $('#lg-back').onclick=()=>{U.step='list';renderLogin()};
+    const r=$('#lg-reset');if(r)r.onclick=()=>{U.reset=true;U.pin='';U.err='';renderLogin()};
+    return;
+  }
+  if(U.step==='new'){
+    const first=!Object.keys(PROFILES).length;const n=LEGACY.log.length;
+    box.innerHTML=`${first?'':'<button class="lg-back" id="lg-back">← 학습자 목록</button>'}<h1>${first?'처음 오셨네요':'새 학습자 만들기'}</h1><p class="lg-sub">이름과 비밀번호 숫자 4자리를 정하세요. 기록과 오답노트는 학습자마다 따로 쌓여요.</p>
+    <form id="lg-form" class="lg-form" novalidate>
+      <label for="nw-name">이름</label><input id="nw-name" maxlength="16" autocomplete="off" placeholder="예: 지우">
+      <label for="nw-pin">비밀번호 (숫자 4자리)</label><input id="nw-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password">
+      <label for="nw-pin2">비밀번호 확인</label><input id="nw-pin2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password">
+      ${first&&hasLegacy()?`<label class="chk"><input type="checkbox" id="nw-adopt" checked> 지금까지 쌓인 기록 ${n}개와 오답노트를 이 학습자로 가져오기</label>`:''}
+      <p class="lg-err" aria-live="polite">${esc(U.err)}</p>
+      <button class="go" type="submit" ${SY.state==='loading'?'disabled':''}>만들고 들어가기</button>
+      <p class="lg-note">이 비밀번호는 학습자끼리 기록이 섞이지 않게 하는 간단한 잠금이에요. 다른 곳에서 쓰는 비밀번호는 넣지 마세요.</p>
+    </form>`;
+    const b=$('#lg-back');if(b)b.onclick=()=>{U.step='list';renderLogin()};
+    $('#nw-name').focus();
+    $('#lg-form').onsubmit=async e=>{e.preventDefault();
+      const name=$('#nw-name').value.trim(),p1=$('#nw-pin').value,p2=$('#nw-pin2').value;
+      const err=!name?'이름을 입력하세요.':Object.values(PROFILES).some(p=>p.name===name)?'같은 이름의 학습자가 이미 있어요.':!/^\d{4}$/.test(p1)?'비밀번호는 숫자 4자리로 정해 주세요.':p1!==p2?'비밀번호 확인이 달라요.':'';
+      if(err){U.err=err;$('#lg-form .lg-err').textContent=err;return}
+      const pid=await createProfile(name,p1,!!$('#nw-adopt')?.checked);U.err='';enter(pid)};
+  }
+}
+function enter(pid){setMe(pid);LG_UI.step='list';LG_UI.pin='';sess=null;stats();go('today')}
+function logout(){clearInterval(timer);sess=null;setMe(null);LG_UI.step='list';go('login')}
+
+/* ================= today's briefing ================= */
+const hello=()=>{const h=new Date().getHours();return h<5?'늦은 밤이에요':h<11?'좋은 아침이에요':h<17?'좋은 오후예요':'좋은 저녁이에요'};
+function weakTypes(days,subj){
+  const cut=Date.now()-days*864e5,W={};
+  DB.log.filter(r=>r.ts>=cut&&r.cats&&(!subj||(r.subj||TYPES[r.type]?.subj)===subj)).forEach(r=>{for(const[k,[o,t]]of Object.entries(r.cats)){W[k]=W[k]||[0,0];W[k][0]+=o;W[k][1]+=t}});
+  return Object.keys(W).filter(k=>W[k][0]<W[k][1]).sort((a,b)=>(W[b][1]-W[b][0])-(W[a][1]-W[a][0])).map(k=>({k,wrong:W[k][1]-W[k][0],tot:W[k][1]}));
+}
+const RETRY_PRE=['w','sw','c','sr','sm'];
+function mixSession(ids){return{subj:'mix',type:'mix',lv:'mix',t0:Date.now(),idx:0,res:[],done:false,retry:true,label:'틀린 문제 다시 풀기',items:shuffle(ids).map(itemFromId).filter(Boolean)}}
+function lastLevel(type){const r=[...DB.log].reverse().find(x=>x.type===type&&LV[x.lv]);return r?r.lv:'low'}
+function recs(yIds,when){
+  const out=[];
+  if(yIds.length)out.push({t:`${when} 틀린 문제 ${yIds.length}개 다시 풀기`,s:'틀린 단어·영작·SAT 문제를 섞어서 다시 풀어요. 맞히면 오답노트에서 빠져요.',run:()=>startSession(mixSession(yIds))});
+  const cut=Date.now()-30*864e5,acc={};
+  DB.log.filter(r=>r.ts>=cut&&TYPES[r.type]).forEach(r=>{acc[r.type]=acc[r.type]||[0,0];acc[r.type][0]+=r.score;acc[r.type][1]+=r.total});
+  const weak=Object.keys(acc).filter(t=>acc[t][1]>=5).sort((a,b)=>acc[a][0]/acc[a][1]-acc[b][0]/acc[b][1])[0];
+  if(weak){const p=Math.round(acc[weak][0]/acc[weak][1]*100),lv=lastLevel(weak),lv2=p<50&&lv!=='low'?(lv==='high'?'mid':'low'):lv;
+    if(p<85)out.push({t:`${SUBJ[TYPES[weak].subj].name} ${TYPES[weak].short} 보강`,s:`최근 30일 정답률 ${p}%예요. ${lv2!==lv?`한 단계 낮춘 '${LV[lv2]}'로 감을 다시 잡아요.`:`'${LV[lv2]}' 난이도로 한 번 더 해요.`}`,set:{subj:TYPES[weak].subj,type:weak,lv:lv2,count:10}})}
+  const used=new Set(DB.log.filter(r=>r.ts>=Date.now()-7*864e5).map(r=>r.type));
+  const main=DB.log.length?(DB.log.filter(r=>r.subj==='sat').length>DB.log.length/2?'sat':'toeic'):'toeic';
+  const fresh=SUBJ[main].types.find(t=>!used.has(t)&&t!==weak);
+  if(fresh)out.push({t:`오랜만에 ${SUBJ[main].name} ${TYPES[fresh].short}`,s:DB.log.some(r=>r.type===fresh)?'최근 7일 동안 안 한 유형이에요. 감을 잃기 전에 한 번 풀어요.':'아직 안 해 본 유형이에요. 가볍게 시작해 봐요.',set:{subj:main,type:fresh,lv:lastLevel(fresh),count:10}});
+  if(!DB.log.length)out.push({t:'토익 단어 10개로 몸풀기',s:'가장 쉬운 단어장으로 첫 기록을 만들어요.',set:{subj:'toeic',type:'words',lv:'low',count:10}});
+  return out.slice(0,3);
+}
+function renderBrief(){
+  const p=PROFILES[ME];if(!p)return go('login');
+  const today=dayKey(),days=[...new Set(DB.log.map(r=>r.day))].sort().filter(d=>d<today);
+  const y=new Date();y.setDate(y.getDate()-1);const yKey=dayKey(y),last=days.at(-1);
+  const isY=last===yKey,ref=last;
+  const refStart=ref?new Date(ref+'T00:00:00').getTime():0,refEnd=refStart+864e5;
+  const wrongRef=Object.entries(DB.wrong).filter(([,v])=>v.ts>=refStart&&v.ts<refEnd).map(([id])=>id);
+  const retry=wrongRef.filter(id=>RETRY_PRE.includes(id.split('-')[0]));
+  const readOnly=wrongRef.length-retry.length;
+  const byG={};wrongRef.forEach(id=>{const g=groupOf(id);if(g)byG[g]=(byG[g]||0)+1});
+  const R=recs(retry,isY?'어제':'지난 학습일에');
+  const weak=weakTypes(30).slice(0,3);
+  const refLabel=!ref?'':isY?'어제':`지난 학습일(${Number(ref.slice(5,7))}월 ${Number(ref.slice(8))}일)`;
+  const st=(()=>{const ds=new Set(DB.log.map(r=>r.day));let n=0;const d=new Date();if(!ds.has(today))d.setDate(d.getDate()-1);while(ds.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n})();
+  $('#brief-head').innerHTML=`<h1>${esc(p.name)}님, ${hello()}</h1><p>${new Date().getMonth()+1}월 ${new Date().getDate()}일 ${'일월화수목금토'[new Date().getDay()]}요일 · ${st?`${st}일째 연속 공부 중`:'오늘 첫 학습을 시작해 보세요'} · 오답노트 ${Object.keys(DB.wrong).length}개</p>`;
+  $('#brief-y').innerHTML=!ref?`<h2>지난 학습</h2><p class="sub">아직 학습 기록이 없어요. 오른쪽 '오늘 할 것'으로 첫 학습을 시작해 보세요.</p>`
+   :`<h2>${refLabel} 틀린 문제</h2>${wrongRef.length?`<p class="bigno"><b>${wrongRef.length}</b>개</p><div class="gchips">${Object.entries(byG).map(([g,n])=>`<span>${esc(SUBJ[TYPES[g].subj].name)} ${esc(TYPES[g].short)} ${n}</span>`).join('')}</div>
+     <div class="btns">${retry.length?`<button class="btn pk" id="by-retry">${retry.length}개 다시 풀기</button>`:''}${readOnly?`<button class="btn ghost" id="by-review">독해·모의고사 ${readOnly}개 해설 보기</button>`:''}</div>`
+     :`<p class="sub">${isY?'어제는':refLabel+'에는'} 틀린 문제가 없어요. 아주 잘했어요!</p>`}
+     ${(()=>{const L=DB.log.filter(r=>r.day===ref);const sc=L.reduce((a,r)=>a+r.score,0),tt=L.reduce((a,r)=>a+r.total,0);return tt?`<p class="sub">${isY?'어제는':refLabel+'에는'} ${L.length}번 학습해서 ${tt}문제 중 ${sc}문제를 맞혔어요.</p>`:''})()}`;
+  $('#brief-today').innerHTML=`<h2>오늘 할 것</h2><ol class="todo">${R.map((r,i)=>`<li><div><b>${esc(r.t)}</b><span>${esc(r.s)}</span></div><button class="btn ${i?'':'pk'}" data-r="${i}">시작</button></li>`).join('')}</ol>`;
+  $('#brief-weak').innerHTML=weak.length?`<h2>요즘 약한 유형</h2><ul class="wl">${weak.map(w=>`<li><b>${esc(w.k)}</b><em>${w.wrong}개 틀림 / ${w.tot}</em><span>${esc(TIP[w.k]||'')}</span></li>`).join('')}</ul>`:`<h2>요즘 약한 유형</h2><p class="sub">아직 데이터가 적어요. 몇 번 더 풀면 자주 틀리는 유형을 찾아 드려요.</p>`;
+  const b1=$('#by-retry');if(b1)b1.onclick=()=>startSession(mixSession(retry));
+  const b2=$('#by-review');if(b2)b2.onclick=()=>go('review');
+  $('#brief-today').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=R[+b.dataset.r];if(r.run)return r.run();sel={...sel,...r.set};saveSel();startSession(newSession())});
+}
+
 /* ================= routing ================= */
-const VIEWS=['home','study','result','review','records'];
+const VIEWS=['login','today','home','study','result','review','records'];
 function go(v){if(location.hash!=='#'+v)location.hash=v;else route()}
 function route(){
   let v=location.hash.slice(1)||'home';if(!VIEWS.includes(v))v='home';
+  if(!ME)v='login';else if(v==='login')v='today';
   if((v==='study'||v==='result')&&!sess)v='home';
   if(v==='study'&&sess.done)v='result';
   view=v;
   VIEWS.forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));
-  ['home','review','records'].forEach(x=>{const a=$('#nav-'+x);if(x===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  ['today','home','review','records'].forEach(x=>{const a=$('#nav-'+x);if(x===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.body.classList.toggle('out',!ME);$('#who-name').textContent=ME?PROFILES[ME]?.name||'':'';
   if(!DATA)return;
+  if(v==='login')renderLogin();
+  if(v==='today'){renderBrief();stats()}
   if(v==='home'){drawBuilder();stats()}
   if(v==='study')renderStudy();
   if(v==='result'){renderResult();scrollTo({top:0})}
   if(v==='review')renderReview();
   if(v==='records')renderRecords();
 }
-function refresh(){if(!DATA)return;stats();if(view==='review')renderReview();if(view==='records')renderRecords()}
+function refresh(){if(!DATA)return;if(!ME){if(view!=='login')return go('login');return renderLogin()}stats();if(view==='today')renderBrief();if(view==='review')renderReview();if(view==='records')renderRecords();if(view==='login')go('today')}
 addEventListener('hashchange',route);
 
 /* ================= events ================= */
@@ -1014,7 +1265,7 @@ $('#resume').onclick=()=>{go('study');tick()};
 $('#quit').onclick=()=>{clearInterval(timer);go('home')};
 $('#r-home').onclick=()=>go('home');
 $('#r-again').onclick=()=>{sel.subj=sess.subj;sel.type=sess.type;sel.lv=sess.lv;startSession(newSession())};
-$('#r-retry').onclick=()=>{const wr=sess.res.filter(r=>r&&!r.ok).map(r=>r.id);if(sess.type==='module')startSession({...sessionFromIds('rw',wr),label:'오답 다시 풀기 · SAT 미니 모듈'});else startSession(sessionFromIds(sess.type,wr))};
+$('#r-retry').onclick=()=>{const wr=sess.res.filter(r=>r&&!r.ok).map(r=>r.id);if(sess.type==='mix')startSession({...mixSession(wr),label:'오답 다시 풀기'});else if(sess.type==='module')startSession({...sessionFromIds('rw',wr),label:'오답 다시 풀기 · SAT 미니 모듈'});else startSession(sessionFromIds(sess.type,wr))};
 $('#bk-copy').onclick=async()=>{const t=JSON.stringify({app:'study-site',v:1,at:Date.now(),log:DB.log,wrong:DB.wrong});const m=$('#bk-msg');try{await navigator.clipboard.writeText(t);m.textContent=`복사했어요. 메모장이나 카톡 나에게 보내기에 붙여 넣어 보관하세요. (기록 ${DB.log.length}개)`}catch(e){$('#bk-area').classList.remove('hide');$('#bk-text').value=t;$('#bk-text').select();m.textContent='자동 복사가 막혀 있어요. 아래 칸의 글을 전체 선택해서 직접 복사해 주세요.'}};
 $('#bk-open').onclick=()=>{$('#bk-area').classList.toggle('hide');$('#bk-text').value='';$('#bk-text').focus()};
 $('#bk-apply').onclick=()=>{const m=$('#bk-msg');let d;try{d=JSON.parse($('#bk-text').value)}catch(e){m.textContent='백업 글이 올바르지 않아요. 복사한 내용을 처음부터 끝까지 그대로 붙여 넣어 주세요.';return}
@@ -1024,20 +1275,27 @@ $('#bk-apply').onclick=()=>{const m=$('#bk-msg');let d;try{d=JSON.parse($('#bk-t
   DB.log=[...DB.log,...add].sort((a,b)=>a.ts-b.ts);localSave();add.forEach(writeLog);writeWrong(wp);
   m.textContent=`복원했어요. 기록 ${add.length}개, 오답 ${Object.keys(wp).length}개를 더했어요. 이미 있던 기록은 그대로 둬요.`;$('#bk-area').classList.add('hide');renderRecords();stats()};
 $('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.sure){
-    if(SY.col)[...SY.docs].forEach(id=>qw(()=>SY.col.doc(id).delete()));
+    if(SY.col)[...SY.docs].filter(id=>id.startsWith(`log-${ME}-`)||id===`wrong-${ME}`).forEach(id=>qw(()=>SY.col.doc(id).delete()));
     DB={log:[],wrong:{}};localSave();delete b.dataset.sure;b.textContent='기록 모두 지우기';renderRecords();stats()}
-  else{b.dataset.sure=1;b.textContent='정말 지울까요? 한 번 더 누르면 모든 기기에서 지워져요'}};
+  else{b.dataset.sure=1;b.textContent='정말 지울까요? 한 번 더 누르면 이 학습자의 기록이 모든 기기에서 지워져요'}};
+$('#who').onclick=logout;
+$('#pw-form').onsubmit=async e=>{e.preventDefault();const m=$('#pw-msg');const c=$('#pw-cur').value,n1=$('#pw-new').value,n2=$('#pw-new2').value;
+  if(!(await checkPin(ME,c))){m.textContent='지금 비밀번호가 달라요.';return}
+  if(!/^\d{4}$/.test(n1)){m.textContent='새 비밀번호는 숫자 4자리로 정해 주세요.';return}
+  if(n1!==n2){m.textContent='새 비밀번호 확인이 달라요.';return}
+  await setPin(ME,n1);e.target.reset();m.textContent='비밀번호를 바꿨어요.'};
 
 /* ================= boot ================= */
 const H=window.claude?.hot;
 function boot(d){
   if(d&&d.sel)sel={...sel,...d.sel};
-  if(d&&d.sess)sess=d.sess;
+  if(d&&d.me&&PROFILES[d.me])setMe(d.me);
+  if(d&&d.sess&&ME)sess=d.sess;
   fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
-    DATA=j;route();if(sess&&!sess.done)tick();initSync();
+    DATA=j;initSync();route();if(sess&&!sess.done)tick();
   }).catch(e=>{$('#app').innerHTML=`<div class="err"><b>문제 데이터를 불러오지 못했어요.</b><p>잠시 후 새로고침해 주세요. (${esc(e.message)})</p></div>`});
 }
-H?.snapshot?.(()=>({sel,sess}));
+H?.snapshot?.(()=>({sel,sess,me:ME}));
 H?.ready?H.ready(boot):boot(H?.data??{});
 }
 </script>
