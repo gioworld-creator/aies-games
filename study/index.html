@@ -154,6 +154,7 @@ h1,h2,h3{line-height:1.12;margin:0}
       <h2 id="acc-title">유형별 정답률</h2>
       <p class="sub">최근 30일 동안 푼 문제 기준이에요. 위에서 고른 과목을 보여 줘요.</p>
       <div class="bars" id="acc-bars"></div>
+      <div class="weak" id="weak"></div>
     </div>
     <div>
       <h2>최근 학습</h2>
@@ -199,6 +200,29 @@ h1,h2,h3{line-height:1.12;margin:0}
 .fb p{margin:6px 0 0}
 .tag{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--card);color:var(--mut)}
 .tag.trap{background:color-mix(in srgb,var(--pink) 18%,var(--bg));color:var(--bad)}
+.fb.lv-alt b.ok,.fb.lv-near b{color:var(--ink)}
+.fb.lv-near{background:color-mix(in srgb,var(--sky) 16%,var(--card))}
+.fb .lbl{font:700 13px/1 var(--f);color:var(--mut);margin-right:8px}
+.mytiles{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.mytiles span{border-radius:8px;padding:4px 10px;font:600 15px/1.3 var(--g);font-family:var(--g),var(--f);border:1.5px solid var(--ok)}
+.mytiles span.m{border-color:var(--bad);background:color-mix(in srgb,var(--pink) 14%,var(--bg));border-style:dashed}
+.diag{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}
+.diag li{padding:8px 12px;border-radius:10px;background:var(--bg);font-size:15px}
+.diag li b{display:inline-block;font-size:13px;margin-right:8px;padding:1px 8px;border-radius:99px}
+.diag li.g b{background:var(--sky);color:var(--sea)}
+.diag li.f b{background:var(--pink);color:#fff}
+.eval{border-radius:18px;background:var(--card);padding:clamp(16px,2.4vw,24px);margin-bottom:8px}
+.eval h2{font:700 22px/1.2 var(--f)}.eval h3{font:700 16px/1.3 var(--f);margin:16px 0 8px}
+.eval .sub{color:var(--mut);margin:8px 0 0}
+.evcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px 28px}
+@media(max-width:700px){.evcols{grid-template-columns:minmax(0,1fr)}}
+.eval ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.eval li span{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.weak h3{font:700 17px/1.3 var(--f);margin:26px 0 10px}
+.weak ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.weak li{background:var(--card);border-radius:12px;padding:10px 14px;border-left:4px solid var(--pink)}
+.weak li em{font-style:normal;color:var(--bad);font-weight:700;font-size:14px;margin-left:8px}
+.weak li span{display:block;color:var(--mut);font-size:14px;margin-top:2px}
 </style>
 <div class="sbar"><div class="wrap"><h1 id="st-title"></h1><div class="clock" id="clock">00:00</div><button class="quit" id="quit">그만하기</button></div></div>
 <div class="prog"><i id="prog" style="width:0"></i></div>
@@ -270,12 +294,19 @@ h1,h2,h3{line-height:1.12;margin:0}
 .cal div.on{background:var(--sky);color:var(--sea);font-weight:700}
 .cal div.on2{background:var(--pink);color:#fff;font-weight:700}
 .legend{max-width:1000px;margin:0 auto 10px;color:var(--mut);font-size:14px}
+.backup{max-width:1000px;margin:34px auto 0;border-top:1px solid var(--line);padding-top:24px}
+.backup h2{font:700 22px/1.2 var(--f)}.backup p{color:var(--mut);margin:8px 0 0;max-width:70ch}
+.backup textarea{margin-top:12px;font:14px/1.5 var(--g);font-family:var(--g),var(--f)}
 </style>
 <div class="phead band"><div class="wrap"><h1>학습 기록</h1><p id="rec-note">최근 2주 동안 공부한 날과 지금까지의 모든 학습 기록이에요.</p></div></div>
 <div class="band">
   <p class="legend">최근 14일 · 하늘색은 공부한 날, 분홍색은 30문항 이상 푼 날이에요.</p>
   <div class="cal" id="cal"></div>
   <div class="scroll"><table class="rtab stack" id="rtab"><thead><tr><th>날짜</th><th>학습</th><th>난이도</th><th>점수</th><th>시간</th></tr></thead><tbody></tbody></table></div>
+  <div class="backup"><h2>기록 백업</h2><p>기록은 업데이트해도 그대로 남아요. 그래도 불안하면 가끔 백업을 복사해 두세요. 백업으로 복원하면 지금 기록에 <b>더해져요</b>(지워지지 않아요).</p>
+  <div class="btns"><button class="btn" id="bk-copy">백업 복사</button><button class="btn ghost" id="bk-open">백업으로 복원</button></div>
+  <div id="bk-area" class="hide"><textarea id="bk-text" rows="5" aria-label="백업 글" placeholder="복사해 둔 백업 글을 여기에 붙여 넣으세요"></textarea><div class="btns"><button class="btn pk" id="bk-apply">복원하기</button></div></div>
+  <p class="hint" id="bk-msg" aria-live="polite"></p></div>
   <button class="reset" id="reset">기록 모두 지우기</button>
 </div>
 </section>
@@ -519,6 +550,9 @@ function stats(){
     const rs=DB.log.filter(r=>r.type===t&&r.ts>=cut);const tot=rs.reduce((a,r)=>a+r.total,0),sc=rs.reduce((a,r)=>a+r.score,0);
     const p=tot?Math.round(sc/tot*100):0;
     return `<div class="bar"><span>${esc(TYPES[t].short)}</span><div class="tr"><i class="${p<60?'lo':''}" style="width:${p}%"></i></div><b>${tot?p+'%':'<small>기록 없음</small>'}</b></div>`}).join('');
+  const W={};DB.log.filter(r=>r.ts>=cut&&(r.subj||TYPES[r.type]?.subj)===sel.subj&&r.cats).forEach(r=>{for(const[k,[o,t]]of Object.entries(r.cats)){W[k]=W[k]||[0,0];W[k][0]+=o;W[k][1]+=t}});
+  const top=Object.keys(W).filter(k=>W[k][0]<W[k][1]).sort((a,b)=>(W[b][1]-W[b][0])-(W[a][1]-W[a][0])).slice(0,3);
+  $('#weak').innerHTML=top.length?`<h3>요즘 자주 틀리는 유형</h3><ul>${top.map(k=>`<li><b>${esc(k)}</b><em>${W[k][1]-W[k][0]}개 틀림 / ${W[k][1]}</em><span>${esc(TIP[k]||'')}</span></li>`).join('')}</ul>`:'';
   const rec=DB.log.slice(-5).reverse();
   $('#recent').innerHTML=rec.length?rec.map(r=>`<li><b>${esc(r.label)}</b><em>${r.score}/${r.total}</em><span>${esc(r.day)} · ${mmss(r.sec)}</span></li>`).join(''):'<li class="empty" style="display:block">아직 기록이 없어요. 위에서 첫 학습을 시작하면 여기에 쌓여요.</li>';
   const rs=$('#resume');
@@ -574,6 +608,159 @@ function rWords(){
   bindNext(rWords);
 }
 
+/* ================= self-evaluation: categories + tips ================= */
+const TIP={
+  '주어·문장 시작':'영어 문장은 주어로 시작해요. 대문자로 시작하는 조각이 보통 주어예요.',
+  '동사 자리':'동사(조동사 포함)는 주어 바로 뒤에 와요. 주어가 길어도(수식어가 붙어도) 동사는 그 덩어리가 끝난 뒤에 와요.',
+  '시간 표현 위치':'시간 표현은 보통 문장 맨 끝, 강조할 때는 맨 앞(뒤에 쉼표)에 와요. 동사와 목적어 사이에는 끼우지 않아요.',
+  '부사 위치':'부사는 꾸미는 말 가까이: 동사 뒤(목적어가 있으면 목적어 뒤), 형용사·과거분사 바로 앞이 기본 자리예요.',
+  '전치사구 위치':'전치사구는 명사 바로 뒤에 붙으면 그 명사를 꾸미고, 문장 끝에 가면 동사 전체를 꾸며요. 자리가 바뀌면 뜻이 달라질 수 있어요.',
+  'to부정사 위치':'목적의 to부정사(~하기 위해)는 동사구가 끝난 뒤에 와요. decide to, plan to처럼 동사 바로 뒤에 붙는 to부정사와 구분하세요.',
+  '접속사·절 연결':'접속사로 시작하는 조각은 절(주어+동사)을 이끌어요. 주절과 종속절의 경계(쉼표)를 먼저 찾으세요.',
+  '목적어·수식어 어순':'동사 → 목적어 → 수식어 순서예요. 목적어는 동사 바로 뒤에 붙어요.',
+  '특수 구문 어순':'도치·강조·가정법 구문은 기본 어순과 달라요. 힌트의 구문 공식(조동사 + 주어 등)을 다시 확인하세요.',
+  '함정 조각':'함정 조각은 품사(형용사/부사, 명사/동사)나 짝꿍 전치사가 한 끗 차이예요. 빈칸 자리의 품사부터 정하세요.',
+  '조각 빠뜨림':'모든 조각(함정 하나 빼고)을 써야 문장이 완성돼요. 확인 전에 남은 조각이 있는지 보세요.',
+  '영작 조각 배열':'주어 → 동사 → 목적어 → 수식어 뼈대를 먼저 세우고 나머지를 붙이세요.',
+  '어휘':'틀린 단어는 오답노트에서 다시 풀면 반복해서 볼 수 있어요. 암기 포인트의 짝꿍 표현까지 같이 외우세요.',
+  'NOT 문제':'보기 4개를 하나씩 지문과 대조해서 나온 것을 지워 나가세요.',
+  '동의어':'사전 뜻이 아니라 그 문장 속 뜻으로 골라요. 보기를 그 자리에 넣어 읽어 보세요.',
+  '문장 넣기':'주어진 문장의 연결어·대명사(therefore, this, they)가 가리키는 앞 문장을 찾으세요.',
+  '추론':'지문에 그대로 있지 않고, 두 문장 이상을 연결하면 나오는 답이에요. all, never처럼 과장된 보기는 피하세요.',
+  '주제·목적':'첫 문단과 I am writing to ~ 문장에 답이 있어요. 세부 단어로 만든 보기를 조심하세요.',
+  '의도 파악':'앞뒤 대화 흐름으로 판단해요. 표현의 사전 뜻으로 만든 보기가 함정이에요.',
+  '세부 정보':'질문 키워드를 지문에서 찾아(Scan) 그 문장만 정확히 읽으세요. 바꿔 말한 표현에 주의하세요.',
+  'Part 5 문법·어휘':'빈칸 앞뒤 품사와 짝꿍 전치사부터 확인하세요.',
+  'Part 6 빈칸':'빈칸 문장만 보지 말고 앞뒤 문장(시제·연결어)까지 같이 보세요.',
+  'Words in Context':'빈칸 주변의 설명(콜론 뒤, 대조 표현)이 뜻을 알려 줘요. 내 말로 빈칸을 먼저 채워 보세요.',
+  'Transitions':'앞뒤 관계를 먼저 말로 정하세요: 대조 / 결과 / 예시 / 추가.',
+  'Boundaries':'독립절 두 개는 세미콜론·마침표로, 삽입구는 같은 부호로 열고 닫아요.',
+  'Form, Structure, and Sense':'수식어를 건너뛰고 진짜 주어를 찾으세요. 분사구문은 쉼표 뒤 주어가 그 동작을 한 사람이어야 해요.',
+  'Central Ideas and Details':'첫 문장과 마지막 문장이 주제를 담는 경우가 많아요.',
+  'Text Structure and Purpose':'문장의 역할을 묻는 문제예요: 이유, 예시, 반박, 대조 중 무엇인지 고르세요.',
+  'Command of Evidence':'주장의 원인과 결과를 정확히 지지하는 보기를 고르세요. 범위가 넓거나 다른 비교는 오답이에요.',
+  'Inferences':'지문의 모든 문장을 연결한 결론을 고르세요. 새로운 정보가 들어간 보기는 오답이에요.',
+  'Rhetorical Synthesis':'학생의 목표만 보고, 그 목표 키워드가 들어간 보기를 고르세요.',
+  'Math 객관식':'식을 세운 뒤 질문이 무엇을 묻는지(x인지, x+y인지, 퍼센트인지) 다시 확인하세요.',
+  'Math 직접 입력':'단위·퍼센트·부호를 확인하세요. 분수는 3/4처럼 써도 돼요.',
+  'Skim (훑어 읽기)':'제목, 각 문단 첫 문장, Subject 줄만 읽어요. 모든 단어를 읽으려 하지 마세요.',
+  'Scan (찾아 읽기)':'질문을 숫자·날짜·대문자·신호어 같은 찾을 모양으로 바꾼 뒤 눈으로만 찾으세요.'
+};
+const TIME_RE=/^(next|last|this|every|tomorrow|yesterday|today|tonight|at \d|at the end|by (this |next )?(mon|tues|wednes|thurs|fri|satur|sun)day|by \d|until|within|during|before departure|for (another|three|two|\d)|in (the )?(morning|afternoon|evening|spring|summer|fall|autumn|winter|\d{4})|on (the )?weekend|(january|february|march|april|june|july|august|september|october|november|december)\b|after the merger|as of)|(in advance|ago)$/i;
+const PREP_RE=/^(in|on|at|for|with|from|of|by|about|under|into|near|than|across|along|without|between|through|regardless of|prior to|due to|because of|despite|after|before)\b/i;
+const CONJ_RE=/^(that|which|who|whom|whose|when|where|while|because|although|though|if|unless|so|and|but|since|until|once|whoever|whichever|what|how|not only|not until)\b/i;
+const VERB_RE=/\b(will|is|are|was|were|has|have|had|must|can|should|would|could|may|might|did|does|do)\b/i;
+function chunkCat(c,it,firstInSol){
+  const s=c.trim();
+  if(firstInSol&&/^[A-Z]/.test(s))return /고난도/.test(it.src||'')&&!/^(The|A|An|All|Most|Each|Our|Ms\.|Mr\.|He|She|We|I|You|They|Customers|Employees|Participants|Brochures|Sales|Damaged|Defective|Outstanding|Subscribers|Retaining|Negotiating|Failure)\b/.test(s)?'특수 구문 어순':'주어·문장 시작';
+  if(TIME_RE.test(s.replace(/,$/,'')))return'시간 표현 위치';
+  if(/^to [a-z]/i.test(s)&&!/^to (the|a|an|all|his|her|their|its|our|your|my|each|every|regional|wheelchair|\d|[A-Z])/.test(s))return'to부정사 위치';
+  if(/^[a-z]+ly,?$/i.test(s))return'부사 위치';
+  if(CONJ_RE.test(s))return'접속사·절 연결';
+  if(PREP_RE.test(s)||/^to /i.test(s))return'전치사구 위치';
+  if(VERB_RE.test(s))return /고난도/.test(it.src||'')?'특수 구문 어순':'동사 자리';
+  return'목적어·수식어 어순';
+}
+function solveOrder(it){
+  if(it._sol)return it._sol;
+  const n=it.chunks.length,k=it.trap?n-1:n,t=norm(it.ans);let res=null;const seq=[];
+  const rec=()=>{if(res)return;if(seq.length===k){if(norm(seq.map(i=>it.chunks[i]).join(' '))===t)res=[...seq];return}for(let i=0;i<n;i++)if(!seq.includes(i)){seq.push(i);rec();seq.pop()}};
+  rec();return it._sol=res||[];
+}
+function lcsKeep(a,b){
+  const m=a.length,n=b.length,L=Array.from({length:m+1},()=>Array(n+1).fill(0));
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)L[i][j]=a[i]===b[j]?1+L[i+1][j+1]:Math.max(L[i+1][j],L[i][j+1]);
+  const keep=new Set();let i=0,j=0;while(i<m&&j<n){if(a[i]===b[j]){keep.add(i);i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  return keep;
+}
+const Q=s=>`「${s.replace(/,$/,'')}」`;
+function trapNote(exp){const rest=String(exp).replace(/함정:[^.]*\.\s*/,'').trim();return rest.split(/(?<=[.。])\s+(?=[^a-z])/)[0]||''}
+function diagnose(it){
+  const P=it.placed,C=it.chunks,sol=solveOrder(it),built=P.map(k=>C[k]).join(' ');
+  if(norm(built)===norm(it.ans))return{level:'ok',good:[],fix:[],cats:[],keep:P.map(()=>true)};
+  const good=[],fix=[],cats=[];
+  const trapIdx=it.trap?C.findIndex((_,k)=>!sol.includes(k)):-1;
+  const usedTrap=trapIdx>=0&&P.includes(trapIdx);
+  const missing=sol.filter(k=>!P.includes(k));
+  const keepSet=lcsKeep(P,sol),keep=P.map((_,i)=>keepSet.has(i));
+  const why=(k,extra)=>{const pos=sol.indexOf(k);const cat=chunkCat(C[k],it,pos===0);cats.push(cat);
+    let line=TIP[cat];
+    if(cat==='전치사구 위치'&&pos>0){line+=pos===sol.length-1?` 정답 어순: 문장 끝에 ${Q(C[k])} (동사 전체를 꾸밈)`:` 정답 어순: ${Q(C[sol[pos-1]])} 바로 뒤에 ${Q(C[k])} (바로 앞 말을 꾸밈)`}
+    fix.push((extra||'')+line)};
+  if(usedTrap){
+    cats.push('함정 조각');
+    const right=missing.length===1?missing[0]:null;
+    const swapped=P.map(k=>k===trapIdx&&right!=null?right:k);
+    if(right!=null&&swapped.length===sol.length&&swapped.every((k,i)=>k===sol[i])){
+      good.push('조각 순서는 완벽했어요. 문장 뼈대를 정확히 잡았어요.');
+      fix.push(`함정 조각을 골랐어요: ${Q(C[trapIdx])} → 이 자리에 올 조각: ${Q(C[right])}. ${trapNote(it.exp)}`);
+      return{level:'near',good,fix,cats,keep:P.map(k=>k!==trapIdx)};
+    }
+    fix.push(`함정 조각을 썼어요: ${Q(C[trapIdx])}. ${trapNote(it.exp)}`);
+  }
+  if(missing.length&&!(usedTrap&&missing.length===1)){
+    cats.push('조각 빠뜨림');
+    fix.push(`안 쓴 조각: ${missing.map(k=>Q(C[k])).join(', ')}. ${TIP['조각 빠뜨림']}`);
+  }
+  const placedSol=P.filter(k=>sol.includes(k));
+  const moved=P.filter((k,i)=>!keep[i]&&k!==trapIdx);
+  if(!usedTrap&&!missing.length&&moved.length===1){
+    const m=moved[0],rest=P.filter(k=>k!==m),solRest=sol.filter(k=>k!==m);
+    if(rest.every((k,i)=>k===solRest[i])){
+      const cat=chunkCat(C[m],it,sol.indexOf(m)===0);
+      if(cat==='시간 표현 위치'&&P[0]===m&&sol[sol.length-1]===m){
+        good.push(`문법적으로 맞는 문장이에요. 시간 표현(${Q(C[m])})은 문장 맨 앞에 와도 돼요. 글로 쓸 때는 뒤에 쉼표를 찍어요.`);
+        fix.push('다만 기본 어순은 시간 표현을 문장 끝에 둬요. 시험 정답과 원어민의 일반 어순은 끝자리예요.');
+        return{level:'alt',good,fix,cats:[],keep:P.map(()=>true)};
+      }
+      const i=P.indexOf(m),j=sol.indexOf(m),nb=i===j+1?P[i-1]:i===j-1?P[i+1]:null;
+      if(nb!=null&&sol.indexOf(nb)===i){good.push(`나머지는 모두 맞았어요. 감이 좋아요! 두 조각 ${Q(C[sol[Math.min(i,j)]])} ${Q(C[sol[Math.max(i,j)]])}의 순서만 바뀌었어요.`);why(m);const c2=chunkCat(C[nb],it,sol.indexOf(nb)===0);if(!cats.includes(c2))why(nb)}
+      else{good.push(`나머지 조각 순서는 모두 맞았어요. 감이 좋아요! ${Q(C[m])} 하나만 자리가 달라요.`);why(m)}
+      return{level:'near',good,fix,cats,keep};
+    }
+  }
+  const okN=keep.filter(Boolean).length;
+  if(placedSol.length&&okN>=2)good.push(`${sol.length}개 조각 중 ${okN}개는 순서가 맞았어요.`);
+  const firstBad=sol.findIndex((k,i)=>P[i]!==k);
+  if(firstBad>=0&&!usedTrap&&!(missing.length>0)){
+    const prev=firstBad>0?Q(C[sol[firstBad-1]])+' 다음 자리':'문장 맨 앞 자리';
+    why(sol[firstBad],`${prev}: ${Q(C[sol[firstBad]])}. `);
+  }
+  const level=okN>=Math.ceil(sol.length*.6)&&fix.length<=2?'near':'off';
+  return{level,good,fix,cats:cats.length?cats:['영작 조각 배열'],keep};
+}
+const HEAD={ok:'정답이에요',alt:'이것도 맞아요',near:'감은 좋았어요',off:'아쉬워요'};
+function diagHTML(r,chunks){
+  let h='';
+  if(r.placed&&r.keep)h+=`<div class="mytiles">${r.placed.map((k,i)=>`<span class="${r.keep[i]?'k':'m'}">${esc(chunks[k])}</span>`).join('')}</div>`;
+  if(r.good?.length||r.fix?.length)h+=`<ul class="diag">${(r.good||[]).map(g=>`<li class="g"><b>잘한 점</b>${esc(g)}</li>`).join('')}${(r.fix||[]).map(f=>`<li class="f"><b>보완할 점</b>${esc(f)}</li>`).join('')}</ul>`;
+  return h;
+}
+function qType(stem){
+  const s=String(stem||'');
+  if(/NOT/.test(s))return'NOT 문제';
+  if(/closest in meaning/i.test(s))return'동의어';
+  if(/positions marked/i.test(s))return'문장 넣기';
+  if(/mean when .* writes/i.test(s))return'의도 파악';
+  if(/purpose|mainly about|Why did .* write|What is being advertised/i.test(s))return'주제·목적';
+  if(/suggested|implied|most likely|indicated|What is true|inferred/i.test(s))return'추론';
+  return'세부 정보';
+}
+function catOfResult(r,i){
+  const t=sess.type;
+  if(t==='compose')return r.ok?(r.level==='alt'?'시간 표현 위치':'영작 조각 배열'):(r.cats?.[0]||'영작 조각 배열');
+  if(t==='words'||t==='satwords')return'어휘';
+  if(t==='reading')return qType(DATA.reading[sess.lv][sess.set].qs[i].stem);
+  if(t==='rc'){const x=rcList()[i];return x.part===5?'Part 5 문법·어휘':x.part===6?'Part 6 빈칸':qType(x.q.stem)}
+  if(t==='skim')return r.id.split('-')[2][0]==='s'?'Skim (훑어 읽기)':'Scan (찾아 읽기)';
+  const it=sess.items[i];if(!it)return'기타';
+  if(it.kind==='rw')return it.dom;if(it.kind==='math')return it.spr?'Math 직접 입력':'Math 객관식';
+  if(it.kind==='compose')return r.ok?'영작 조각 배열':(r.cats?.[0]||'영작 조각 배열');
+  if(it.kind==='word')return'어휘';
+  return'기타';
+}
+function tally(){const c={};sess.res.forEach((r,i)=>{if(!r)return;const k=catOfResult(r,i);c[k]=c[k]||[0,0];c[k][1]++;if(r.ok)c[k][0]++});return c}
+
 /* compose */
 function rCompose(){
   const it=sess.items[sess.idx];setProg(sess.idx,sess.items.length);const r=sess.res[sess.idx];
@@ -583,14 +770,15 @@ function rCompose(){
   <div class="line" id="line">${it.placed.map(k=>`<button class="tile" data-k="${k}" ${r?'disabled':''}>${esc(it.chunks[k])}</button>`).join('')}</div>
   <div class="bank">${it.order.map(k=>`<button class="tile ${it.placed.includes(k)?'used':''}" data-k="${k}" ${r?'disabled':''}>${esc(it.chunks[k])}</button>`).join('')}</div>
   ${it.showHint||r?`<p class="hint"><b>힌트</b> ${esc(it.hint)}</p>`:''}
-  ${r?`<div class="fb"><b class="${r.ok?'ok':'no'}">${r.ok?'정답이에요':'아쉬워요'}</b>${r.ok?'':`<p>내 답: ${esc(r.mine||'(비어 있음)')}</p>`}<p class="ans">${esc(it.ans)}</p><p>${esc(it.exp)}</p></div>${nextBtn('다음 문제')}`
-   :`<div class="btns"><button class="btn pk" id="check" ${it.placed.length?'':'disabled'}>확인</button><button class="btn ghost" id="clear">지우기</button>${it.showHint?'':'<button class="btn ghost" id="hint">힌트 보기</button>'}</div>`}</div>`;
+  ${r?`<div class="fb lv-${r.level||(r.ok?'ok':'off')}"><b class="${r.ok?'ok':'no'}">${HEAD[r.level||(r.ok?'ok':'off')]}</b>${r.level==='ok'?'':diagHTML(r,it.chunks)}<p class="ans"><span class="lbl">정답</span>${esc(it.ans)}</p><p>${esc(it.exp)}</p></div>${nextBtn('다음 문제')}`
+   :`<div class="btns"><button class="btn pk" id="check" ${it.placed.length?'':'disabled'}>확인</button><button class="btn ghost" id="undo" ${it.placed.length?'':'disabled'}>한 칸 되돌리기</button><button class="btn ghost" id="clear">지우기</button>${it.showHint?'':'<button class="btn ghost" id="hint">힌트 보기</button>'}</div>`}</div>`;
   if(!r){
     $('#line').querySelectorAll('.tile').forEach(b=>b.onclick=()=>{it.placed=it.placed.filter(k=>k!=+b.dataset.k);rCompose()});
     $('#sbody .bank').querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(!it.placed.includes(k)){it.placed.push(k);rCompose()}});
     $('#clear').onclick=()=>{it.placed=[];rCompose()};
+    $('#undo').onclick=()=>{it.placed.pop();rCompose()};
     const h=$('#hint');if(h)h.onclick=()=>{it.showHint=true;rCompose()};
-    $('#check').onclick=()=>{sess.res[sess.idx]={id:it.id,ok:norm(built)===norm(it.ans),mine:built};rCompose()};
+    $('#check').onclick=()=>{const d=diagnose(it);sess.res[sess.idx]={id:it.id,ok:d.level==='ok'||d.level==='alt',mine:built,level:d.level,good:d.good,fix:d.fix,cats:d.cats,keep:d.keep,placed:[...it.placed]};rCompose()};
   }else bindNext(rCompose);
 }
 
@@ -603,14 +791,22 @@ function satBody(it,n,picked,graded,live){
   return head+ans;
 }
 const okSat=(it,v)=>it.spr?sameNum(v,it.a):v===it.a;
+function sprNear(it,v){
+  if(!it.spr||sameNum(v,it.a))return{};const x=numVal(v),a=numVal(it.a);if(!isFinite(x))return{level:'off',fix:['숫자로 입력해 주세요. 분수는 3/4, 소수는 0.75처럼 써요.']};
+  const c=(p,q)=>Math.abs(p-q)<1e-6;
+  if(c(x*100,a)||c(x/100,a))return{level:'near',good:['계산 과정은 맞았어요.'],fix:['단위만 달라요. 질문이 퍼센트(%)를 묻는지, 소수·비율을 묻는지 마지막에 다시 확인하세요.']};
+  if(c(-x,a))return{level:'near',good:['크기는 맞았어요.'],fix:['부호만 반대예요. 이항하거나 뺄셈할 때 부호를 다시 확인하세요.']};
+  if(a&&Math.abs(x-a)/Math.abs(a)<.15)return{level:'near',good:['답 근처까지 왔어요.'],fix:['마지막 계산에서 조금 어긋났어요. 질문이 묻는 값(남은 시간인지 전체 시간인지 등)을 다시 확인하세요.']};
+  return{level:'off',fix:[TIP['Math 직접 입력']]};
+}
 function rSatQ(){
   const it=sess.items[sess.idx];setProg(sess.idx,sess.items.length);const r=sess.res[sess.idx];
   $('#sbody').innerHTML=`<div class="qcard"><p class="kicker">${sess.idx+1} / ${sess.items.length}<span class="dom">${esc(it.kind==='rw'?it.dom:it.spr?'Math · 직접 입력':'Math')}</span></p>
   ${satBody(it,1,r?.mine,!!r,true)}
-  ${r?`<div class="fb"><b class="${r.ok?'ok':'no'}">${r.ok?'정답이에요':'아쉬워요'}</b><p>정답: ${it.spr?esc(it.a):`(${it.a}) ${esc(it.o['ABCD'.indexOf(it.a)])}`}${!r.ok&&it.spr?` · 내 답: ${esc(r.mine||'(비어 있음)')}`:''}</p><p>${esc(it.e)}</p></div>${nextBtn('다음 문제')}`:''}</div>`;
+  ${r?`<div class="fb"><b class="${r.ok?'ok':'no'}">${r.ok?'정답이에요':r.level==='near'?'감은 좋았어요':'아쉬워요'}</b>${r.fix?diagHTML(r,[]):''}<p>정답: ${it.spr?esc(it.a):`(${it.a}) ${esc(it.o['ABCD'.indexOf(it.a)])}`}${!r.ok&&it.spr?` · 내 답: ${esc(r.mine||'(비어 있음)')}`:''}</p><p>${esc(it.e)}</p></div>${nextBtn('다음 문제')}`:''}</div>`;
   if(!r){
     $('#sbody').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{sess.res[sess.idx]={id:it.id,ok:b.dataset.l===it.a,mine:b.dataset.l};rSatQ()});
-    const g=$('#sprgo');if(g){const inp=$('#spr-1');const go_=()=>{if(!inp.value.trim())return inp.focus();sess.res[sess.idx]={id:it.id,ok:okSat(it,inp.value),mine:inp.value.trim()};rSatQ()};g.onclick=go_;inp.onkeydown=e=>{if(e.key==='Enter')go_()};inp.focus()}
+    const g=$('#sprgo');if(g){const inp=$('#spr-1');const go_=()=>{if(!inp.value.trim())return inp.focus();sess.res[sess.idx]={id:it.id,ok:okSat(it,inp.value),mine:inp.value.trim(),...sprNear(it,inp.value)};rSatQ()};g.onclick=go_;inp.onkeydown=e=>{if(e.key==='Enter')go_()};inp.focus()}
   }else bindNext(rSatQ);
 }
 function rModule(){
@@ -712,7 +908,7 @@ function rSkim(){
 function finish(secOverride){
   const sec=secOverride??elapsed();sess.done=true;sess.sec=sec;clearInterval(timer);
   const score=sess.res.filter(r=>r&&r.ok).length,total=sess.res.length,ts=Date.now();
-  const e={id:'l'+ts,ts,day:dayKey(),subj:sess.subj,type:sess.type,lv:sess.lv,label:sess.label,score,total,sec};
+  const e={id:'l'+ts,ts,day:dayKey(),subj:sess.subj,type:sess.type,lv:sess.lv,label:sess.label,score,total,sec,cats:tally()};
   DB.log.push(e);
   const wp={};
   if(sess.type!=='skim')sess.res.forEach(r=>{if(!r)return;if(r.ok){if(DB.wrong[r.id]){delete DB.wrong[r.id];wp[r.id]=null}}else{const v={type:groupOf(r.id),ts,mine:r.mine};DB.wrong[r.id]=v;wp[r.id]=v}});
@@ -727,12 +923,12 @@ function satResult(it,r){
 function resultItem(r,i){
   const t=sess.type;let h='';
   if(t==='words'||t==='satwords'){const it=sess.items[i];h=`<h3>${esc(it.q)}</h3><p class="row"><b>정답</b>${esc(it.ans)}</p>${r.ok?'':`<p class="row"><b>내 답</b>${esc(r.mine)}</p>`}<details><summary>암기 포인트</summary>${esc(it.tip)}</details>`}
-  else if(t==='compose'){const it=sess.items[i];h=`<h3>${esc(it.ko)}</h3><p class="row ans"><b>정답</b>${esc(it.ans)}</p>${r.ok?'':`<p class="row"><b>내 답</b>${esc(r.mine||'(비어 있음)')}</p>`}<details><summary>해설</summary>${esc(it.exp)}</details>`}
+  else if(t==='compose'){const it=sess.items[i];h=`<h3>${esc(it.ko)}</h3><p class="row ans"><b>정답</b>${esc(it.ans)}</p>${r.level&&r.level!=='ok'?`<p class="row"><b>평가</b>${HEAD[r.level]}</p>${diagHTML(r,it.chunks)}`:''}<details><summary>해설</summary>${esc(it.exp)}</details>`}
   else if(t==='rw'||t==='math'||t==='module')h=satResult(sess.items[i],r);
   else if(t==='skim')h=`<h3>${esc(r.q)}</h3><p class="row"><b>내 답</b>${esc(r.mine||'(비어 있음)')}</p><p class="row"><b>정답</b>${esc(r.a)}</p>`;
   else{const q=t==='rc'?rcList()[i].q:DATA.reading[sess.lv][sess.set].qs[i];
     h=`<h3>${i+1}. ${esc(q.stem||'Part 6 빈칸 ('+(i+1)+')')}</h3><p class="row"><b>정답</b>(${q.a}) ${esc(q.opts['ABCD'.indexOf(q.a)])}</p>${r.ok?'':`<p class="row"><b>내 답</b>${r.mine?`(${esc(r.mine)}) ${esc(q.opts['ABCD'.indexOf(r.mine)])}`:'선택 안 함'}</p>`}<details ${r.ok?'':'open'}><summary>해설</summary>${esc(q.exp)}</details>`}
-  return `<div class="ritem ${r.ok?'':'no'}"><span class="mark">${r.ok?'정답':'오답'}</span>${h}</div>`;
+  return `<div class="ritem ${r.ok?'':'no'}"><span class="mark">${r.ok?(r.level==='alt'?'정답 (다른 어순)':'정답'):(r.level==='near'?'아까워요':'오답')}</span>${h}</div>`;
 }
 const RETRY=['words','satwords','compose','rw','math','module'];
 function renderResult(){
@@ -748,7 +944,12 @@ function renderResult(){
   const wrong=sess.res.filter(r=>r&&!r.ok);
   $('#r-retry').classList.toggle('hide',!(wrong.length&&RETRY.includes(sess.type)));
   $('#r-again').classList.toggle('hide',!!sess.retry);
-  $('#r-list').innerHTML=sess.res.map((r,i)=>r?resultItem(r,i):'').join('');
+  const T=tally(),ks=Object.keys(T);
+  const weak=ks.filter(k=>T[k][0]<T[k][1]).sort((a,b)=>(T[b][1]-T[b][0])-(T[a][1]-T[a][0]));
+  const strong=ks.filter(k=>T[k][0]===T[k][1]);
+  const near=sess.res.filter(r=>r&&r.level==='near').length,alt=sess.res.filter(r=>r&&r.level==='alt').length;
+  const ev=`<div class="eval"><h2>이번 학습 자체 평가</h2>${near||alt?`<p class="sub">${alt?`다른 어순으로 맞힌 문제 ${alt}개는 정답으로 셌어요. `:''}${near?`거의 맞힌 '아까워요' 문제가 ${near}개 있어요. 아래에서 어디가 달랐는지 확인하세요.`:''}</p>`:''}<div class="evcols"><div><h3>잘한 점</h3>${strong.length?`<ul>${strong.map(k=>`<li><b>${esc(k)}</b> ${T[k][0]}/${T[k][1]} 모두 정답</li>`).join('')}</ul>`:'<p class="sub">이번에는 모두 맞힌 유형이 없어요. 보완할 점부터 하나씩 잡아 봐요.</p>'}</div><div><h3>보완할 점</h3>${weak.length?`<ul>${weak.map(k=>`<li><b>${esc(k)}</b> ${T[k][1]-T[k][0]}개 틀림<span>${esc(TIP[k]||'')}</span></li>`).join('')}</ul>`:'<p class="sub">틀린 유형이 없어요. 난이도를 한 단계 올려 보세요.</p>'}</div></div></div>`;
+  $('#r-list').innerHTML=ev+sess.res.map((r,i)=>r?resultItem(r,i):'').join('');
 }
 
 /* ================= review ================= */
@@ -815,6 +1016,14 @@ $('#quit').onclick=()=>{clearInterval(timer);go('home')};
 $('#r-home').onclick=()=>go('home');
 $('#r-again').onclick=()=>{sel.subj=sess.subj;sel.type=sess.type;sel.lv=sess.lv;if(sess.type==='reading')sel.set=sess.set;startSession(newSession())};
 $('#r-retry').onclick=()=>{const wr=sess.res.filter(r=>r&&!r.ok).map(r=>r.id);if(sess.type==='module')startSession({...sessionFromIds('rw',wr),label:'오답 다시 풀기 · SAT 미니 모듈'});else startSession(sessionFromIds(sess.type,wr))};
+$('#bk-copy').onclick=async()=>{const t=JSON.stringify({app:'study-site',v:1,at:Date.now(),log:DB.log,wrong:DB.wrong});const m=$('#bk-msg');try{await navigator.clipboard.writeText(t);m.textContent=`복사했어요. 메모장이나 카톡 나에게 보내기에 붙여 넣어 보관하세요. (기록 ${DB.log.length}개)`}catch(e){$('#bk-area').classList.remove('hide');$('#bk-text').value=t;$('#bk-text').select();m.textContent='자동 복사가 막혀 있어요. 아래 칸의 글을 전체 선택해서 직접 복사해 주세요.'}};
+$('#bk-open').onclick=()=>{$('#bk-area').classList.toggle('hide');$('#bk-text').value='';$('#bk-text').focus()};
+$('#bk-apply').onclick=()=>{const m=$('#bk-msg');let d;try{d=JSON.parse($('#bk-text').value)}catch(e){m.textContent='백업 글이 올바르지 않아요. 복사한 내용을 처음부터 끝까지 그대로 붙여 넣어 주세요.';return}
+  if(!d||d.app!=='study-site'||!Array.isArray(d.log)){m.textContent='이 사이트의 백업이 아니에요.';return}
+  const ids=new Set(DB.log.map(e=>e.id));const add=d.log.filter(e=>e&&e.id&&!ids.has(e.id));
+  const wp={};for(const[k,v]of Object.entries(d.wrong||{}))if(v&&!DB.wrong[k]){DB.wrong[k]=v;wp[k]=v}
+  DB.log=[...DB.log,...add].sort((a,b)=>a.ts-b.ts);localSave();add.forEach(writeLog);writeWrong(wp);
+  m.textContent=`복원했어요. 기록 ${add.length}개, 오답 ${Object.keys(wp).length}개를 더했어요. 이미 있던 기록은 그대로 둬요.`;$('#bk-area').classList.add('hide');renderRecords();stats()};
 $('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.sure){
     if(SY.col)[...SY.docs].forEach(id=>qw(()=>SY.col.doc(id).delete()));
     DB={log:[],wrong:{}};localSave();delete b.dataset.sure;b.textContent='기록 모두 지우기';renderRecords();stats()}
