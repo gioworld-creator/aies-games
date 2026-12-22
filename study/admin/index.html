@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>오늘의 학습 관리</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--sea:#0a2540;--sea2:#123a5f;--sky:#8fd3ff;--pink:#ff5c8a;--ink:#0a2540;--mut:#4b6077;--line:#d8e2ec;--card:#f2f6fa;--bg:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard",system-ui,-apple-system,sans-serif;word-break:keep-all;overflow-x:clip}
+.top{background:var(--sea);color:#fff;padding:22px max(5vw,16px) 26px}
+.wrap{max-width:1200px;margin:0 auto}
+.top h1{margin:0;font:300 clamp(28px,4vw,40px)/1.1 "Pretendard",sans-serif;letter-spacing:-.02em}
+.top h1 b{font-weight:700}
+.top p{color:#b9d4ea;margin:8px 0 18px;font-size:15px}
+.set{display:grid;grid-template-columns:minmax(0,1fr) 220px auto;gap:10px;align-items:end}
+.set label{display:block;font-size:13px;color:#b9d4ea;font-weight:600;margin-bottom:4px}
+input{width:100%;height:46px;border-radius:12px;border:0;padding:0 14px;font:16px "Pretendard",sans-serif;color:var(--sea);background:#fff}
+button{height:46px;border-radius:12px;border:0;padding:0 18px;font:700 16px "Pretendard",sans-serif;cursor:pointer;background:var(--pink);color:#fff}
+button.sec{background:#ffffff1a;color:#fff;border:1.5px solid #ffffff40}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+#msg{margin:14px 0 0;padding:10px 14px;border-radius:12px;background:#ff5c8a26;color:#fff;display:none}
+.btnrow{display:flex;gap:8px}
+main{padding:24px max(5vw,16px) 60px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.kpi div{background:var(--card);border-radius:16px;padding:14px 16px}
+.kpi small{display:block;color:var(--mut);font-weight:600;font-size:14px}
+.kpi b{display:block;font-size:36px;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mut);font-size:13px}
+h2{font-size:20px;margin:26px 0 10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+h2 small{color:var(--mut);font-weight:400;font-size:14px}
+.tools{display:flex;gap:10px;margin-bottom:10px}
+.tools input{background:var(--card);max-width:320px}
+.tbl{overflow:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--card);color:var(--mut);font-size:14px;position:sticky;top:0}
+tbody tr.pick{cursor:pointer}tbody tr.pick:hover{background:#eef6fd}
+tbody tr.on{background:#e3f2fd}
+.acc{font-weight:800;font-variant-numeric:tabular-nums}.acc.lo{color:#d6245a}.acc.hi{color:#0f8a5f}
+#detail{background:var(--card);border-radius:18px;padding:18px 20px;margin-top:14px}
+#detail h3{margin:0 0 10px;font-size:18px}
+.bars{display:grid;gap:8px;margin-bottom:12px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px}
+.bar .tr{height:12px;background:#fff;border-radius:99px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--sky)}.bar .tr i.lo{background:var(--pink)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.note{color:var(--mut);font-size:14px;margin-top:14px}
+.empty{color:var(--mut);padding:30px;text-align:center;border:2px dashed var(--line);border-radius:16px}
+@media(max-width:760px){.set{grid-template-columns:minmax(0,1fr)}.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>오늘의 학습 <b>관리자</b></h1>
+  <p>학습 사이트(/study/) 학습자의 접속과 점수만 보는 화면이에요. AIES 체험 게임 기록은 여기 나오지 않아요.</p>
+  <div class="set">
+    <div><label for="url">서버 주소</label><input id="url" placeholder="https://script.google.com/macros/s/…/exec"></div>
+    <div><label for="key">관리자 키</label><input id="key" type="password" autocomplete="off" placeholder="ADMIN_KEY"></div>
+    <div class="btnrow"><button id="save">연결</button><button id="csv" class="sec" title="학습 기록을 엑셀·구글 시트에서 열 수 있는 파일로 내려받아요">CSV 내려받기</button></div>
+  </div>
+  <p id="msg" role="status"></p>
+</div></header>
+
+<main><div class="wrap">
+  <div id="dash" hidden>
+    <div class="kpi">
+      <div><small>학습자</small><b id="s1">0</b><span id="s1s"></span></div>
+      <div><small>오늘 접속</small><b id="s2">0</b><span id="s2s"></span></div>
+      <div><small>오늘 푼 문제</small><b id="s3">0</b><span id="s3s"></span></div>
+      <div><small>최근 7일 정답률</small><b id="s4">-</b><span id="s4s"></span></div>
+    </div>
+    <h2>학습자별 <small>이름을 누르면 유형별 정답률과 학습 내역이 나와요</small><small id="upd" style="margin-left:auto"></small></h2>
+    <div class="tools"><input id="sq" placeholder="학습자 이름 검색" aria-label="학습자 이름 검색"></div>
+    <div class="tbl"><table><thead><tr><th>이름</th><th>마지막 접속</th><th>접속</th><th>학습</th><th>푼 문제</th><th>정답률</th><th>최근 학습</th></tr></thead><tbody id="stb"></tbody></table></div>
+    <div id="detail" hidden></div>
+    <h2>최근 활동 <small>최근 200개</small></h2>
+    <div class="tbl" style="max-height:420px"><table><thead><tr><th>시간</th><th>이름</th><th>활동</th><th>난이도</th><th>점수</th></tr></thead><tbody id="sab"></tbody></table></div>
+    <p class="note">비밀번호는 서버로 보내지 않아서 여기에도 나오지 않아요. 같은 이름은 한 사람으로 합쳐서 보여 줘요. 기록은 지금 AIES Google 시트의 visits 탭에 game=study 줄로 쌓여요. 학습용 시트를 따로 만들면 study/config.js에 새 주소를 넣으세요.</p>
+  </div>
+  <div class="empty" id="guide">서버 주소와 관리자 키를 넣고 <b>연결</b>을 누르세요. 관리자 키는 AIES 관리자 화면에서 쓰는 키와 같아요.</div>
+</div></main>
+
+<script src="../../config.js"></script>
+<script src="../config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const TN={wd:'토익 단어',cp:'토익 영작',rd:'토익 독해',ss:'Skim & Scan',rc:'RC 모의고사',swd:'SAT 단어',rw:'SAT R&W',mt:'SAT Math',md:'SAT 미니 모듈',mix:'틀린 문제 복습',in:'로그인'};
+const LVN={l:'하',m:'중',h:'상'};
+const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const localDay=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const tm=ms=>{const d=new Date(ms);return localDay(ms).slice(5)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const pct=(a,b)=>b?Math.round(a/b*100):null;
+let ROWS=[],PICK=null,timer=null;
+function msg(s){const m=$('msg');m.textContent=s;m.style.display=s?'block':'none'}
+function td(tr,text,cls){const c=document.createElement('td');if(cls){const s=document.createElement('span');s.className=cls;s.textContent=text;c.append(s)}else c.textContent=String(text);tr.append(c)}
+$('url').value=store.get('study.admin.url')||window.STUDY_SERVER||'';$('key').value=store.get('study.admin.key');
+async function load(){
+  const url=$('url').value.trim(),key=$('key').value;if(!url){msg('서버 주소를 넣어 주세요.');return}
+  try{const r=await fetch(url+(url.includes('?')?'&':'?')+'key='+encodeURIComponent(key));const j=await r.json();
+    if(j&&j.error==='key'){msg('관리자 키가 맞지 않아요.');return}
+    if(!Array.isArray(j))throw new Error('format');
+    ROWS=j.filter(v=>v.game==='study').map(v=>{const m=String(v.result).match(/^(\d+)\/(\d+)\|?(\w)?/);return{...v,name:String(v.name||'(이름 없음)'),login:v.lang==='in',sc:m?+m[1]:0,tt:m?+m[2]:0,lv:m&&m[3]||''}});
+    msg('');$('dash').hidden=false;$('guide').hidden=true;render();$('upd').textContent='업데이트 '+new Date().toLocaleTimeString('ko-KR')+' · 30초마다 자동';
+  }catch(e){msg('서버에 연결하지 못했어요. 주소와 배포 설정(액세스: 모든 사용자)을 확인해 주세요.')}
+}
+function people(){const P={};ROWS.forEach(v=>{const o=P[v.name]||(P[v.name]={name:v.name,last:0,logins:0,sess:0,sc:0,tt:0,recent:null});o.last=Math.max(o.last,v.ts);if(v.login)o.logins++;else{o.sess++;o.sc+=v.sc;o.tt+=v.tt;if(!o.recent||v.ts>o.recent.ts)o.recent=v}});return Object.values(P)}
+function render(){
+  const today=localDay(Date.now()),wk=Date.now()-7*864e5,L=people();
+  const tdR=ROWS.filter(v=>localDay(v.ts)===today),w=ROWS.filter(v=>!v.login&&v.ts>=wk);
+  const wsc=w.reduce((a,v)=>a+v.sc,0),wtt=w.reduce((a,v)=>a+v.tt,0);
+  $('s1').textContent=L.length;$('s1s').textContent='누적 학습 '+ROWS.filter(v=>!v.login).length+'회';
+  $('s2').textContent=new Set(tdR.map(v=>v.name)).size;$('s2s').textContent=today;
+  $('s3').textContent=tdR.reduce((a,v)=>a+v.tt,0);$('s3s').textContent='오늘 학습 '+tdR.filter(v=>!v.login).length+'회';
+  $('s4').textContent=wtt?pct(wsc,wtt)+'%':'-';$('s4s').textContent=wtt?wtt+'문제 기준':'기록 없음';
+  const q=$('sq').value.trim().toLowerCase(),tb=$('stb');tb.textContent='';
+  const rows=L.filter(o=>!q||o.name.toLowerCase().includes(q)).sort((a,b)=>b.last-a.last);
+  if(!rows.length){const tr=document.createElement('tr'),c=document.createElement('td');c.colSpan=7;c.textContent='아직 학습 기록이 없어요.';tr.append(c);tb.append(tr)}
+  for(const o of rows){const tr=document.createElement('tr');tr.className='pick'+(o.name===PICK?' on':'');tr.tabIndex=0;const p=pct(o.sc,o.tt);
+    td(tr,o.name);td(tr,tm(o.last));td(tr,o.logins+'회');td(tr,o.sess+'회');td(tr,o.tt+'문제');
+    td(tr,p==null?'-':p+'%','acc'+(p==null?'':p<60?' lo':p>=85?' hi':''));
+    td(tr,o.recent?(TN[o.recent.lang]||o.recent.lang)+' '+o.recent.sc+'/'+o.recent.tt:'-');
+    const open=()=>{PICK=PICK===o.name?null:o.name;render()};tr.onclick=open;tr.onkeydown=e=>{if(e.key==='Enter')open()};tb.append(tr)}
+  detail();
+  const ab=$('sab');ab.textContent='';
+  for(const v of [...ROWS].sort((a,b)=>b.ts-a.ts).slice(0,200)){const tr=document.createElement('tr');td(tr,tm(v.ts));td(tr,v.name);td(tr,TN[v.lang]||v.lang);td(tr,v.login?'':(LVN[v.lv]||'혼합'));td(tr,v.login?'':v.sc+'/'+v.tt);ab.append(tr)}
+}
+function detail(){
+  const D=$('detail');if(!PICK){D.hidden=true;return}
+  const mine=ROWS.filter(v=>v.name===PICK&&!v.login),by={};
+  mine.forEach(v=>{const k=TN[v.lang]||v.lang;by[k]=by[k]||[0,0];by[k][0]+=v.sc;by[k][1]+=v.tt});
+  D.hidden=false;D.textContent='';
+  const h=document.createElement('h3');h.textContent=PICK+'님 · 유형별 정답률';D.append(h);
+  const bars=document.createElement('div');bars.className='bars';
+  const ks=Object.keys(by).sort((a,b)=>pct(...by[a])-pct(...by[b]));
+  if(!ks.length){const p=document.createElement('p');p.textContent='아직 끝낸 학습이 없어요.';D.append(p);return}
+  for(const k of ks){const p=pct(...by[k]);const r=document.createElement('div');r.className='bar';
+    const a=document.createElement('span');a.textContent=k;const t=document.createElement('div');t.className='tr';const i=document.createElement('i');i.style.width=p+'%';if(p<60)i.className='lo';t.append(i);
+    const b=document.createElement('b');b.textContent=p+'% ('+by[k][1]+')';r.append(a,t,b);bars.append(r)}
+  D.append(bars);
+  const tbl=document.createElement('div');tbl.className='tbl';tbl.style.maxHeight='300px';
+  const t=document.createElement('table');t.innerHTML='<thead><tr><th>시간</th><th>활동</th><th>난이도</th><th>점수</th></tr></thead>';const bd=document.createElement('tbody');
+  for(const v of mine.sort((a,b)=>b.ts-a.ts).slice(0,30)){const tr=document.createElement('tr');td(tr,tm(v.ts));td(tr,TN[v.lang]||v.lang);td(tr,LVN[v.lv]||'혼합');td(tr,v.sc+'/'+v.tt+' ('+pct(v.sc,v.tt)+'%)');bd.append(tr)}
+  t.append(bd);tbl.append(t);D.append(tbl);
+}
+$('save').onclick=()=>{store.set('study.admin.url',$('url').value.trim());store.set('study.admin.key',$('key').value);load();clearInterval(timer);timer=setInterval(load,30000)};
+$('sq').oninput=render;
+$('csv').onclick=()=>{if(!ROWS.length){msg('먼저 연결해 주세요.');return}
+  const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+  const lines=['시간,이름,활동,난이도,맞힌 수,문제 수,정답률',...[...ROWS].sort((a,b)=>a.ts-b.ts).map(v=>[new Date(v.ts).toLocaleString('ko-KR'),v.name,TN[v.lang]||v.lang,v.login?'':(LVN[v.lv]||'혼합'),v.login?'':v.sc,v.login?'':v.tt,v.login?'':pct(v.sc,v.tt)+'%'].map(q).join(','))];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}));a.download='study-records-'+localDay(Date.now())+'.csv';a.click()};
+if($('url').value&&$('key').value){load();timer=setInterval(load,30000)}
+}
+</script>
+</body>
+</html>
