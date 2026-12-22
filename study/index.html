@@ -597,7 +597,7 @@ const hasLegacy=()=>LEGACY.log.length>0||Object.keys(LEGACY.wrong).length>0;
 async function createProfile(name,pin,adopt){
   const pid='p'+rid(),salt=rid()+rid();
   const p={name,salt,hash:await sha(salt+pin),ts:Date.now()};
-  PROFILES[pid]=p;STORES[pid]={log:[],wrong:{}};writeProfile(pid,p);setMe(pid);
+  PROFILES[pid]=p;STORES[pid]={log:[],wrong:{}};writeProfile(pid,p);setMe(pid);announceProfiles();
   if(adopt&&hasLegacy()){
     DB.log=[...LEGACY.log];DB.wrong={...LEGACY.wrong};
     DB.log.forEach(writeLog);writeWrong({...DB.wrong});
@@ -1141,6 +1141,15 @@ async function flushOutbox(){
       const now=read();const i=now.findIndex(x=>x.id===ev.id&&x.ts===ev.ts);if(i>=0)now.splice(i,1);try{localStorage.setItem(OBK,JSON.stringify(now))}catch(e){}}
   }finally{flushing=false}
 }
+const RGK='study-site.v1.reg';
+function announceProfiles(){
+  if(!SRV())return;let sent=[];try{sent=JSON.parse(localStorage.getItem(RGK))||[]}catch(e){}
+  const todo=Object.entries(PROFILES).filter(([pid,p])=>p&&p.name&&!sent.includes(pid+':'+p.name));if(!todo.length)return;
+  let box=[];try{box=JSON.parse(localStorage.getItem(OBK))||[]}catch(e){}
+  for(const [pid,p] of todo){const ts=Number(p.ts)||Date.now();box.push({game:'study',id:pid+'.reg',name:p.name,lang:'reg',ts,day:dayKey(new Date(ts)),result:'joined'});sent.push(pid+':'+p.name)}
+  try{localStorage.setItem(OBK,JSON.stringify(box));localStorage.setItem(RGK,JSON.stringify(sent))}catch(e){}
+  flushOutbox();
+}
 function report(ev){
   if(!SRV()||!ME)return;
   const now=Date.now(),row={game:'study',name:PROFILES[ME]?.name||'',ts:now,day:dayKey(),...ev};
@@ -1350,7 +1359,7 @@ function boot(d){
   if(d&&d.me&&PROFILES[d.me])setMe(d.me);
   if(d&&d.sess&&ME)sess=d.sess;
   fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
-    DATA=j;initSync();route();if(sess&&!sess.done)tick();flushOutbox();if(ME){loadHW(true);report({id:`${ME}.hb`,lang:'hb',result:'online'})}
+    DATA=j;initSync();route();announceProfiles();if(sess&&!sess.done)tick();flushOutbox();if(ME){loadHW(true);report({id:`${ME}.hb`,lang:'hb',result:'online'})}
   }).catch(e=>{$('#app').innerHTML=`<div class="err"><b>문제 데이터를 불러오지 못했어요.</b><p>잠시 후 새로고침해 주세요. (${esc(e.message)})</p></div>`});
 }
 H?.snapshot?.(()=>({sel,sess,me:ME}));

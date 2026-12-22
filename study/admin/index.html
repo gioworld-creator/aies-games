@@ -169,7 +169,7 @@ async function load(){
     const j=await (await fetch(api('key='+encodeURIComponent(KEY)))).json();
     if(j&&j.error==='key')return lockUp('관리자 키가 맞지 않아요.');
     if(!Array.isArray(j))throw new Error('format');
-    ROWS=j.filter(v=>v.game==='study').map(v=>{const m=String(v.result).match(/^(\d+)\/(\d+)\|?(\w)?/);const k=v.lang==='in'?'login':v.lang==='hb'?'hb':v.lang==='hw'?'hw':'sess';return{...v,name:String(v.name||'(이름 없음)'),k,sc:m?+m[1]:0,tt:m?+m[2]:0,lv:m&&m[3]||''}});
+    ROWS=j.filter(v=>v.game==='study').map(v=>{const m=String(v.result).match(/^(\d+)\/(\d+)\|?(\w)?/);const k=v.lang==='in'?'login':v.lang==='hb'?'hb':v.lang==='hw'?'hw':v.lang==='reg'?'reg':'sess';return{...v,name:String(v.name||'(이름 없음)'),k,sc:m?+m[1]:0,tt:m?+m[2]:0,lv:m&&m[3]||''}});
     try{const h=await (await fetch(api('hw=all&key='+encodeURIComponent(KEY)))).json();HWOK=Array.isArray(h)&&!(h[0]&&'game' in h[0]);HWL=HWOK?h.map(x=>({...x,due:normDay(x.due)})):[]}catch(e){HWOK=false;HWL=[]}
     msg('');$('dash').hidden=false;$('lock').hidden=true;$('tools').hidden=false;$('upgrade').hidden=HWOK;render();$('upd').textContent='업데이트 '+new Date().toLocaleTimeString('ko-KR')+' · 30초마다 자동';
   }catch(e){if($('dash').hidden){$('lock').hidden=false;msg('서버에 연결하지 못했어요. 인터넷 연결을 확인하거나 잠시 뒤 다시 시도해 주세요.')}}
