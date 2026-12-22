@@ -63,6 +63,26 @@ tbody tr.on{background:#e3f2fd}
 .bar .tr i{display:block;height:100%;background:var(--sky)}.bar .tr i.lo{background:var(--pink)}
 .bar b{text-align:right;font-variant-numeric:tabular-nums}
 .note{color:var(--mut);font-size:14px;margin-top:14px}
+.banner{background:#fff4d6;border:1px solid #f2d27a;border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:15px}
+.banner code{background:#fff;padding:1px 6px;border-radius:6px}
+.pk2{background:var(--sea);height:46px;white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2fbf71;margin-right:6px;box-shadow:0 0 0 3px #2fbf7133}
+.off{color:var(--mut)}
+.chipok{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;background:#e3f2fd;color:#0a6aa1}
+.chipno{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;background:#ffe3ea;color:#b3123f}
+.hwform{background:#fff;border:2px solid var(--sky);border-radius:18px;padding:18px 20px;margin-top:14px}
+.hwform h3{margin:0 0 12px;font-size:18px}
+.hwform .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+.hwform label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
+.hwform select,.hwform input{height:44px;border-radius:10px;border:1.5px solid var(--line);padding:0 10px;font:16px "Pretendard",sans-serif;color:var(--ink);background:#fff;width:100%}
+.hwform .wide{margin-top:10px}
+.btnrow2{display:flex;gap:8px;margin-top:14px}.btnrow2 .ghost{background:none;color:var(--ink);border:1.5px solid var(--line)}
+.fmsg{margin:8px 0 0;color:var(--mut);min-height:1.4em}
+.dsec{margin:14px 0 6px;font-size:15px;color:var(--mut)}
+.dhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.dhead h3{margin:0}
+.del{height:34px;padding:0 12px;font-size:14px;background:none;color:#b3123f;border:1.5px solid #f3b6c6}
+@media(max-width:760px){.hwform .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools{flex-wrap:wrap}}
 .empty{color:var(--mut);padding:30px;text-align:center;border:2px dashed var(--line);border-radius:16px}
 @media(max-width:760px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -76,19 +96,36 @@ tbody tr.on{background:#e3f2fd}
 
 <main><div class="wrap">
   <div id="dash" hidden>
+    <div class="banner" id="upgrade" hidden><b>숙제 기능을 쓰려면 서버 코드를 한 번 업데이트해야 해요.</b> 저장소의 <code>server/apps-script.gs</code>를 Apps Script에 붙여넣고(원래 ADMIN_KEY 값은 그대로) <b>배포 → 배포 관리 → 수정 → 새 버전 → 배포</b>를 누르세요. 주소는 바뀌지 않아요. 그 전까지는 학습 기록 보기만 돼요.</div>
     <div class="kpi">
-      <div><small>학습자</small><b id="s1">0</b><span id="s1s"></span></div>
+      <div><small>지금 접속 중</small><b id="s0">0</b><span id="s0s"></span></div>
       <div><small>오늘 접속</small><b id="s2">0</b><span id="s2s"></span></div>
       <div><small>오늘 푼 문제</small><b id="s3">0</b><span id="s3s"></span></div>
       <div><small>최근 7일 정답률</small><b id="s4">-</b><span id="s4s"></span></div>
     </div>
-    <h2>학습자별 <small>이름을 누르면 유형별 정답률과 학습 내역이 나와요</small><small id="upd" style="margin-left:auto"></small></h2>
-    <div class="tools"><input id="sq" placeholder="학습자 이름 검색" aria-label="학습자 이름 검색"></div>
-    <div class="tbl"><table><thead><tr><th>이름</th><th>마지막 접속</th><th>접속</th><th>학습</th><th>푼 문제</th><th>정답률</th><th>최근 학습</th></tr></thead><tbody id="stb"></tbody></table></div>
+    <h2>학습자 <small id="s1s">이름을 누르면 오늘 학습·숙제·유형별 정답률이 나와요</small><small id="upd" style="margin-left:auto"></small></h2>
+    <div class="tools"><input id="sq" placeholder="학습자 이름 검색" aria-label="학습자 이름 검색"><button id="hw-all" class="pk2">전체에게 숙제 내기</button></div>
+    <div class="tbl"><table><thead><tr><th>이름</th><th>상태</th><th>오늘 학습</th><th>오늘 정답률</th><th>숙제</th><th>전체 정답률</th><th>최근 학습</th></tr></thead><tbody id="stb"></tbody></table></div>
     <div id="detail" hidden></div>
+    <form id="hwform" class="hwform" hidden novalidate>
+      <h3 id="hwf-title">숙제 내기</h3>
+      <div class="grid">
+        <label>대상<select id="hf-to"></select></label>
+        <label>과목<select id="hf-subj"><option value="toeic">토익</option><option value="sat">SAT</option></select></label>
+        <label>유형<select id="hf-type"></select></label>
+        <label>난이도<select id="hf-lv"><option value="low">하</option><option value="mid" selected>중</option><option value="high">상</option></select></label>
+        <label id="hf-cwrap">문제 수<select id="hf-count"></select></label>
+        <label>마감일<input id="hf-due" type="date"></label>
+      </div>
+      <label class="wide">메모 (학습자에게 보여요)<input id="hf-note" maxlength="100" placeholder="예: 틀린 문제는 오답노트로 꼭 다시 보기"></label>
+      <div class="btnrow2"><button type="submit">숙제 보내기</button><button type="button" class="ghost" id="hf-cancel">취소</button></div>
+      <p class="fmsg" id="hf-msg" role="status"></p>
+    </form>
+    <h2>낸 숙제 <small>학습자가 로그인하면 '선생님 숙제' 카드로 떠요</small></h2>
+    <div class="tbl"><table><thead><tr><th>대상</th><th>숙제</th><th>마감</th><th>완료</th><th>메모</th><th></th></tr></thead><tbody id="hwb"></tbody></table></div>
     <h2>최근 활동 <small>최근 200개</small></h2>
     <div class="tbl" style="max-height:420px"><table><thead><tr><th>시간</th><th>이름</th><th>활동</th><th>난이도</th><th>점수</th></tr></thead><tbody id="sab"></tbody></table></div>
-    <p class="note">비밀번호는 서버로 보내지 않아서 여기에도 나오지 않아요. 같은 이름은 한 사람으로 합쳐서 보여 줘요. 기록은 지금 AIES Google 시트의 visits 탭에 game=study 줄로 쌓여요. 학습용 시트를 따로 만들면 study/config.js에 새 주소를 넣으세요.</p>
+    <p class="note">비밀번호는 서버로 보내지 않아서 여기에도 나오지 않아요. 같은 이름은 한 사람으로 합쳐서 보여 줘요. '접속 중'은 학습 사이트를 열어 둔 지 5분 안의 학습자예요. 기록은 AIES Google 시트의 visits 탭(game=study)에, 숙제는 homework 탭에 쌓여요.</p>
   </div>
   <form class="lock" id="lock" novalidate>
     <div class="lk-ic" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#0a2540"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="#0a2540" stroke-width="2.2" fill="none"/><circle cx="12" cy="15.5" r="1.6" fill="#8fd3ff"/></svg></div>
@@ -113,65 +150,134 @@ const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},
 const localDay=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const tm=ms=>{const d=new Date(ms);return localDay(ms).slice(5)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const pct=(a,b)=>b?Math.round(a/b*100):null;
-let ROWS=[],PICK=null,timer=null;
+let ROWS=[],HWL=[],HWOK=true,PICK=null,timer=null;
+const TYPES={toeic:[['words','단어',[10,20,30]],['compose','영작 조각 배열',[5,10,20,30]],['reading','Part 7 독해'],['skim','Skim & Scan'],['rc','RC 미니 모의고사']],sat:[['satwords','SAT 단어',[10,20]],['rw','Reading & Writing'],['math','Math'],['module','미니 모듈']]};
+const TNAME={words:'토익 단어',compose:'토익 영작',reading:'토익 독해',skim:'Skim & Scan',rc:'RC 모의고사',satwords:'SAT 단어',rw:'SAT R&W',math:'SAT Math',module:'SAT 미니 모듈'};
+const LVK={low:'하',mid:'중',high:'상'};
+const hwText=h=>`${TNAME[h.type]||h.type} · ${LVK[h.lv]||h.lv}${h.count&&['words','compose','satwords'].includes(h.type)?' · '+h.count+(h.type==='compose'?'문제':'개'):''}`;
+const fmtDue=d=>d?`${Number(d.slice(5,7))}/${Number(d.slice(8))}`:'-';
 function msg(s){const m=$('msg');m.textContent=s;m.style.display=s?'block':'none';if(s){const l=$('lock');l.classList.remove('lk-shake');void l.offsetWidth;l.classList.add('lk-shake')}}
-function td(tr,text,cls){const c=document.createElement('td');if(cls){const s=document.createElement('span');s.className=cls;s.textContent=text;c.append(s)}else c.textContent=String(text);tr.append(c)}
+function td(tr,text,cls){const c=document.createElement('td');if(cls){const s=document.createElement('span');s.className=cls;s.textContent=text;c.append(s)}else c.textContent=String(text);tr.append(c);return c}
 $('url').value=store.get('study.admin.url')||window.STUDY_SERVER||'';$('key').value=store.get('study.admin.key');
 let KEY=store.get('study.admin.key');
+const api=q=>{const url=$('url').value.trim();return url+(url.includes('?')?'&':'?')+q};
+function lockUp(m){KEY='';store.set('study.admin.key','');clearInterval(timer);$('dash').hidden=true;$('tools').hidden=true;$('lock').hidden=false;$('key').value='';$('key').focus();if(m)msg(m)}
 async function load(){
-  const url=$('url').value.trim(),key=KEY;if(!url){$('lock').hidden=false;$('lock').querySelector('details').open=true;msg('서버 주소가 비어 있어요. 아래에서 넣어 주세요.');return}
-  try{const r=await fetch(url+(url.includes('?')?'&':'?')+'key='+encodeURIComponent(key));const j=await r.json();
-    if(j&&j.error==='key'){KEY='';store.set('study.admin.key','');clearInterval(timer);$('dash').hidden=true;$('tools').hidden=true;$('lock').hidden=false;$('key').value='';$('key').focus();msg('관리자 키가 맞지 않아요.');return}
+  const url=$('url').value.trim();if(!url){$('lock').hidden=false;$('lock').querySelector('details').open=true;msg('서버 주소가 비어 있어요. 아래에서 넣어 주세요.');return}
+  try{
+    const j=await (await fetch(api('key='+encodeURIComponent(KEY)))).json();
+    if(j&&j.error==='key')return lockUp('관리자 키가 맞지 않아요.');
     if(!Array.isArray(j))throw new Error('format');
-    ROWS=j.filter(v=>v.game==='study').map(v=>{const m=String(v.result).match(/^(\d+)\/(\d+)\|?(\w)?/);return{...v,name:String(v.name||'(이름 없음)'),login:v.lang==='in',sc:m?+m[1]:0,tt:m?+m[2]:0,lv:m&&m[3]||''}});
-    msg('');$('dash').hidden=false;$('lock').hidden=true;$('tools').hidden=false;render();$('upd').textContent='업데이트 '+new Date().toLocaleTimeString('ko-KR')+' · 30초마다 자동';
+    ROWS=j.filter(v=>v.game==='study').map(v=>{const m=String(v.result).match(/^(\d+)\/(\d+)\|?(\w)?/);const k=v.lang==='in'?'login':v.lang==='hb'?'hb':v.lang==='hw'?'hw':'sess';return{...v,name:String(v.name||'(이름 없음)'),k,sc:m?+m[1]:0,tt:m?+m[2]:0,lv:m&&m[3]||''}});
+    try{const h=await (await fetch(api('hw=all&key='+encodeURIComponent(KEY)))).json();HWOK=Array.isArray(h)&&!(h[0]&&'game' in h[0]);HWL=HWOK?h:[]}catch(e){HWOK=false;HWL=[]}
+    msg('');$('dash').hidden=false;$('lock').hidden=true;$('tools').hidden=false;$('upgrade').hidden=HWOK;render();$('upd').textContent='업데이트 '+new Date().toLocaleTimeString('ko-KR')+' · 30초마다 자동';
   }catch(e){if($('dash').hidden){$('lock').hidden=false;msg('서버에 연결하지 못했어요. 인터넷 연결을 확인하거나 잠시 뒤 다시 시도해 주세요.')}}
 }
-function people(){const P={};ROWS.forEach(v=>{const o=P[v.name]||(P[v.name]={name:v.name,last:0,logins:0,sess:0,sc:0,tt:0,recent:null});o.last=Math.max(o.last,v.ts);if(v.login)o.logins++;else{o.sess++;o.sc+=v.sc;o.tt+=v.tt;if(!o.recent||v.ts>o.recent.ts)o.recent=v}});return Object.values(P)}
+function people(){
+  const P={},today=localDay(Date.now());
+  ROWS.forEach(v=>{const o=P[v.name]||(P[v.name]={name:v.name,last:0,online:false,logins:0,sess:0,sc:0,tt:0,tSess:0,tSc:0,tTt:0,recent:null});
+    o.last=Math.max(o.last,v.ts);
+    if(v.k==='hb'){if(v.result==='online'&&Date.now()-v.ts<5*60e3)o.online=true}
+    else if(v.k==='login')o.logins++;
+    else if(v.k==='sess'){o.sess++;o.sc+=v.sc;o.tt+=v.tt;if(localDay(v.ts)===today){o.tSess++;o.tSc+=v.sc;o.tTt+=v.tt}if(!o.recent||v.ts>o.recent.ts)o.recent=v}});
+  return Object.values(P);
+}
+const doneMap=()=>{const D={};ROWS.filter(v=>v.k==='hw').forEach(v=>{const hid=String(v.id).split('.hw.')[1];if(hid)(D[hid]=D[hid]||{})[v.name]={sc:v.sc,tt:v.tt,ts:v.ts}});return D};
+const hwFor=name=>HWL.filter(h=>h.to==='*'||h.to===name);
 function render(){
-  const today=localDay(Date.now()),wk=Date.now()-7*864e5,L=people();
-  const tdR=ROWS.filter(v=>localDay(v.ts)===today),w=ROWS.filter(v=>!v.login&&v.ts>=wk);
+  const today=localDay(Date.now()),wk=Date.now()-7*864e5,L=people(),D=doneMap();
+  const tdR=ROWS.filter(v=>localDay(v.ts)===today&&v.k!=='hb'),w=ROWS.filter(v=>v.k==='sess'&&v.ts>=wk);
   const wsc=w.reduce((a,v)=>a+v.sc,0),wtt=w.reduce((a,v)=>a+v.tt,0);
-  $('s1').textContent=L.length;$('s1s').textContent='누적 학습 '+ROWS.filter(v=>!v.login).length+'회';
+  $('s0').textContent=L.filter(o=>o.online).length;$('s0s').textContent='전체 학습자 '+L.length+'명';
   $('s2').textContent=new Set(tdR.map(v=>v.name)).size;$('s2s').textContent=today;
-  $('s3').textContent=tdR.reduce((a,v)=>a+v.tt,0);$('s3s').textContent='오늘 학습 '+tdR.filter(v=>!v.login).length+'회';
+  $('s3').textContent=tdR.filter(v=>v.k==='sess').reduce((a,v)=>a+v.tt,0);$('s3s').textContent='오늘 학습 '+tdR.filter(v=>v.k==='sess').length+'회';
   $('s4').textContent=wtt?pct(wsc,wtt)+'%':'-';$('s4s').textContent=wtt?wtt+'문제 기준':'기록 없음';
   const q=$('sq').value.trim().toLowerCase(),tb=$('stb');tb.textContent='';
-  const rows=L.filter(o=>!q||o.name.toLowerCase().includes(q)).sort((a,b)=>b.last-a.last);
-  if(!rows.length){const tr=document.createElement('tr'),c=document.createElement('td');c.colSpan=7;c.textContent='아직 학습 기록이 없어요.';tr.append(c);tb.append(tr)}
-  for(const o of rows){const tr=document.createElement('tr');tr.className='pick'+(o.name===PICK?' on':'');tr.tabIndex=0;const p=pct(o.sc,o.tt);
-    td(tr,o.name);td(tr,tm(o.last));td(tr,o.logins+'회');td(tr,o.sess+'회');td(tr,o.tt+'문제');
-    td(tr,p==null?'-':p+'%','acc'+(p==null?'':p<60?' lo':p>=85?' hi':''));
+  const rows=L.filter(o=>!q||o.name.toLowerCase().includes(q)).sort((a,b)=>(b.online-a.online)||(b.last-a.last));
+  if(!rows.length){const tr=document.createElement('tr'),c=document.createElement('td');c.colSpan=7;c.textContent='아직 학습자가 없어요. 학습 사이트에서 로그인하면 여기에 나와요.';tr.append(c);tb.append(tr)}
+  for(const o of rows){const tr=document.createElement('tr');tr.className='pick'+(o.name===PICK?' on':'');tr.tabIndex=0;
+    td(tr,o.name);
+    const st=td(tr,'');if(o.online){const d=document.createElement('span');d.className='dot';st.append(d,'접속 중')}else{st.className='off';st.textContent=tm(o.last)}
+    td(tr,o.tSess?o.tSess+'회 · '+o.tTt+'문제':'-');
+    const tp=pct(o.tSc,o.tTt);td(tr,tp==null?'-':tp+'%','acc'+(tp==null?'':tp<60?' lo':tp>=85?' hi':''));
+    const mine=hwFor(o.name),dn=mine.filter(h=>D[h.id]&&D[h.id][o.name]).length;
+    td(tr,mine.length?dn+'/'+mine.length+' 완료':'-',mine.length?(dn===mine.length?'chipok':'chipno'):'');
+    const p=pct(o.sc,o.tt);td(tr,p==null?'-':p+'%','acc'+(p==null?'':p<60?' lo':p>=85?' hi':''));
     td(tr,o.recent?(TN[o.recent.lang]||o.recent.lang)+' '+o.recent.sc+'/'+o.recent.tt:'-');
     const open=()=>{PICK=PICK===o.name?null:o.name;render()};tr.onclick=open;tr.onkeydown=e=>{if(e.key==='Enter')open()};tb.append(tr)}
-  detail();
+  detail(D);hwTable(L,D);
   const ab=$('sab');ab.textContent='';
-  for(const v of [...ROWS].sort((a,b)=>b.ts-a.ts).slice(0,200)){const tr=document.createElement('tr');td(tr,tm(v.ts));td(tr,v.name);td(tr,TN[v.lang]||v.lang);td(tr,v.login?'':(LVN[v.lv]||'혼합'));td(tr,v.login?'':v.sc+'/'+v.tt);ab.append(tr)}
+  for(const v of ROWS.filter(v=>v.k!=='hb').sort((a,b)=>b.ts-a.ts).slice(0,200)){const tr=document.createElement('tr');td(tr,tm(v.ts));td(tr,v.name);
+    if(v.k==='hw'){const h=HWL.find(x=>x.id===String(v.id).split('.hw.')[1]);td(tr,'숙제 완료'+(h?' · '+hwText(h):''));td(tr,'');td(tr,v.sc+'/'+v.tt)}
+    else{td(tr,TN[v.lang]||v.lang);td(tr,v.k==='login'?'':(LVN[v.lv]||'혼합'));td(tr,v.k==='login'?'':v.sc+'/'+v.tt)}ab.append(tr)}
 }
-function detail(){
-  const D=$('detail');if(!PICK){D.hidden=true;return}
-  const mine=ROWS.filter(v=>v.name===PICK&&!v.login),by={};
-  mine.forEach(v=>{const k=TN[v.lang]||v.lang;by[k]=by[k]||[0,0];by[k][0]+=v.sc;by[k][1]+=v.tt});
-  D.hidden=false;D.textContent='';
-  const h=document.createElement('h3');h.textContent=PICK+'님 · 유형별 정답률';D.append(h);
+function mkTable(heads,rows){const w=document.createElement('div');w.className='tbl';w.style.maxHeight='300px';const t=document.createElement('table');const th=document.createElement('thead'),hr=document.createElement('tr');heads.forEach(h=>{const c=document.createElement('th');c.textContent=h;hr.append(c)});th.append(hr);const b=document.createElement('tbody');rows.forEach(r=>{const tr=document.createElement('tr');r.forEach(c=>td(tr,c));b.append(tr)});t.append(th,b);w.append(t);return w}
+function detail(D){
+  const box=$('detail');if(!PICK){box.hidden=true;return}
+  const today=localDay(Date.now()),mine=ROWS.filter(v=>v.name===PICK&&v.k==='sess');box.hidden=false;box.textContent='';
+  const head=document.createElement('div');head.className='dhead';const h=document.createElement('h3');h.textContent=PICK+'님';
+  const b=document.createElement('button');b.textContent=PICK+'님에게 숙제 내기';b.onclick=()=>openForm(PICK);head.append(h,b);box.append(head);
+  const sec=t=>{const x=document.createElement('p');x.className='dsec';x.textContent=t;box.append(x)};
+  sec('오늘 학습');
+  const tl=mine.filter(v=>localDay(v.ts)===today).sort((a,b)=>a.ts-b.ts);
+  if(tl.length)box.append(mkTable(['시간','활동','난이도','점수'],tl.map(v=>[tm(v.ts).slice(6),TN[v.lang]||v.lang,LVN[v.lv]||'혼합',v.sc+'/'+v.tt+' ('+pct(v.sc,v.tt)+'%)'])));
+  else{const x=document.createElement('p');x.textContent='오늘은 아직 학습 기록이 없어요.';box.append(x)}
+  sec('숙제');
+  const hs=hwFor(PICK);
+  if(hs.length)box.append(mkTable(['숙제','마감','상태'],hs.map(h=>{const d=D[h.id]&&D[h.id][PICK];return[hwText(h)+(h.to==='*'?' (전체)':''),fmtDue(h.due),d?'완료 '+d.sc+'/'+d.tt:(h.due&&h.due<today?'마감 지남':'아직')]})));
+  else{const x=document.createElement('p');x.textContent=HWOK?'낸 숙제가 없어요.':'서버 업데이트 후 숙제를 낼 수 있어요.';box.append(x)}
+  sec('유형별 정답률 (전체 기간)');
+  const by={};mine.forEach(v=>{const k=TN[v.lang]||v.lang;by[k]=by[k]||[0,0];by[k][0]+=v.sc;by[k][1]+=v.tt});
   const bars=document.createElement('div');bars.className='bars';
-  const ks=Object.keys(by).sort((a,b)=>pct(...by[a])-pct(...by[b]));
-  if(!ks.length){const p=document.createElement('p');p.textContent='아직 끝낸 학습이 없어요.';D.append(p);return}
-  for(const k of ks){const p=pct(...by[k]);const r=document.createElement('div');r.className='bar';
+  for(const k of Object.keys(by).sort((a,b)=>pct(...by[a])-pct(...by[b]))){const p=pct(...by[k]);const r=document.createElement('div');r.className='bar';
     const a=document.createElement('span');a.textContent=k;const t=document.createElement('div');t.className='tr';const i=document.createElement('i');i.style.width=p+'%';if(p<60)i.className='lo';t.append(i);
-    const b=document.createElement('b');b.textContent=p+'% ('+by[k][1]+')';r.append(a,t,b);bars.append(r)}
-  D.append(bars);
-  const tbl=document.createElement('div');tbl.className='tbl';tbl.style.maxHeight='300px';
-  const t=document.createElement('table');t.innerHTML='<thead><tr><th>시간</th><th>활동</th><th>난이도</th><th>점수</th></tr></thead>';const bd=document.createElement('tbody');
-  for(const v of mine.sort((a,b)=>b.ts-a.ts).slice(0,30)){const tr=document.createElement('tr');td(tr,tm(v.ts));td(tr,TN[v.lang]||v.lang);td(tr,LVN[v.lv]||'혼합');td(tr,v.sc+'/'+v.tt+' ('+pct(v.sc,v.tt)+'%)');bd.append(tr)}
-  t.append(bd);tbl.append(t);D.append(tbl);
+    const bb=document.createElement('b');bb.textContent=p+'% ('+by[k][1]+')';r.append(a,t,bb);bars.append(r)}
+  if(!Object.keys(by).length){const x=document.createElement('p');x.textContent='아직 끝낸 학습이 없어요.';box.append(x)}else box.append(bars);
 }
+function hwTable(L,D){
+  const tb=$('hwb');tb.textContent='';const today=localDay(Date.now());
+  const list=[...HWL].sort((a,b)=>b.created-a.created);
+  if(!list.length){const tr=document.createElement('tr'),c=document.createElement('td');c.colSpan=6;c.textContent=HWOK?'아직 낸 숙제가 없어요. 학습자 이름을 누르거나 "전체에게 숙제 내기"를 눌러 보세요.':'서버 코드를 업데이트하면 숙제를 낼 수 있어요.';tr.append(c);tb.append(tr);return}
+  for(const h of list){const tr=document.createElement('tr');const targets=h.to==='*'?L.map(o=>o.name):[h.to];const dn=targets.filter(n=>D[h.id]&&D[h.id][n]);
+    td(tr,h.to==='*'?'전체':h.to);td(tr,hwText(h));td(tr,fmtDue(h.due)+(h.due&&h.due<today?' (지남)':''));
+    td(tr,dn.length+'/'+targets.length+'명',dn.length===targets.length&&targets.length?'chipok':'chipno');
+    const c=td(tr,h.note||'');c.title=(dn.length?'완료: '+dn.join(', '):'');
+    const x=td(tr,'');const del=document.createElement('button');del.className='del';del.textContent='삭제';del.onclick=()=>saveHW({...h,status:'deleted'},'숙제를 지웠어요.');x.append(del);tb.append(tr)}
+}
+/* ---------- homework form ---------- */
+function fillTypes(){const subj=$('hf-subj').value,t=$('hf-type'),cur=t.value;t.textContent='';TYPES[subj].forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;t.append(o)});if([...t.options].some(o=>o.value===cur))t.value=cur;fillCount()}
+function fillCount(){const subj=$('hf-subj').value,type=$('hf-type').value,def=TYPES[subj].find(x=>x[0]===type),cs=def&&def[2];$('hf-cwrap').hidden=!cs;const c=$('hf-count');c.textContent='';(cs||[]).forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n+(type==='compose'?'문제':'개');c.append(o)});if(cs)c.value=String(cs.includes(10)?10:cs[0])}
+let FORMTOK=0;
+function openForm(to){
+  FORMTOK++;
+  if(!HWOK){$('upgrade').hidden=false;$('upgrade').scrollIntoView({block:'center'});return}
+  const L=people(),sel=$('hf-to');sel.textContent='';[['*','전체 학습자'],...L.map(o=>[o.name,o.name])].forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;sel.append(o)});
+  sel.value=to||'*';$('hwf-title').textContent=(to&&to!=='*'?to+'님에게':'전체 학습자에게')+' 숙제 내기';
+  const d=new Date(Date.now()+864e5);$('hf-due').value=localDay(d.getTime());$('hf-note').value='';$('hf-msg').textContent='';
+  fillTypes();$('hwform').hidden=false;$('hwform').scrollIntoView({block:'center',behavior:'smooth'});
+}
+async function saveHW(h,okMsg){
+  try{const r=await fetch($('url').value.trim(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'hw',key:KEY,hw:h})});
+    const j=await r.json().catch(()=>({}));
+    if(j&&j.error==='key')return lockUp('관리자 키가 맞지 않아요.');
+    if(!j||!j.ok){HWOK=false;$('upgrade').hidden=false;$('hf-msg').textContent='서버가 숙제를 받지 못했어요. 위 안내대로 서버 코드를 업데이트해 주세요.';return false}
+    $('hf-msg').textContent=okMsg||'';await load();return true}
+  catch(e){$('hf-msg').textContent='보내지 못했어요. 인터넷 연결을 확인해 주세요.';return false}
+}
+$('hf-subj').onchange=fillTypes;$('hf-type').onchange=fillCount;
+$('hf-cancel').onclick=()=>{$('hwform').hidden=true};
+$('hw-all').onclick=()=>openForm('*');
+$('hwform').onsubmit=async e=>{e.preventDefault();
+  const type=$('hf-type').value,h={id:'h'+Date.now().toString(36),to:$('hf-to').value,subj:$('hf-subj').value,type,lv:$('hf-lv').value,count:$('hf-cwrap').hidden?0:+$('hf-count').value,note:$('hf-note').value.trim(),due:$('hf-due').value,created:Date.now(),status:'active'};
+  $('hf-msg').textContent='보내는 중…';
+  const tok=FORMTOK;if(await saveHW(h,'숙제를 보냈어요. 학습자가 다음에 로그인하면 바로 보여요.'))setTimeout(()=>{if(FORMTOK===tok)$('hwform').hidden=true},1200)};
 $('lock').onsubmit=e=>{e.preventDefault();KEY=$('key').value;if(!KEY){msg('관리자 키를 넣어 주세요.');return}store.set('study.admin.url',$('url').value.trim());store.set('study.admin.key',$('remember').checked?KEY:'');load();clearInterval(timer);timer=setInterval(load,30000)};
 $('out').onclick=()=>{KEY='';store.set('study.admin.key','');clearInterval(timer);ROWS=[];PICK=null;$('dash').hidden=true;$('tools').hidden=true;$('lock').hidden=false;$('key').value='';msg('');$('key').focus()};
 $('sq').oninput=render;
 $('csv').onclick=()=>{if(!ROWS.length){msg('먼저 연결해 주세요.');return}
   const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
-  const lines=['시간,이름,활동,난이도,맞힌 수,문제 수,정답률',...[...ROWS].sort((a,b)=>a.ts-b.ts).map(v=>[new Date(v.ts).toLocaleString('ko-KR'),v.name,TN[v.lang]||v.lang,v.login?'':(LVN[v.lv]||'혼합'),v.login?'':v.sc,v.login?'':v.tt,v.login?'':pct(v.sc,v.tt)+'%'].map(q).join(','))];
+  const act=v=>v.k==='hw'?'숙제 완료':TN[v.lang]||v.lang,sc=v=>v.k==='login';
+  const lines=['시간,이름,활동,난이도,맞힌 수,문제 수,정답률',...ROWS.filter(v=>v.k!=='hb').sort((a,b)=>a.ts-b.ts).map(v=>[new Date(v.ts).toLocaleString('ko-KR'),v.name,act(v),sc(v)||v.k==='hw'?'':(LVN[v.lv]||'혼합'),sc(v)?'':v.sc,sc(v)?'':v.tt,sc(v)?'':pct(v.sc,v.tt)+'%'].map(q).join(','))];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}));a.download='study-records-'+localDay(Date.now())+'.csv';a.click()};
 if(KEY){$('lock').hidden=true;load();timer=setInterval(load,30000)}else $('key').focus();
 }

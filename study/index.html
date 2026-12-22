@@ -123,10 +123,19 @@ body.out .top nav{display:none}
 .wl li{background:#f2f6fa;border-radius:14px;padding:12px 14px;border-left:4px solid var(--pink)}
 .wl em{font-style:normal;color:#d6245a;font-weight:700;font-size:14px;margin-left:8px}
 .wl span{display:block;color:#4b6077;font-size:14px;margin-top:4px}
+.bhw{margin-top:clamp(20px,3vw,30px);border:3px solid var(--pink)}
+.bhw h2 small{font:600 14px/1 var(--f);color:#4b6077;margin-left:8px}
+.hwl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.hwl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff0f4;border-radius:14px;padding:12px 14px}
+.hwl li.done{background:#eef6fd}
+.hwl b{display:block}.hwl span{display:block;color:#4b6077;font-size:14px}
+.hwl em{display:block;font-style:normal;font-size:13px;font-weight:700;color:#4b6077;margin-top:2px}
+.hwl li.done em{color:#0a6aa1}.hwl em.late{color:#d6245a}
 .bmore{margin-top:22px}.bmore .btn{background:none;border:1.5px solid #ffffff40;color:#fff}
 </style>
 <div class="bhead band"><div class="wrap">
   <div id="brief-head"></div>
+  <div class="bcard bhw" id="brief-hw" hidden></div>
   <div class="bgrid"><div class="bcard" id="brief-y"></div><div class="bcard" id="brief-today"></div></div>
   <div class="bcard bweak" id="brief-weak"></div>
   <div class="bmore"><a class="btn" href="#home" style="display:inline-flex;align-items:center;text-decoration:none;min-height:44px">직접 골라서 공부하기 →</a></div>
@@ -1045,6 +1054,7 @@ function finish(secOverride){
   if(sess.type!=='skim')sess.res.forEach(r=>{if(!r)return;if(r.ok){if(DB.wrong[r.id]){delete DB.wrong[r.id];wp[r.id]=null}}else{const v={type:groupOf(r.id),ts,mine:r.mine};DB.wrong[r.id]=v;wp[r.id]=v}});
   localSave();writeLog(e);writeWrong(wp);
   report({id:`${ME}.${e.id}`,lang:TCODE[e.type]||e.type,result:`${score}/${total}|${String(e.lv)[0]}`});
+  if(sess.hw){DB.hwDone={...(DB.hwDone||{}),[sess.hw]:{score,total,ts}};localSave();report({id:`${ME}.hw.${sess.hw}`,lang:'hw',result:`${score}/${total}`})}
   go('result');
 }
 function satResult(it,r){
@@ -1125,20 +1135,35 @@ const TCODE={words:'wd',compose:'cp',reading:'rd',skim:'ss',rc:'rc',satwords:'sw
 let flushing=false;
 async function flushOutbox(){
   if(!SRV()||flushing)return;flushing=true;
-  try{let box=[];try{box=JSON.parse(localStorage.getItem(OBK))||[]}catch(e){}
-    while(box.length){const ev=box[0];
+  const read=()=>{try{return JSON.parse(localStorage.getItem(OBK))||[]}catch(e){return[]}};
+  try{for(let n=0;n<400;n++){const box=read();if(!box.length)break;const ev=box[0];
       try{const r=await fetch(SRV(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(ev)});if(!r.ok)break}catch(e){break}
-      box.shift();try{localStorage.setItem(OBK,JSON.stringify(box))}catch(e){}}
+      const now=read();const i=now.findIndex(x=>x.id===ev.id&&x.ts===ev.ts);if(i>=0)now.splice(i,1);try{localStorage.setItem(OBK,JSON.stringify(now))}catch(e){}}
   }finally{flushing=false}
 }
 function report(ev){
   if(!SRV()||!ME)return;
   const now=Date.now(),row={game:'study',name:PROFILES[ME]?.name||'',ts:now,day:dayKey(),...ev};
   let box=[];try{box=JSON.parse(localStorage.getItem(OBK))||[]}catch(e){}
+  if(/\.hb$/.test(row.id))box=box.filter(x=>x.id!==row.id);
   box.push(row);if(box.length>300)box=box.slice(-300);
   try{localStorage.setItem(OBK,JSON.stringify(box))}catch(e){}
   flushOutbox();
 }
+/* ---------- homework from the admin (GitHub version) ---------- */
+let HW=[],HWAT=0;
+async function loadHW(force){
+  if(!SRV()||!ME)return;if(!force&&Date.now()-HWAT<60000)return;HWAT=Date.now();
+  try{const u=SRV()+(SRV().includes('?')?'&':'?')+'hw=1&name='+encodeURIComponent(PROFILES[ME]?.name||'');
+    const j=await (await fetch(u)).json();HW=Array.isArray(j)?j.filter(h=>h&&h.id&&TYPES[h.type]&&LV[h.lv]):[];}catch(e){HW=[]}
+  if(view==='today')renderBrief();
+}
+const hwDone=id=>(DB.hwDone||{})[id];
+const hwText=h=>`${SUBJ[TYPES[h.type].subj].name} ${TYPES[h.type].short} · ${LV[h.lv]}${h.count&&['words','compose','satwords'].includes(h.type)?` · ${h.count}${h.type==='compose'?'문제':'개'}`:''}`;
+function startHW(h){sel={...sel,subj:TYPES[h.type].subj,type:h.type,lv:h.lv,count:+h.count||sel.count};saveSel();const s=newSession();s.hw=h.id;s.label='숙제 · '+s.label;startSession(s)}
+setInterval(()=>{if(ME&&document.visibilityState==='visible')report({id:`${ME}.hb`,lang:'hb',result:'online'})},120000);
+addEventListener('visibilitychange',()=>{if(ME&&document.visibilityState==='visible'){report({id:`${ME}.hb`,lang:'hb',result:'online'});loadHW()}});
+
 /* ================= login ================= */
 const LG_UI={step:'list',pid:null,pin:'',err:'',fails:{},lockUntil:{},busy:false,reset:false};
 const initial=n=>esc(String(n||'?').trim().charAt(0).toUpperCase());
@@ -1204,8 +1229,8 @@ function renderLogin(){
       const pid=await createProfile(name,p1,!!$('#nw-adopt')?.checked);U.err='';enter(pid)};
   }
 }
-function enter(pid){setMe(pid);report({id:`${pid}.in.${Date.now()}`,lang:'in',result:'login'});LG_UI.step='list';LG_UI.pin='';sess=null;stats();go('today')}
-function logout(){clearInterval(timer);sess=null;setMe(null);LG_UI.step='list';go('login')}
+function enter(pid){setMe(pid);report({id:`${pid}.in.${Date.now()}`,lang:'in',result:'login'});report({id:`${pid}.hb`,lang:'hb',result:'online'});HW=[];loadHW(true);LG_UI.step='list';LG_UI.pin='';sess=null;stats();go('today')}
+function logout(){if(ME)report({id:`${ME}.hb`,lang:'hb',result:'offline'});HW=[];clearInterval(timer);sess=null;setMe(null);LG_UI.step='list';go('login')}
 
 /* ================= today's briefing ================= */
 const hello=()=>{const h=new Date().getHours();return h<5?'늦은 밤이에요':h<11?'좋은 아침이에요':h<17?'좋은 오후예요':'좋은 저녁이에요'};
@@ -1247,11 +1272,16 @@ function renderBrief(){
   const refLabel=!ref?'':isY?'어제':`지난 학습일(${Number(ref.slice(5,7))}월 ${Number(ref.slice(8))}일)`;
   const st=(()=>{const ds=new Set(DB.log.map(r=>r.day));let n=0;const d=new Date();if(!ds.has(today))d.setDate(d.getDate()-1);while(ds.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n})();
   $('#brief-head').innerHTML=`<h1>${esc(p.name)}님, ${hello()}</h1><p>${new Date().getMonth()+1}월 ${new Date().getDate()}일 ${'일월화수목금토'[new Date().getDay()]}요일 · ${st?`${st}일째 연속 공부 중`:'오늘 첫 학습을 시작해 보세요'} · 오답노트 ${Object.keys(DB.wrong).length}개</p>`;
-  $('#brief-y').innerHTML=!ref?`<h2>지난 학습</h2><p class="sub">아직 학습 기록이 없어요. 오른쪽 '오늘 할 것'으로 첫 학습을 시작해 보세요.</p>`
+  $('#brief-y').innerHTML=!ref?`<h2>지난 학습</h2><p class="sub">${DB.log.length?'어제까지의 기록은 아직 없어요. 오늘 푼 문제는 내일 이 칸에 정리돼요.':"아직 학습 기록이 없어요. 오른쪽 '오늘 할 것'으로 첫 학습을 시작해 보세요."}</p>`
    :`<h2>${refLabel} 틀린 문제</h2>${wrongRef.length?`<p class="bigno"><b>${wrongRef.length}</b>개</p><div class="gchips">${Object.entries(byG).map(([g,n])=>`<span>${esc(SUBJ[TYPES[g].subj].name)} ${esc(TYPES[g].short)} ${n}</span>`).join('')}</div>
      <div class="btns">${retry.length?`<button class="btn pk" id="by-retry">${retry.length}개 다시 풀기</button>`:''}${readOnly?`<button class="btn ghost" id="by-review">독해·모의고사 ${readOnly}개 해설 보기</button>`:''}</div>`
      :`<p class="sub">${isY?'어제는':refLabel+'에는'} 틀린 문제가 없어요. 아주 잘했어요!</p>`}
      ${(()=>{const L=DB.log.filter(r=>r.day===ref);const sc=L.reduce((a,r)=>a+r.score,0),tt=L.reduce((a,r)=>a+r.total,0);return tt?`<p class="sub">${isY?'어제는':refLabel+'에는'} ${L.length}번 학습해서 ${tt}문제 중 ${sc}문제를 맞혔어요.</p>`:''})()}`;
+  const H=$('#brief-hw');
+  if(!HW.length){H.hidden=true}else{H.hidden=false;
+    const fmtDue=d=>d?`${Number(d.slice(5,7))}/${Number(d.slice(8))}까지`:'';
+    H.innerHTML=`<h2>선생님 숙제 <small>${HW.filter(h=>hwDone(h.id)).length}/${HW.length} 완료</small></h2><ul class="hwl">${HW.map(h=>{const d=hwDone(h.id),late=h.due&&h.due<today&&!d;return `<li class="${d?'done':''}"><div><b>${esc(hwText(h))}</b>${h.note?`<span>${esc(h.note)}</span>`:''}<em class="${late?'late':''}">${d?`완료 · ${d.score}/${d.total}`:late?`마감 지남 (${esc(fmtDue(h.due))})`:esc(fmtDue(h.due))||'마감 없음'}</em></div>${d?'<button class="btn ghost" data-hw="'+esc(h.id)+'">다시 하기</button>':'<button class="btn pk" data-hw="'+esc(h.id)+'">시작</button>'}</li>`}).join('')}</ul>`;
+    H.querySelectorAll('[data-hw]').forEach(b=>b.onclick=()=>{const h=HW.find(x=>x.id===b.dataset.hw);if(h)startHW(h)})}
   $('#brief-today').innerHTML=`<h2>오늘 할 것</h2><ol class="todo">${R.map((r,i)=>`<li><div><b>${esc(r.t)}</b><span>${esc(r.s)}</span></div><button class="btn ${i?'':'pk'}" data-r="${i}">시작</button></li>`).join('')}</ol>`;
   $('#brief-weak').innerHTML=weak.length?`<h2>요즘 약한 유형</h2><ul class="wl">${weak.map(w=>`<li><b>${esc(w.k)}</b><em>${w.wrong}개 틀림 / ${w.tot}</em><span>${esc(TIP[w.k]||'')}</span></li>`).join('')}</ul>`:`<h2>요즘 약한 유형</h2><p class="sub">아직 데이터가 적어요. 몇 번 더 풀면 자주 틀리는 유형을 찾아 드려요.</p>`;
   const b1=$('#by-retry');if(b1)b1.onclick=()=>startSession(mixSession(retry));
@@ -1273,14 +1303,14 @@ function route(){
   document.body.classList.toggle('out',!ME);$('#who-name').textContent=ME?PROFILES[ME]?.name||'':'';
   if(!DATA)return;
   if(v==='login')renderLogin();
-  if(v==='today'){renderBrief();stats()}
+  if(v==='today'){renderBrief();stats();loadHW()}
   if(v==='home'){drawBuilder();stats()}
   if(v==='study')renderStudy();
   if(v==='result'){renderResult();scrollTo({top:0})}
   if(v==='review')renderReview();
   if(v==='records')renderRecords();
 }
-function refresh(){if(!DATA)return;if(!ME){if(view!=='login')return go('login');return renderLogin()}stats();if(view==='today')renderBrief();if(view==='review')renderReview();if(view==='records')renderRecords();if(view==='login')go('today')}
+function refresh(){if(!DATA)return;if(!ME){if(view!=='login')return go('login');if((LG_UI.step==='new'&&!LG_UI.auto&&$('#lg-form'))||LG_UI.step==='pin')return;return renderLogin()}stats();if(view==='today')renderBrief();if(view==='review')renderReview();if(view==='records')renderRecords();if(view==='login')go('today')}
 addEventListener('hashchange',route);
 
 /* ================= events ================= */
@@ -1319,7 +1349,7 @@ function boot(d){
   if(d&&d.me&&PROFILES[d.me])setMe(d.me);
   if(d&&d.sess&&ME)sess=d.sess;
   fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
-    DATA=j;initSync();route();if(sess&&!sess.done)tick();flushOutbox();
+    DATA=j;initSync();route();if(sess&&!sess.done)tick();flushOutbox();if(ME){loadHW(true);report({id:`${ME}.hb`,lang:'hb',result:'online'})}
   }).catch(e=>{$('#app').innerHTML=`<div class="err"><b>문제 데이터를 불러오지 못했어요.</b><p>잠시 후 새로고침해 주세요. (${esc(e.message)})</p></div>`});
 }
 H?.snapshot?.(()=>({sel,sess,me:ME}));
