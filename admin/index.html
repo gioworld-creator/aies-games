@@ -44,6 +44,13 @@ th{position:sticky;top:0;background:#132447;color:var(--mute);font-size:13px}
 .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:900}
 .tag.zeus{background:#ffd36b22;color:#ffd36b}.tag.grid{background:#5fd4ff22;color:var(--cy)}.tag.dcgen{background:#2fbf7122;color:#7dffb0}
 .guide ol{margin:0;padding-left:20px}.guide li{margin:6px 0}.guide code{background:#0a1631;padding:2px 6px;border-radius:6px}
+.st{margin-top:18px}.st h2 small{color:var(--mute);font-weight:400;font-size:13px}
+.st .kpi{margin:6px 0 14px}.st .kpi .card{background:#0a1631}.st .kpi b{color:#8fd3ff}
+.st h3{font-size:14px;margin:16px 0 8px;color:var(--mute)}
+.tag.study{background:#8fd3ff22;color:#8fd3ff}
+.acc{display:inline-block;min-width:3.2em;font-variant-numeric:tabular-nums;font-weight:900}
+.acc.lo{color:#ff8a8d}.acc.hi{color:#7dffb0}
+.st .note{color:var(--mute);font-size:13px;margin:10px 0 0}
 @media (max-width:760px){.set{grid-template-columns:1fr}.kpi{grid-template-columns:1fr 1fr}.row2{grid-template-columns:1fr}}
 </style>
 </head>
@@ -74,6 +81,22 @@ th{position:sticky;top:0;background:#132447;color:var(--mute);font-size:13px}
 <div class="tools"><input id="q" placeholder="이름 검색"><select id="gf"><option value="">모든 게임</option><option value="zeus">Life of Zeus</option><option value="grid">Power Journey</option><option value="dcgen">직류 발전기 실험실</option></select></div>
 <div class="tbl"><table><thead><tr><th>시간</th><th>게임</th><th>이름</th><th>언어</th><th>결과</th></tr></thead><tbody id="tb"></tbody></table></div>
 </div>
+
+<div class="card st" id="study">
+<h2><span>오늘의 학습 <small>학습 사이트(/study/) 학습자 · 위 체험자 통계에는 포함되지 않아요</small></span></h2>
+<div class="kpi">
+<div class="card"><small>학습자</small><b id="s1">0</b><span id="s1s"></span></div>
+<div class="card"><small>오늘 접속</small><b id="s2">0</b><span id="s2s"></span></div>
+<div class="card"><small>오늘 푼 문제</small><b id="s3">0</b><span id="s3s"></span></div>
+<div class="card"><small>최근 7일 정답률</small><b id="s4">-</b><span id="s4s"></span></div>
+</div>
+<h3>학습자별</h3>
+<div class="tools"><input id="sq" placeholder="학습자 이름 검색"></div>
+<div class="tbl"><table><thead><tr><th>이름</th><th>마지막 접속</th><th>접속</th><th>학습</th><th>푼 문제</th><th>정답률</th><th>최근 학습</th></tr></thead><tbody id="stb"></tbody></table></div>
+<h3>최근 활동</h3>
+<div class="tbl" style="max-height:360px"><table><thead><tr><th>시간</th><th>이름</th><th>활동</th><th>난이도</th><th>점수</th></tr></thead><tbody id="sab"></tbody></table></div>
+<p class="note">비밀번호는 서버로 보내지 않아서 여기에도 나오지 않아요. 같은 이름은 한 사람으로 합쳐서 보여 줘요(기기마다 학습자를 따로 만들어도 이름이 같으면 함께 집계돼요).</p>
+</div>
 </div>
 
 <div class="card guide" id="guide">
@@ -93,7 +116,9 @@ th{position:sticky;top:0;background:#132447;color:var(--mute);font-size:13px}
 const $=id=>document.getElementById(id);
 const GN={zeus:'Life of Zeus',grid:'Power Journey',dcgen:'직류 발전기 실험실'};
 const RES={playing:'진행 중',win:'성공',fail:'실패',sad:'새드 엔딩',perfect:'완벽',good:'수고',bad:'정전 多',quit:'중단',cert:'수료','labs:0':'실험 0개','labs:1':'실험 1개','labs:2':'실험 2개','labs:3':'실험 3개','labs:4':'실험 4개'};
-let DATA=[],timer=null;
+let DATA=[],STUDY=[],timer=null;
+const TN={wd:'토익 단어',cp:'토익 영작',rd:'토익 독해',ss:'Skim & Scan',rc:'RC 모의고사',swd:'SAT 단어',rw:'SAT R&W',mt:'SAT Math',md:'SAT 미니 모듈',mix:'틀린 문제 복습',in:'로그인'};
+const LVN={l:'하',m:'중',h:'상'};
 const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const localDay=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const dayOf=v=>v.day&&/^\d{4}-\d{2}-\d{2}$/.test(v.day)?v.day:localDay(v.ts||0);
@@ -104,7 +129,7 @@ const url=$('url').value.trim(),key=$('key').value;if(!url){msg('서버 주소�
 try{const r=await fetch(url+(url.includes('?')?'&':'?')+'key='+encodeURIComponent(key));const j=await r.json();
 if(j&&j.error==='key'){msg('관리자 키가 맞지 않아요.',true);return;}
 if(!Array.isArray(j))throw new Error('format');
-DATA=j;msg('');$('dash').hidden=false;$('guide').hidden=true;render();$('upd').textContent='마지막 업데이트 '+new Date().toLocaleTimeString('ko-KR')+' · 30초마다 자동 새로고침';}
+DATA=j.filter(v=>v.game!=='study');STUDY=j.filter(v=>v.game==='study');msg('');$('dash').hidden=false;$('guide').hidden=true;render();$('upd').textContent='마지막 업데이트 '+new Date().toLocaleTimeString('ko-KR')+' · 30초마다 자동 새로고침';}
 catch(e){msg('서버에 연결하지 못했어요. 주소와 배포 설정(액세스: 모든 사용자)을 확인해 주세요.',true);}
 }
 function render(){
@@ -122,7 +147,7 @@ const B=$('bars');B.textContent='';for(let h=lo;h<=hi;h++){const c=document.crea
 const rc={};dd.forEach(v=>{const k=GN[v.game]?v.game+':'+v.result:v.result;rc[k]=(rc[k]||0)+1;});
 const R=$('resl');R.textContent='';const keys=Object.keys(rc).sort();if(!keys.length){const p=document.createElement('div');p.textContent='기록 없음';R.append(p);}
 for(const k of keys){const ci=k.indexOf(':'),g=GN[k.slice(0,ci)]?k.slice(0,ci):'',r=g?k.slice(ci+1):k;const d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('b');a.textContent=(g?({zeus:'⚡ ',grid:'☀ ',dcgen:'🔁 '}[g]||''):'')+(RES[r]||r);b.textContent=rc[k];d.append(a,b);R.append(d);}
-table();
+table();studyRender();
 }
 function table(){
 const q=$('q').value.trim().toLowerCase(),g=$('gf').value;
@@ -132,8 +157,29 @@ for(const v of l.slice(0,1000)){const tr=document.createElement('tr'),d=new Date
 const cells=[dayOf(v).slice(5)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),null,v.name,v.lang==='en'?'EN':'KO',RES[v.result]||v.result];
 cells.forEach((c,i)=>{const td=document.createElement('td');if(i===1){const s=document.createElement('span');s.className='tag '+(GN[v.game]?v.game:'zeus');s.textContent=GN[v.game]||v.game;td.append(s);}else td.textContent=String(c??'');tr.append(td);});tb.append(tr);}
 }
+function studyRender(){
+const today=localDay(Date.now()),wk=Date.now()-7*864e5;
+const P=STUDY.map(v=>{const m=String(v.result).match(/^(\d+)\/(\d+)\|?(\w)?/);return{...v,login:v.lang==='in',sc:m?+m[1]:0,tt:m?+m[2]:0,lv:m&&m[3]||''}});
+const people={};P.forEach(v=>{const k=String(v.name||'(이름 없음)');const o=people[k]||(people[k]={name:k,last:0,logins:0,sess:0,sc:0,tt:0,recent:null});o.last=Math.max(o.last,v.ts);if(v.login)o.logins++;else{o.sess++;o.sc+=v.sc;o.tt+=v.tt;if(!o.recent||v.ts>o.recent.ts)o.recent=v}});
+const L=Object.values(people);
+const tdP=P.filter(v=>dayOf(v)===today),w=P.filter(v=>!v.login&&v.ts>=wk);const wsc=w.reduce((a,v)=>a+v.sc,0),wtt=w.reduce((a,v)=>a+v.tt,0);
+$('s1').textContent=L.length;$('s1s').textContent='누적 학습 '+P.filter(v=>!v.login).length+'회';
+$('s2').textContent=new Set(tdP.map(v=>v.name)).size;$('s2s').textContent=today;
+$('s3').textContent=tdP.reduce((a,v)=>a+v.tt,0);$('s3s').textContent='오늘 학습 '+tdP.filter(v=>!v.login).length+'회';
+$('s4').textContent=wtt?Math.round(wsc/wtt*100)+'%':'-';$('s4s').textContent=wtt?wtt+'문제 기준':'기록 없음';
+const tm=ms=>{const d=new Date(ms);return localDay(ms).slice(5)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const q=$('sq').value.trim().toLowerCase(),tb=$('stb');tb.textContent='';
+const rows=L.filter(o=>!q||o.name.toLowerCase().includes(q)).sort((a,b)=>b.last-a.last);
+if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='아직 학습 기록이 없어요.';tr.append(td);tb.append(tr)}
+for(const o of rows){const tr=document.createElement('tr');const p=o.tt?Math.round(o.sc/o.tt*100):null;
+ const cells=[o.name,tm(o.last),o.logins+'회',o.sess+'회',o.tt+'문제',null,o.recent?(TN[o.recent.lang]||o.recent.lang)+' '+o.recent.sc+'/'+o.recent.tt:'-'];
+ cells.forEach((c,i)=>{const td=document.createElement('td');if(i===5){const s=document.createElement('span');s.className='acc '+(p==null?'':p<60?'lo':p>=85?'hi':'');s.textContent=p==null?'-':p+'%';td.append(s)}else td.textContent=String(c);tr.append(td)});tb.append(tr)}
+const ab=$('sab');ab.textContent='';
+for(const v of [...P].sort((a,b)=>b.ts-a.ts).slice(0,200)){const tr=document.createElement('tr');
+ [tm(v.ts),v.name,TN[v.lang]||v.lang,v.login?'':(LVN[v.lv]||'혼합'),v.login?'':v.sc+'/'+v.tt].forEach(c=>{const td=document.createElement('td');td.textContent=String(c);tr.append(td)});ab.append(tr)}
+}
 $('save').onclick=()=>{store.set('aies.url',$('url').value.trim());store.set('aies.key',$('key').value);load();clearInterval(timer);timer=setInterval(load,30000);};
-$('q').oninput=table;$('gf').onchange=table;$('day').onchange=render;
+$('q').oninput=table;$('sq').oninput=studyRender;$('gf').onchange=table;$('day').onchange=render;
 $('csv').onclick=()=>{if(!DATA.length){msg('먼저 연결해 주세요.');return;}const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';const s='\ufeff'+['time,game,name,lang,result',...[...DATA].sort((a,b)=>a.ts-b.ts).map(v=>[new Date(v.ts).toLocaleString('ko-KR'),GN[v.game]||v.game,v.name,v.lang,RES[v.result]||v.result].map(q).join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download='aies-visitors-'+localDay(Date.now())+'.csv';a.click();};
 if($('url').value){load();timer=setInterval(load,30000);}
 </script>

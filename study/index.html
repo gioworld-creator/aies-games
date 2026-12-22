@@ -469,6 +469,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 </style>
 <footer class="band"><div class="wrap"><span>문제는 토익·SAT의 형식과 난이도를 따라 새로 만든 연습 문제예요. 실제 기출 문항이 아니에요.</span><span>새 문제 받기 · 자동 난이도 조절은 다음 단계에서 열려요.</span></div></footer>
 
+<script src="../config.js"></script>
+<script src="config.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1042,6 +1044,7 @@ function finish(secOverride){
   const wp={};
   if(sess.type!=='skim')sess.res.forEach(r=>{if(!r)return;if(r.ok){if(DB.wrong[r.id]){delete DB.wrong[r.id];wp[r.id]=null}}else{const v={type:groupOf(r.id),ts,mine:r.mine};DB.wrong[r.id]=v;wp[r.id]=v}});
   localSave();writeLog(e);writeWrong(wp);
+  report({id:`${ME}.${e.id}`,lang:TCODE[e.type]||e.type,result:`${score}/${total}|${String(e.lv)[0]}`});
   go('result');
 }
 function satResult(it,r){
@@ -1114,6 +1117,28 @@ function renderRecords(){
   $('#rtab tbody').innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(r.day)}</td><td>${esc(r.label)}</td><td>${esc(LV[r.lv]||'오답')}</td><td class="n">${r.score}/${r.total}</td><td>${mmss(r.sec)}</td></tr>`).join(''):`<tr><td colspan="5" class="empty">아직 기록이 없어요.</td></tr>`;
 }
 
+
+/* ---------- report to the admin sheet (GitHub version only; no passwords are ever sent) ---------- */
+const SRV=()=>String(window.STUDY_SERVER||'');
+const OBK=K+'.outbox';
+const TCODE={words:'wd',compose:'cp',reading:'rd',skim:'ss',rc:'rc',satwords:'swd',rw:'rw',math:'mt',module:'md',mix:'mix'};
+let flushing=false;
+async function flushOutbox(){
+  if(!SRV()||flushing)return;flushing=true;
+  try{let box=[];try{box=JSON.parse(localStorage.getItem(OBK))||[]}catch(e){}
+    while(box.length){const ev=box[0];
+      try{const r=await fetch(SRV(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(ev)});if(!r.ok)break}catch(e){break}
+      box.shift();try{localStorage.setItem(OBK,JSON.stringify(box))}catch(e){}}
+  }finally{flushing=false}
+}
+function report(ev){
+  if(!SRV()||!ME)return;
+  const now=Date.now(),row={game:'study',name:PROFILES[ME]?.name||'',ts:now,day:dayKey(),...ev};
+  let box=[];try{box=JSON.parse(localStorage.getItem(OBK))||[]}catch(e){}
+  box.push(row);if(box.length>300)box=box.slice(-300);
+  try{localStorage.setItem(OBK,JSON.stringify(box))}catch(e){}
+  flushOutbox();
+}
 /* ================= login ================= */
 const LG_UI={step:'list',pid:null,pin:'',err:'',fails:{},lockUntil:{},busy:false,reset:false};
 const initial=n=>esc(String(n||'?').trim().charAt(0).toUpperCase());
@@ -1140,6 +1165,7 @@ function renderLogin(){
     <input id="pin-in" class="pin-in" type="password" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="비밀번호 4자리" value="" ${locked?'disabled':''}>
     <p class="lg-err" aria-live="polite">${esc(locked?'여러 번 틀렸어요. 30초 뒤에 다시 시도하세요.':U.err)}</p>
     <div class="pad">${[1,2,3,4,5,6,7,8,9,'',0,'←'].map(k=>k===''?'<span></span>':`<button data-k="${k}" ${locked?'disabled':''} aria-label="${k==='←'?'지우기':k}">${k}</button>`).join('')}</div>
+    ${SRV()?'<p class="lg-note">접속 시간과 학습 점수가 관리자에게 전달돼요.</p>':''}
     ${SY.owner&&!U.reset?`<button class="lg-link" id="lg-reset">비밀번호를 잊었나요? (사이트 주인만 초기화 가능)</button>`:!U.reset?'<p class="lg-note">비밀번호를 잊었다면 사이트 주인에게 초기화를 부탁하세요.</p>':''}</div>`;
     const inp=$('#pin-in');inp.focus();
     const submit=async()=>{if(U.busy)return;U.busy=true;
@@ -1167,6 +1193,7 @@ function renderLogin(){
       <p class="lg-err" aria-live="polite">${esc(U.err)}</p>
       <button class="go" type="submit" ${SY.state==='loading'?'disabled':''}>만들고 들어가기</button>
       <p class="lg-note">이 비밀번호는 학습자끼리 기록이 섞이지 않게 하는 간단한 잠금이에요. 다른 곳에서 쓰는 비밀번호는 넣지 마세요.</p>
+      ${SRV()?'<p class="lg-note">이 사이트는 학습 이름·접속 시간·학습 점수를 관리자에게 보내요. 비밀번호는 보내지 않아요.</p>':''}
     </form>`;
     const b=$('#lg-back');if(b)b.onclick=()=>{U.step='list';renderLogin()};
     $('#nw-name').focus();
@@ -1177,7 +1204,7 @@ function renderLogin(){
       const pid=await createProfile(name,p1,!!$('#nw-adopt')?.checked);U.err='';enter(pid)};
   }
 }
-function enter(pid){setMe(pid);LG_UI.step='list';LG_UI.pin='';sess=null;stats();go('today')}
+function enter(pid){setMe(pid);report({id:`${pid}.in.${Date.now()}`,lang:'in',result:'login'});LG_UI.step='list';LG_UI.pin='';sess=null;stats();go('today')}
 function logout(){clearInterval(timer);sess=null;setMe(null);LG_UI.step='list';go('login')}
 
 /* ================= today's briefing ================= */
@@ -1292,7 +1319,7 @@ function boot(d){
   if(d&&d.me&&PROFILES[d.me])setMe(d.me);
   if(d&&d.sess&&ME)sess=d.sess;
   fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
-    DATA=j;initSync();route();if(sess&&!sess.done)tick();
+    DATA=j;initSync();route();if(sess&&!sess.done)tick();flushOutbox();
   }).catch(e=>{$('#app').innerHTML=`<div class="err"><b>문제 데이터를 불러오지 못했어요.</b><p>잠시 후 새로고침해 주세요. (${esc(e.message)})</p></div>`});
 }
 H?.snapshot?.(()=>({sel,sess,me:ME}));
