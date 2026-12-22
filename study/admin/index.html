@@ -147,6 +147,7 @@ const $=id=>document.getElementById(id);
 const TN={wd:'토익 단어',cp:'토익 영작',rd:'토익 독해',ss:'Skim & Scan',rc:'RC 모의고사',swd:'SAT 단어',rw:'SAT R&W',mt:'SAT Math',md:'SAT 미니 모듈',mix:'틀린 문제 복습',in:'로그인'};
 const LVN={l:'하',m:'중',h:'상'};
 const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const normDay=v=>{const s=String(v==null?'':v).trim();if(!s)return'';let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');m=s.match(/^[A-Za-z]{3} ([A-Za-z]{3}) (\d{1,2}) (\d{4})/);if(m){const mo='JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[1])/3+1;if(mo>0)return m[3]+'-'+String(mo).padStart(2,'0')+'-'+m[2].padStart(2,'0')}const d=new Date(s);if(isNaN(d))return'';return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const localDay=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const tm=ms=>{const d=new Date(ms);return localDay(ms).slice(5)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const pct=(a,b)=>b?Math.round(a/b*100):null;
@@ -169,7 +170,7 @@ async function load(){
     if(j&&j.error==='key')return lockUp('관리자 키가 맞지 않아요.');
     if(!Array.isArray(j))throw new Error('format');
     ROWS=j.filter(v=>v.game==='study').map(v=>{const m=String(v.result).match(/^(\d+)\/(\d+)\|?(\w)?/);const k=v.lang==='in'?'login':v.lang==='hb'?'hb':v.lang==='hw'?'hw':'sess';return{...v,name:String(v.name||'(이름 없음)'),k,sc:m?+m[1]:0,tt:m?+m[2]:0,lv:m&&m[3]||''}});
-    try{const h=await (await fetch(api('hw=all&key='+encodeURIComponent(KEY)))).json();HWOK=Array.isArray(h)&&!(h[0]&&'game' in h[0]);HWL=HWOK?h:[]}catch(e){HWOK=false;HWL=[]}
+    try{const h=await (await fetch(api('hw=all&key='+encodeURIComponent(KEY)))).json();HWOK=Array.isArray(h)&&!(h[0]&&'game' in h[0]);HWL=HWOK?h.map(x=>({...x,due:normDay(x.due)})):[]}catch(e){HWOK=false;HWL=[]}
     msg('');$('dash').hidden=false;$('lock').hidden=true;$('tools').hidden=false;$('upgrade').hidden=HWOK;render();$('upd').textContent='업데이트 '+new Date().toLocaleTimeString('ko-KR')+' · 30초마다 자동';
   }catch(e){if($('dash').hidden){$('lock').hidden=false;msg('서버에 연결하지 못했어요. 인터넷 연결을 확인하거나 잠시 뒤 다시 시도해 주세요.')}}
 }

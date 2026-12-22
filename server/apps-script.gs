@@ -54,7 +54,7 @@ function dayOf_(v) {
 function hwRows_() {
   const s = hwSheet_(), n = s.getLastRow() - 1;
   const rows = n > 0 ? s.getRange(2, 1, n, HW_COLS.length).getValues() : [];
-  return rows.map(r => { const o = {}; HW_COLS.forEach((c, i) => o[c] = String(r[i])); o.count = Number(o.count) || 0; o.created = Number(o.created) || 0; return o; });
+  return rows.map(r => { const o = {}; HW_COLS.forEach((c, i) => o[c] = c === 'due' ? (r[i] ? dayOf_(r[i]) : '') : String(r[i])); o.count = Number(o.count) || 0; o.created = Number(o.created) || 0; return o; });
 }
 
 function doPost(e) {
