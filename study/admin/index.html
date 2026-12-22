@@ -9,19 +9,34 @@
 <style>
 :root{--sea:#0a2540;--sea2:#123a5f;--sky:#8fd3ff;--pink:#ff5c8a;--ink:#0a2540;--mut:#4b6077;--line:#d8e2ec;--card:#f2f6fa;--bg:#fff}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard",system-ui,-apple-system,sans-serif;word-break:keep-all;overflow-x:clip}
 .top{background:var(--sea);color:#fff;padding:22px max(5vw,16px) 26px}
 .wrap{max-width:1200px;margin:0 auto}
 .top h1{margin:0;font:300 clamp(28px,4vw,40px)/1.1 "Pretendard",sans-serif;letter-spacing:-.02em}
 .top h1 b{font-weight:700}
 .top p{color:#b9d4ea;margin:8px 0 18px;font-size:15px}
-.set{display:grid;grid-template-columns:minmax(0,1fr) 220px auto;gap:10px;align-items:end}
-.set label{display:block;font-size:13px;color:#b9d4ea;font-weight:600;margin-bottom:4px}
 input{width:100%;height:46px;border-radius:12px;border:0;padding:0 14px;font:16px "Pretendard",sans-serif;color:var(--sea);background:#fff}
 button{height:46px;border-radius:12px;border:0;padding:0 18px;font:700 16px "Pretendard",sans-serif;cursor:pointer;background:var(--pink);color:#fff}
 button.sec{background:#ffffff1a;color:#fff;border:1.5px solid #ffffff40}
 button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-#msg{margin:14px 0 0;padding:10px 14px;border-radius:12px;background:#ff5c8a26;color:#fff;display:none}
+#msg{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:#ff5c8a1f;color:#b3123f;display:none;font-size:15px}
+.bar1{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.top p{margin-bottom:0}
+.lock{max-width:400px;margin:30px auto 10px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:30px 26px;text-align:center;box-shadow:0 18px 50px #0a254014}
+.lk-ic{width:72px;height:72px;border-radius:50%;background:var(--sky);display:grid;place-items:center;margin:0 auto 14px}
+.lock h2{display:block;margin:0;font-size:24px}
+.lk-sub{color:var(--mut);margin:6px 0 18px}
+.lock input#key{background:var(--card);height:54px;font-size:18px;text-align:center;letter-spacing:.08em}
+.lk-chk{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mut);font-size:14px;margin:12px 0}
+.lk-chk input{width:18px;height:18px}
+.lock button{width:100%;height:52px;font-size:18px}
+.lk-adv{margin-top:18px;text-align:left;color:var(--mut);font-size:14px}
+.lk-adv summary{cursor:pointer;text-align:center}
+.lk-adv input{background:var(--card);margin:10px 0 6px;font-size:14px}
+.lk-shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){.lk-shake{animation:none}}
 .btnrow{display:flex;gap:8px}
 main{padding:24px max(5vw,16px) 60px}
 .kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
@@ -49,19 +64,14 @@ tbody tr.on{background:#e3f2fd}
 .bar b{text-align:right;font-variant-numeric:tabular-nums}
 .note{color:var(--mut);font-size:14px;margin-top:14px}
 .empty{color:var(--mut);padding:30px;text-align:center;border:2px dashed var(--line);border-radius:16px}
-@media(max-width:760px){.set{grid-template-columns:minmax(0,1fr)}.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <h1>오늘의 학습 <b>관리자</b></h1>
-  <p>학습 사이트(/study/) 학습자의 접속과 점수만 보는 화면이에요. AIES 체험 게임 기록은 여기 나오지 않아요.</p>
-  <div class="set">
-    <div><label for="url">서버 주소</label><input id="url" placeholder="https://script.google.com/macros/s/…/exec"></div>
-    <div><label for="key">관리자 키</label><input id="key" type="password" autocomplete="off" placeholder="ADMIN_KEY"></div>
-    <div class="btnrow"><button id="save">연결</button><button id="csv" class="sec" title="학습 기록을 엑셀·구글 시트에서 열 수 있는 파일로 내려받아요">CSV 내려받기</button></div>
-  </div>
-  <p id="msg" role="status"></p>
+  <div class="bar1"><h1>오늘의 학습 <b>관리자</b></h1>
+    <div class="btnrow" id="tools" hidden><button id="csv" class="sec" title="학습 기록을 엑셀·구글 시트에서 열 수 있는 파일로 내려받아요">CSV 내려받기</button><button id="out" class="sec">잠그기</button></div></div>
+  <p>학습 사이트 학습자의 접속과 점수만 보는 화면이에요. AIES 체험 게임 기록은 나오지 않아요.</p>
 </div></header>
 
 <main><div class="wrap">
@@ -80,7 +90,16 @@ tbody tr.on{background:#e3f2fd}
     <div class="tbl" style="max-height:420px"><table><thead><tr><th>시간</th><th>이름</th><th>활동</th><th>난이도</th><th>점수</th></tr></thead><tbody id="sab"></tbody></table></div>
     <p class="note">비밀번호는 서버로 보내지 않아서 여기에도 나오지 않아요. 같은 이름은 한 사람으로 합쳐서 보여 줘요. 기록은 지금 AIES Google 시트의 visits 탭에 game=study 줄로 쌓여요. 학습용 시트를 따로 만들면 study/config.js에 새 주소를 넣으세요.</p>
   </div>
-  <div class="empty" id="guide">서버 주소와 관리자 키를 넣고 <b>연결</b>을 누르세요. 관리자 키는 AIES 관리자 화면에서 쓰는 키와 같아요.</div>
+  <form class="lock" id="lock" novalidate>
+    <div class="lk-ic" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#0a2540"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="#0a2540" stroke-width="2.2" fill="none"/><circle cx="12" cy="15.5" r="1.6" fill="#8fd3ff"/></svg></div>
+    <h2>관리자 확인</h2>
+    <p class="lk-sub">관리자 키를 넣으면 학습자 기록이 열려요.</p>
+    <input id="key" type="password" autocomplete="current-password" placeholder="관리자 키" aria-label="관리자 키">
+    <label class="lk-chk"><input type="checkbox" id="remember" checked> 이 기기에서 기억하기</label>
+    <button id="save" type="submit">열기</button>
+    <p id="msg" role="status"></p>
+    <details class="lk-adv"><summary>서버 주소 바꾸기</summary><input id="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="서버 주소"><small>보통은 바꿀 필요 없어요. 학습용 Google 시트를 새로 만들었을 때만 바꾸세요.</small></details>
+  </form>
 </div></main>
 
 <script src="../../config.js"></script>
@@ -95,17 +114,18 @@ const localDay=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+String(d.get
 const tm=ms=>{const d=new Date(ms);return localDay(ms).slice(5)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const pct=(a,b)=>b?Math.round(a/b*100):null;
 let ROWS=[],PICK=null,timer=null;
-function msg(s){const m=$('msg');m.textContent=s;m.style.display=s?'block':'none'}
+function msg(s){const m=$('msg');m.textContent=s;m.style.display=s?'block':'none';if(s){const l=$('lock');l.classList.remove('lk-shake');void l.offsetWidth;l.classList.add('lk-shake')}}
 function td(tr,text,cls){const c=document.createElement('td');if(cls){const s=document.createElement('span');s.className=cls;s.textContent=text;c.append(s)}else c.textContent=String(text);tr.append(c)}
 $('url').value=store.get('study.admin.url')||window.STUDY_SERVER||'';$('key').value=store.get('study.admin.key');
+let KEY=store.get('study.admin.key');
 async function load(){
-  const url=$('url').value.trim(),key=$('key').value;if(!url){msg('서버 주소를 넣어 주세요.');return}
+  const url=$('url').value.trim(),key=KEY;if(!url){$('lock').hidden=false;$('lock').querySelector('details').open=true;msg('서버 주소가 비어 있어요. 아래에서 넣어 주세요.');return}
   try{const r=await fetch(url+(url.includes('?')?'&':'?')+'key='+encodeURIComponent(key));const j=await r.json();
-    if(j&&j.error==='key'){msg('관리자 키가 맞지 않아요.');return}
+    if(j&&j.error==='key'){KEY='';store.set('study.admin.key','');clearInterval(timer);$('dash').hidden=true;$('tools').hidden=true;$('lock').hidden=false;$('key').value='';$('key').focus();msg('관리자 키가 맞지 않아요.');return}
     if(!Array.isArray(j))throw new Error('format');
     ROWS=j.filter(v=>v.game==='study').map(v=>{const m=String(v.result).match(/^(\d+)\/(\d+)\|?(\w)?/);return{...v,name:String(v.name||'(이름 없음)'),login:v.lang==='in',sc:m?+m[1]:0,tt:m?+m[2]:0,lv:m&&m[3]||''}});
-    msg('');$('dash').hidden=false;$('guide').hidden=true;render();$('upd').textContent='업데이트 '+new Date().toLocaleTimeString('ko-KR')+' · 30초마다 자동';
-  }catch(e){msg('서버에 연결하지 못했어요. 주소와 배포 설정(액세스: 모든 사용자)을 확인해 주세요.')}
+    msg('');$('dash').hidden=false;$('lock').hidden=true;$('tools').hidden=false;render();$('upd').textContent='업데이트 '+new Date().toLocaleTimeString('ko-KR')+' · 30초마다 자동';
+  }catch(e){if($('dash').hidden){$('lock').hidden=false;msg('서버에 연결하지 못했어요. 인터넷 연결을 확인하거나 잠시 뒤 다시 시도해 주세요.')}}
 }
 function people(){const P={};ROWS.forEach(v=>{const o=P[v.name]||(P[v.name]={name:v.name,last:0,logins:0,sess:0,sc:0,tt:0,recent:null});o.last=Math.max(o.last,v.ts);if(v.login)o.logins++;else{o.sess++;o.sc+=v.sc;o.tt+=v.tt;if(!o.recent||v.ts>o.recent.ts)o.recent=v}});return Object.values(P)}
 function render(){
@@ -146,13 +166,14 @@ function detail(){
   for(const v of mine.sort((a,b)=>b.ts-a.ts).slice(0,30)){const tr=document.createElement('tr');td(tr,tm(v.ts));td(tr,TN[v.lang]||v.lang);td(tr,LVN[v.lv]||'혼합');td(tr,v.sc+'/'+v.tt+' ('+pct(v.sc,v.tt)+'%)');bd.append(tr)}
   t.append(bd);tbl.append(t);D.append(tbl);
 }
-$('save').onclick=()=>{store.set('study.admin.url',$('url').value.trim());store.set('study.admin.key',$('key').value);load();clearInterval(timer);timer=setInterval(load,30000)};
+$('lock').onsubmit=e=>{e.preventDefault();KEY=$('key').value;if(!KEY){msg('관리자 키를 넣어 주세요.');return}store.set('study.admin.url',$('url').value.trim());store.set('study.admin.key',$('remember').checked?KEY:'');load();clearInterval(timer);timer=setInterval(load,30000)};
+$('out').onclick=()=>{KEY='';store.set('study.admin.key','');clearInterval(timer);ROWS=[];PICK=null;$('dash').hidden=true;$('tools').hidden=true;$('lock').hidden=false;$('key').value='';msg('');$('key').focus()};
 $('sq').oninput=render;
 $('csv').onclick=()=>{if(!ROWS.length){msg('먼저 연결해 주세요.');return}
   const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
   const lines=['시간,이름,활동,난이도,맞힌 수,문제 수,정답률',...[...ROWS].sort((a,b)=>a.ts-b.ts).map(v=>[new Date(v.ts).toLocaleString('ko-KR'),v.name,TN[v.lang]||v.lang,v.login?'':(LVN[v.lv]||'혼합'),v.login?'':v.sc,v.login?'':v.tt,v.login?'':pct(v.sc,v.tt)+'%'].map(q).join(','))];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}));a.download='study-records-'+localDay(Date.now())+'.csv';a.click()};
-if($('url').value&&$('key').value){load();timer=setInterval(load,30000)}
+if(KEY){$('lock').hidden=true;load();timer=setInterval(load,30000)}else $('key').focus();
 }
 </script>
 </body>
