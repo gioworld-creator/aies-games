@@ -162,7 +162,7 @@ function dailyDigest() {
   const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
   const s = sheet_(), n = s.getLastRow() - 1;
   const rows = (n > 0 ? s.getRange(2, 1, n, COLS.length).getValues() : []).filter(r => String(r[0]) === 'study');
-  const TN = { wd: '토익 단어', cp: '토익 영작', rd: '토익 독해', ss: 'Skim & Scan', rc: 'RC 모의고사', swd: 'SAT 단어', rw: 'SAT R&W', mt: 'SAT Math', md: 'SAT 미니 모듈', mix: '오답 복습' };
+  const TN = { p5: '토익 Part 5', wd: '토익 단어', cp: '토익 영작', rd: '토익 독해', ss: 'Skim & Scan', rc: 'RC 모의고사', swd: 'SAT 단어', rw: 'SAT R&W', mt: 'SAT Math', md: 'SAT 미니 모듈', mix: '오답 복습' };
   const P = {};
   rows.forEach(r => {
     const id = String(r[1]), pid = id.split('.')[0], lang = String(r[3]), ts = r[4] instanceof Date ? r[4].getTime() : Number(r[4]) || 0;
