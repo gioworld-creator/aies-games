@@ -24,6 +24,12 @@ h1,h2,h3{line-height:1.12;margin:0}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+
+.say{display:inline-grid;place-items:center;width:36px;height:36px;margin:0 0 0 10px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ok);cursor:pointer;vertical-align:middle;flex:none}
+.say:hover{border-color:var(--ok)}.say:active{transform:scale(.94)}
+h3 .say,p .say{width:30px;height:30px;margin-left:6px}h3 .say svg,p .say svg{width:17px;height:17px}
+.recent li.past,#rtab tr.past{cursor:pointer}.recent li.past:hover{outline:2px solid var(--sky)}#rtab tr.past:hover td{background:var(--card)}
+.recent li.past u,#rtab u.pv{color:var(--ok);text-decoration:none;font-weight:600}#rtab u.pv{font-size:13px;margin-left:6px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -691,7 +697,7 @@ function stats(){
   const top=Object.keys(W).filter(k=>W[k][0]<W[k][1]).sort((a,b)=>(W[b][1]-W[b][0])-(W[a][1]-W[a][0])).slice(0,3);
   $('#weak').innerHTML=top.length?`<h3>요즘 자주 틀리는 유형</h3><ul>${top.map(k=>`<li><b>${esc(k)}</b><em>${W[k][1]-W[k][0]}개 틀림 / ${W[k][1]}</em><span>${esc(TIP[k]||'')}</span></li>`).join('')}</ul>`:'';
   const rec=DB.log.slice(-5).reverse();
-  $('#recent').innerHTML=rec.length?rec.map(r=>`<li><b>${esc(r.label)}</b><em>${r.score}/${r.total}</em><span>${esc(r.day)} · ${mmss(r.sec)}</span></li>`).join(''):'<li class="empty" style="display:block">아직 기록이 없어요. 위에서 첫 학습을 시작하면 여기에 쌓여요.</li>';
+  $('#recent').innerHTML=rec.length?rec.map(r=>{const can=hasSnap(r.id);return `<li${can?` class="past" data-past="${esc(r.id)}" tabindex="0" role="button" title="푼 문제 다시 보기"`:''}><b>${esc(r.label)}</b><em>${r.score}/${r.total}</em><span>${esc(r.day)} · ${mmss(r.sec)}${can?' · <u>다시 보기</u>':''}</span></li>`}).join(''):'<li class="empty" style="display:block">아직 기록이 없어요. 위에서 첫 학습을 시작하면 여기에 쌓여요.</li>';
   const rs=$('#resume');
   if(sess&&!sess.done){rs.classList.remove('hide');rs.textContent=`하던 학습 이어서: ${sess.label}`}else rs.classList.add('hide');
 }
@@ -735,13 +741,28 @@ const nextBtn=(label)=>`<div class="btns"><button class="btn pk" id="next">${ses
 function bindNext(f){const g=sess.type==='mix'?rMix:f;const n=$('#next');if(n){n.onclick=()=>{if(++sess.idx>=sess.items.length)finish();else g()};n.focus()}}
 function rMix(){const k=sess.items[sess.idx].kind;({word:rWords,compose:rCompose,rw:rSatQ,math:rSatQ})[k]()}
 
+/* pronunciation: browser speech (English, US) */
+const CAN_SAY=typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined';
+let SAY_LAST={w:'',t:0};
+function sayWord(w){
+  if(!CAN_SAY||!w)return;const now=Date.now(),slow=SAY_LAST.w===w&&now-SAY_LAST.t<4000&&!SAY_LAST.slow;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=slow?.55:.9;
+    const v=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));const pick=v.find(v=>/Samantha|Google US|Microsoft (Aria|Jenny|Zira)/i.test(v.name))||v[0];if(pick)u.voice=pick;
+    speechSynthesis.speak(u)}catch(e){}
+  SAY_LAST={w,t:now,slow};
+}
+const sayBtn=w=>CAN_SAY&&w?`<button type="button" class="say" data-say="${esc(w)}" title="발음 듣기 (한 번 더 누르면 천천히)" aria-label="${esc(w)} 발음 듣기"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`:'';
+document.addEventListener('click',e=>{const p=e.target.closest&&e.target.closest('[data-past]');if(p)openPast(p.dataset.past)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.past)openPast(e.target.dataset.past)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-say]');if(b){e.preventDefault();e.stopPropagation();sayWord(b.dataset.say)}},true);
+
 /* words (토익 · SAT) */
 function rWords(){
   const it=sess.items[sess.idx];setProg(sess.idx,sess.items.length);const r=sess.res[sess.idx];
   $('#sbody').innerHTML=`<div class="qcard"><p class="kicker">${sess.idx+1} / ${sess.items.length} · ${it.rev?'뜻에 맞는 단어는?':'이 단어의 뜻은?'}</p>
-  <h2 class="big ${it.rev?'ko':''}">${esc(it.q)}</h2>
+  <h2 class="big ${it.rev?'ko':''}">${esc(it.q)}${it.rev?'':sayBtn(it.q)}</h2>
   <div class="opts">${it.choices.map((c,k)=>`<button class="opt ${r?(c===it.ans?'ok':(r.mine===c?'no':'')):''}" data-k="${k}" ${r?'disabled':''}><span class="l">${'ABCD'[k]}</span><span>${esc(c)}</span></button>`).join('')}</div>
-  ${r?`<div class="fb"><b class="${r.ok?'ok':'no'}">${r.ok?'정답이에요':'아쉬워요'}</b><p><b>${esc(it.rev?it.ans:it.q)}</b> · ${esc(it.tip)}</p></div>${nextBtn('다음 단어')}`:''}</div>`;
+  ${r?`<div class="fb"><b class="${r.ok?'ok':'no'}">${r.ok?'정답이에요':'아쉬워요'}</b><p><b>${esc(it.rev?it.ans:it.q)}</b>${sayBtn(it.rev?it.ans:it.q)} · ${esc(it.tip)}</p></div>${nextBtn('다음 단어')}`:''}</div>`;
   $('#sbody').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const c=it.choices[+b.dataset.k];sess.res[sess.idx]={id:it.id,ok:c===it.ans,mine:c};rWords()});
   bindNext(rWords);
 }
@@ -1045,14 +1066,23 @@ function rSkim(){
 }
 
 /* ================= finish & result ================= */
+const SNAPK=()=>K+'.snap.'+(ME||'_');
+const readSnaps=()=>{try{return JSON.parse(localStorage.getItem(SNAPK()))||[]}catch(e){return[]}};
+function saveSnap(logId){
+  let a=readSnaps().filter(s=>s.logId!==logId);
+  const s=JSON.parse(JSON.stringify(sess));s.logId=logId;delete s.past;a.push(s);
+  for(let keep=20;keep>0;keep-=4){try{localStorage.setItem(SNAPK(),JSON.stringify(a.slice(-keep)));return}catch(e){}}
+}
+const hasSnap=id=>readSnaps().some(s=>s.logId===id);
+function openPast(id){const s=readSnaps().find(x=>x.logId===id);if(!s)return;clearInterval(timer);sess={...s,done:true,past:true};go('result')}
 function finish(secOverride){
   const sec=secOverride??elapsed();sess.done=true;sess.sec=sec;clearInterval(timer);
   const score=sess.res.filter(r=>r&&r.ok).length,total=sess.res.length,ts=Date.now();
   const e={id:'l'+ts,ts,day:dayKey(),subj:sess.subj,type:sess.type,lv:sess.lv,label:sess.label,score,total,sec,cats:tally()};
-  DB.log.push(e);
+  DB.log.push(e);sess.logId=e.id;
   const wp={};
   if(sess.type!=='skim')sess.res.forEach(r=>{if(!r)return;if(r.ok){if(DB.wrong[r.id]){delete DB.wrong[r.id];wp[r.id]=null}}else{const v={type:groupOf(r.id),ts,mine:r.mine};DB.wrong[r.id]=v;wp[r.id]=v}});
-  localSave();writeLog(e);writeWrong(wp);
+  localSave();writeLog(e);writeWrong(wp);try{saveSnap(e.id)}catch(err){}
   report({id:`${ME}.${e.id}`,lang:TCODE[e.type]||e.type,result:`${score}/${total}|${String(e.lv)[0]}`});
   if(sess.hw){DB.hwDone={...(DB.hwDone||{}),[sess.hw]:{score,total,ts}};localSave();report({id:`${ME}.hw.${sess.hw}`,lang:'hw',result:`${score}/${total}`})}
   go('result');
@@ -1064,7 +1094,7 @@ function satResult(it,r){
 }
 function resultItem(r,i){
   const t=sess.type==='mix'?({word:'words',compose:'compose',rw:'rw',math:'math'})[sess.items[i]?.kind]:sess.type;let h='';
-  if(t==='words'||t==='satwords'){const it=sess.items[i];h=`<h3>${esc(it.q)}</h3><p class="row"><b>정답</b>${esc(it.ans)}</p>${r.ok?'':`<p class="row"><b>내 답</b>${esc(r.mine)}</p>`}<details><summary>암기 포인트</summary>${esc(it.tip)}</details>`}
+  if(t==='words'||t==='satwords'){const it=sess.items[i];h=`<h3>${esc(it.q)}${it.rev?'':sayBtn(it.q)}</h3><p class="row"><b>정답</b>${esc(it.ans)}${it.rev?sayBtn(it.ans):''}</p>${r.ok?'':`<p class="row"><b>내 답</b>${esc(r.mine)}</p>`}<details><summary>암기 포인트</summary>${esc(it.tip)}</details>`}
   else if(t==='compose'){const it=sess.items[i];h=`<h3>${esc(it.ko)}</h3><p class="row ans"><b>정답</b>${esc(it.ans)}</p>${r.level&&r.level!=='ok'?`<p class="row"><b>평가</b>${HEAD[r.level]}</p>${diagHTML(r,it.chunks)}`:''}<details><summary>해설</summary>${esc(it.exp)}</details>`}
   else if(t==='rw'||t==='math'||t==='module')h=satResult(sess.items[i],r);
   else if(t==='skim')h=`<h3>${esc(r.q)}</h3><p class="row"><b>내 답</b>${esc(r.mine||'(비어 있음)')}</p><p class="row"><b>정답</b>${esc(r.a)}</p>`;
@@ -1078,7 +1108,7 @@ function renderResult(){
   $('#ring-arc').setAttribute('stroke-dasharray',`${(p/100*326.7).toFixed(1)} 327`);
   $('#r-pct').textContent=p+'%';$('#r-frac').textContent=`${score} / ${total}`;
   $('#r-title').textContent=p>=90?'완벽에 가까워요':p>=70?'잘했어요':p>=50?'조금만 더 하면 돼요':'오답노트로 한 번 더 봐요';
-  $('#r-sub').textContent=`${sess.label} · 걸린 시간 ${mmss(sess.sec)}${sess.type==='skim'?` (Skim ${mmss(sess.tSkim)} · Scan ${mmss(sess.tScan)})`:''}`;
+  $('#r-sub').textContent=`${sess.past?(DB.log.find(r=>r.id===sess.logId)?.day||'')+' 학습 다시 보기 · ':''}${sess.label} · 걸린 시간 ${mmss(sess.sec)}${sess.type==='skim'?` (Skim ${mmss(sess.tSkim)} · Scan ${mmss(sess.tScan)})`:''}`;
   let parts='';
   if(sess.type==='rc')parts=[5,6,7].map(pt=>{const rs=sess.res.filter(r=>r.part===pt);return `<span>Part ${pt} · ${rs.filter(r=>r.ok).length}/${rs.length}</span>`}).join('');
   if(sess.type==='module')parts=[['rw','Reading & Writing'],['math','Math']].map(([k,n])=>{const rs=sess.res.filter(r=>r.part===k);return `<span>${n} · ${rs.filter(r=>r.ok).length}/${rs.length}</span>`}).join('');
@@ -1100,7 +1130,7 @@ function renderReview(){
   let h='';
   if(!ids.length)h=`<div class="empty" style="max-width:700px;margin:0 auto">오답노트가 비어 있어요. 문제를 풀다 틀리면 여기에 자동으로 모여요.</div>`;
   const grp=(g,title,unit,body,retry)=>{const xs=by(g);if(!xs.length)return'';return `<div class="group"><header><h2>${esc(title)}<small>${xs.length}${unit}</small></h2>${retry?`<button class="btn pk" data-retry="${g}">모두 다시 풀기</button>`:''}</header><div class="rlist">${xs.map(body).join('')}</div></div>`};
-  const word=id=>{const [pre,lv,i]=id.split('-');const w=(pre==='sw'?DATA.sat.words:DATA.words)[lv]?.[+i];return w?`<div class="ritem no"><h3>${esc(w.w)} · ${esc(w.m)}</h3><p class="row">${esc(w.tip)}</p></div>`:''};
+  const word=id=>{const [pre,lv,i]=id.split('-');const w=(pre==='sw'?DATA.sat.words:DATA.words)[lv]?.[+i];return w?`<div class="ritem no"><h3>${esc(w.w)}${sayBtn(w.w)} · ${esc(w.m)}</h3><p class="row">${esc(w.tip)}</p></div>`:''};
   const mine=id=>DB.wrong[id]?.mine;
   const qcard=(id,q,title)=>`<div class="ritem no"><span class="mark">${esc(title)}</span><h3>${esc(q.stem||'빈칸 문제').split('\n').join(' ')}</h3><p class="row"><b>정답</b>(${q.a}) ${esc(q.opts['ABCD'.indexOf(q.a)])}</p><p class="row"><b>내 답</b>${mine(id)?`(${esc(mine(id))}) ${esc(q.opts['ABCD'.indexOf(mine(id))]||'')}`:'선택 안 함'}</p><details open><summary>해설</summary>${esc(q.exp)}</details><div class="btns"><button class="btn ghost" data-del="${esc(id)}">이해했어요 · 지우기</button></div></div>`;
   const satc=id=>{const [pre,lv,i]=id.split('-');const q=(pre==='sr'?DATA.sat.rw:DATA.sat.math)[lv]?.[+i];if(!q)return'';const right=q.spr?esc(q.a):`(${q.a}) ${esc(q.o['ABCD'.indexOf(q.a)])}`;return `<div class="ritem no"><span class="mark">${esc(LV[lv])} · ${esc(q.dom||'Math')}</span><h3>${esc(q.s).split('\n').join(' ')}</h3>${q.p?`<details><summary>지문 보기</summary>${esc(q.p)}</details>`:''}<p class="row"><b>정답</b>${right}</p><details><summary>해설</summary>${esc(q.e)}</details></div>`};
@@ -1124,7 +1154,7 @@ function renderRecords(){
   let c='';for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dayKey(d),n=days[k]||0;c+=`<div class="${n>=30?'on2':n?'on':''}" title="${k} · ${n}문항">${d.getDate()}</div>`}
   $('#cal').innerHTML=c;
   const rows=[...DB.log].reverse();
-  $('#rtab tbody').innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(r.day)}</td><td>${esc(r.label)}</td><td>${esc(LV[r.lv]||'오답')}</td><td class="n">${r.score}/${r.total}</td><td>${mmss(r.sec)}</td></tr>`).join(''):`<tr><td colspan="5" class="empty">아직 기록이 없어요.</td></tr>`;
+  $('#rtab tbody').innerHTML=rows.length?rows.map(r=>{const can=hasSnap(r.id);return `<tr${can?` class="past" data-past="${esc(r.id)}" tabindex="0" title="푼 문제 다시 보기"`:''}><td>${esc(r.day)}</td><td>${esc(r.label)}${can?' <u class="pv">다시 보기</u>':''}</td><td>${esc(LV[r.lv]||'오답')}</td><td class="n">${r.score}/${r.total}</td><td>${mmss(r.sec)}</td></tr>`}).join(''):`<tr><td colspan="5" class="empty">아직 기록이 없어요.</td></tr>`;
 }
 
 
