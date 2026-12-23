@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오늘의 학습</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a2540">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="오늘의 학습">
 <meta name="claude:search" content="토익·SAT 공부용 개인 학습 사이트. 홈에서 과목(토익 또는 SAT), 학습 유형(단어, 영작 조각 배열, Part 7 독해, Skim & Scan, RC 모의고사, SAT Reading & Writing, Math, 미니 모듈), 난이도를 골라 바로 문제를 풀고 자동 채점과 해설을 봅니다. 짙은 남색 첫 화면에 단계별 선택 띠가 있고, 아래에 학습자별 로그인(이름과 숫자 비밀번호), 오늘의 학습 브리핑, 학습 기록과 오답노트가 있습니다. 영어 시험 대비 문제 풀이 웹앱, 학습 플래너와 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&display=swap">
@@ -30,6 +35,17 @@ h1,h2,h3{line-height:1.12;margin:0}
 h3 .say,p .say{width:30px;height:30px;margin-left:6px}h3 .say svg,p .say svg{width:17px;height:17px}
 .recent li.past,#rtab tr.past{cursor:pointer}.recent li.past:hover{outline:2px solid var(--sky)}#rtab tr.past:hover td{background:var(--card)}
 .recent li.past u,#rtab u.pv{color:var(--ok);text-decoration:none;font-weight:600}#rtab u.pv{font-size:13px;margin-left:6px}
+
+.bgoal{padding:14px clamp(16px,2.2vw,22px);margin-top:clamp(16px,2.4vw,24px)}
+.gl{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.gl-d{display:grid;gap:2px;min-width:120px}.gl-d small{color:#4b6077;font-weight:600}.gl-d b{font:700 34px/1 var(--g);color:var(--pink)}.gl-d span{color:#4b6077;font-size:14px}
+.gl-w{flex:1;min-width:200px;display:grid;gap:8px}.gl-wt{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.gl-wt span{color:#4b6077;font-size:14px}
+.gl-w .tr{height:10px;border-radius:6px;background:#e6eef5;overflow:hidden}.gl-w .tr i{display:block;height:100%;background:var(--sea2);border-radius:6px}
+.gl-empty{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}.gl-empty span{color:#4b6077}
+.gl-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}.gl-form label{display:grid;gap:4px;font-size:13px;font-weight:600;color:#4b6077}
+.gl-form input,.gl-form select{font:inherit;padding:9px 10px;border:1px solid #c9d6e2;border-radius:10px;background:#fff;color:#0a2540;min-width:0}.gl-btns{display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1}
+.binstall{margin-top:clamp(16px,2.4vw,24px);display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;background:#eaf6ff}.binstall span{flex:1;min-width:180px;font-size:14px}
+[hidden]{display:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -141,6 +157,8 @@ body.out .top nav{display:none}
 </style>
 <div class="bhead band"><div class="wrap">
   <div id="brief-head"></div>
+  <div class="bcard binstall" id="brief-install" hidden></div>
+  <div class="bcard bgoal" id="brief-goal"></div>
   <div class="bcard bhw" id="brief-hw" hidden></div>
   <div class="bgrid"><div class="bcard" id="brief-y"></div><div class="bcard" id="brief-today"></div></div>
   <div class="bcard bweak" id="brief-weak"></div>
@@ -929,7 +947,7 @@ function rCompose(){
   <div class="line" id="line">${it.placed.map(k=>`<button class="tile" data-k="${k}" ${r?'disabled':''}>${esc(it.chunks[k])}</button>`).join('')}</div>
   <div class="bank">${it.order.map(k=>`<button class="tile ${it.placed.includes(k)?'used':''}" data-k="${k}" ${r?'disabled':''}>${esc(it.chunks[k])}</button>`).join('')}</div>
   ${it.showHint||r?`<p class="hint"><b>힌트</b> ${esc(it.hint)}</p>`:''}
-  ${r?`<div class="fb lv-${r.level||(r.ok?'ok':'off')}"><b class="${r.ok?'ok':'no'}">${HEAD[r.level||(r.ok?'ok':'off')]}</b>${r.level==='ok'?'':diagHTML(r,it.chunks)}<p class="ans"><span class="lbl">정답</span>${esc(it.ans)}</p><p>${esc(it.exp)}</p></div>${nextBtn('다음 문제')}`
+  ${r?`<div class="fb lv-${r.level||(r.ok?'ok':'off')}"><b class="${r.ok?'ok':'no'}">${HEAD[r.level||(r.ok?'ok':'off')]}</b>${r.level==='ok'?'':diagHTML(r,it.chunks)}<p class="ans"><span class="lbl">정답</span>${esc(it.ans)}${sayBtn(it.ans)}</p><p>${esc(it.exp)}</p></div>${nextBtn('다음 문제')}`
    :`<div class="btns"><button class="btn pk" id="check" ${it.placed.length?'':'disabled'}>확인</button><button class="btn ghost" id="undo" ${it.placed.length?'':'disabled'}>한 칸 되돌리기</button><button class="btn ghost" id="clear">지우기</button>${it.showHint?'':'<button class="btn ghost" id="hint">힌트 보기</button>'}</div>`}</div>`;
   if(!r){
     $('#line').querySelectorAll('.tile').forEach(b=>b.onclick=()=>{it.placed=it.placed.filter(k=>k!=+b.dataset.k);rCompose()});
@@ -1066,6 +1084,9 @@ function rSkim(){
 }
 
 /* ================= finish & result ================= */
+const SRS_GAP=[1,3,7];
+const dueOf=v=>v.due||((v.ts||0)+864e5);
+const dueIds=()=>{const t=dayKey();return Object.entries(DB.wrong).filter(([id,v])=>RETRY_PRE.includes(id.split('-')[0])&&dayKey(new Date(dueOf(v)))<=t).map(([id])=>id)};
 const SNAPK=()=>K+'.snap.'+(ME||'_');
 const readSnaps=()=>{try{return JSON.parse(localStorage.getItem(SNAPK()))||[]}catch(e){return[]}};
 function saveSnap(logId){
@@ -1081,9 +1102,10 @@ function finish(secOverride){
   const e={id:'l'+ts,ts,day:dayKey(),subj:sess.subj,type:sess.type,lv:sess.lv,label:sess.label,score,total,sec,cats:tally()};
   DB.log.push(e);sess.logId=e.id;
   const wp={};
-  if(sess.type!=='skim')sess.res.forEach(r=>{if(!r)return;if(r.ok){if(DB.wrong[r.id]){delete DB.wrong[r.id];wp[r.id]=null}}else{const v={type:groupOf(r.id),ts,mine:r.mine};DB.wrong[r.id]=v;wp[r.id]=v}});
+  if(sess.type!=='skim')sess.res.forEach(r=>{if(!r)return;const old=DB.wrong[r.id];if(r.ok){if(old){const st=old.st||0;if(dayKey(new Date(dueOf(old)))<=dayKey()){if(st>=2){delete DB.wrong[r.id];wp[r.id]=null}else{const v={...old,st:st+1,due:ts+SRS_GAP[st+1]*864e5};DB.wrong[r.id]=v;wp[r.id]=v}}}}else{const v={type:groupOf(r.id),ts,mine:r.mine,st:0,due:ts+SRS_GAP[0]*864e5};DB.wrong[r.id]=v;wp[r.id]=v}});
   localSave();writeLog(e);writeWrong(wp);try{saveSnap(e.id)}catch(err){}
-  report({id:`${ME}.${e.id}`,lang:TCODE[e.type]||e.type,result:`${score}/${total}|${String(e.lv)[0]}`});
+  {const wr=sess.type==='skim'?[]:sess.res.filter(r=>r&&!r.ok).map(r=>r.id).slice(0,40);const wc=Object.entries(e.cats||{}).filter(([,v])=>v[0]<v[1]).sort((x,y)=>(y[1][1]-y[1][0])-(x[1][1]-x[1][0])).slice(0,3).map(([k])=>k.replace(/[|,]/g,' '));
+  report({id:`${ME}.${e.id}`,lang:TCODE[e.type]||e.type,result:`${score}/${total}|${e.lv==='mix'?'x':String(e.lv)[0]}|${wr.join(',')}|${wc.join(',')}`.slice(0,480)})}
   if(sess.hw){DB.hwDone={...(DB.hwDone||{}),[sess.hw]:{score,total,ts}};localSave();report({id:`${ME}.hw.${sess.hw}`,lang:'hw',result:`${score}/${total}`})}
   go('result');
 }
@@ -1095,7 +1117,7 @@ function satResult(it,r){
 function resultItem(r,i){
   const t=sess.type==='mix'?({word:'words',compose:'compose',rw:'rw',math:'math'})[sess.items[i]?.kind]:sess.type;let h='';
   if(t==='words'||t==='satwords'){const it=sess.items[i];h=`<h3>${esc(it.q)}${it.rev?'':sayBtn(it.q)}</h3><p class="row"><b>정답</b>${esc(it.ans)}${it.rev?sayBtn(it.ans):''}</p>${r.ok?'':`<p class="row"><b>내 답</b>${esc(r.mine)}</p>`}<details><summary>암기 포인트</summary>${esc(it.tip)}</details>`}
-  else if(t==='compose'){const it=sess.items[i];h=`<h3>${esc(it.ko)}</h3><p class="row ans"><b>정답</b>${esc(it.ans)}</p>${r.level&&r.level!=='ok'?`<p class="row"><b>평가</b>${HEAD[r.level]}</p>${diagHTML(r,it.chunks)}`:''}<details><summary>해설</summary>${esc(it.exp)}</details>`}
+  else if(t==='compose'){const it=sess.items[i];h=`<h3>${esc(it.ko)}</h3><p class="row ans"><b>정답</b>${esc(it.ans)}${sayBtn(it.ans)}</p>${r.level&&r.level!=='ok'?`<p class="row"><b>평가</b>${HEAD[r.level]}</p>${diagHTML(r,it.chunks)}`:''}<details><summary>해설</summary>${esc(it.exp)}</details>`}
   else if(t==='rw'||t==='math'||t==='module')h=satResult(sess.items[i],r);
   else if(t==='skim')h=`<h3>${esc(r.q)}</h3><p class="row"><b>내 답</b>${esc(r.mine||'(비어 있음)')}</p><p class="row"><b>정답</b>${esc(r.a)}</p>`;
   else{const q=t==='rc'?rcList(sess.lv)[i].q:DATA.reading[sess.lv][sess.set].qs[i];
@@ -1171,6 +1193,16 @@ async function flushOutbox(){
       const now=read();const i=now.findIndex(x=>x.id===ev.id&&x.ts===ev.ts);if(i>=0)now.splice(i,1);try{localStorage.setItem(OBK,JSON.stringify(now))}catch(e){}}
   }finally{flushing=false}
 }
+let INSTALL_EV=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL_EV=e;if(view==='today')renderInstall()});
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function renderInstall(){
+  const B=$('#brief-install');if(!B)return;let off=false;try{off=localStorage.getItem(K+'.installoff')==='1'}catch(e){}
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),hostOk=/github\.io$|localhost/.test(location.hostname);
+  if(off||isStandalone()||!hostOk||(!INSTALL_EV&&!ios)){B.hidden=true;return}
+  B.hidden=false;B.innerHTML=`<span><b>홈 화면에 추가</b> ${INSTALL_EV?'아이콘을 누르면 바로 열려요.':"Safari 아래쪽 공유 버튼 → '홈 화면에 추가'를 누르면 앱처럼 열려요."}</span>${INSTALL_EV?'<button class="btn pk" id="in-go">추가하기</button>':''}<button class="btn ghost" id="in-x" aria-label="안내 닫기">닫기</button>`;
+  const g=$('#in-go');if(g)g.onclick=async()=>{const e=INSTALL_EV;INSTALL_EV=null;try{e.prompt();await e.userChoice}catch(x){}renderInstall()};
+  $('#in-x').onclick=()=>{try{localStorage.setItem(K+'.installoff','1')}catch(e){}B.hidden=true};
+}
 const RGK='study-site.v1.reg';
 function announceProfiles(){
   if(!SRV())return;let sent=[];try{sent=JSON.parse(localStorage.getItem(RGK))||[]}catch(e){}
@@ -1194,7 +1226,7 @@ const normDay=v=>{const s=String(v==null?'':v).trim();if(!s)return'';let m=s.mat
 let HW=[],HWAT=0;
 async function loadHW(force){
   if(!SRV()||!ME)return;if(!force&&Date.now()-HWAT<60000)return;HWAT=Date.now();
-  try{const u=SRV()+(SRV().includes('?')?'&':'?')+'hw=1&name='+encodeURIComponent(PROFILES[ME]?.name||'');
+  try{const u=SRV()+(SRV().includes('?')?'&':'?')+'hw=1&name='+encodeURIComponent(PROFILES[ME]?.name||'')+'&pid='+encodeURIComponent(ME);
     const j=await (await fetch(u)).json();HW=Array.isArray(j)?j.filter(h=>h&&h.id&&TYPES[h.type]&&LV[h.lv]).map(h=>({...h,due:normDay(h.due)})):[];}catch(e){HW=[]}
   if(view==='today')renderBrief();
 }
@@ -1284,7 +1316,8 @@ function mixSession(ids){return{subj:'mix',type:'mix',lv:'mix',t0:Date.now(),idx
 function lastLevel(type){const r=[...DB.log].reverse().find(x=>x.type===type&&LV[x.lv]);return r?r.lv:'low'}
 function recs(yIds,when){
   const out=[];
-  if(yIds.length)out.push({t:`${when} 틀린 문제 ${yIds.length}개 다시 풀기`,s:'틀린 단어·영작·SAT 문제를 섞어서 다시 풀어요. 맞히면 오답노트에서 빠져요.',run:()=>startSession(mixSession(yIds))});
+  const due=[...new Set([...yIds,...dueIds()])];
+  if(due.length)out.push({t:`오늘 복습할 오답 ${due.length}개`,s:'1일·3일·7일 간격으로 다시 나와요. 제때 3번 맞히면 오답노트를 졸업해요.',run:()=>startSession({...mixSession(due),label:'오늘의 오답 복습'})});
   const cut=Date.now()-30*864e5,acc={};
   DB.log.filter(r=>r.ts>=cut&&TYPES[r.type]).forEach(r=>{acc[r.type]=acc[r.type]||[0,0];acc[r.type][0]+=r.score;acc[r.type][1]+=r.total});
   const weak=Object.keys(acc).filter(t=>acc[t][1]>=5).sort((a,b)=>acc[a][0]/acc[a][1]-acc[b][0]/acc[b][1])[0];
@@ -1296,6 +1329,30 @@ function recs(yIds,when){
   if(fresh)out.push({t:`오랜만에 ${SUBJ[main].name} ${TYPES[fresh].short}`,s:DB.log.some(r=>r.type===fresh)?'최근 7일 동안 안 한 유형이에요. 감을 잃기 전에 한 번 풀어요.':'아직 안 해 본 유형이에요. 가볍게 시작해 봐요.',set:{subj:main,type:fresh,lv:lastLevel(fresh),count:10}});
   if(!DB.log.length)out.push({t:'토익 단어 10개로 몸풀기',s:'가장 쉬운 단어장으로 첫 기록을 만들어요.',set:{subj:'toeic',type:'words',lv:'low',count:10}});
   return out.slice(0,3);
+}
+const GOALK=()=>K+'.goal.'+ME;
+const getGoal=()=>{try{return JSON.parse(localStorage.getItem(GOALK()))||null}catch(e){return null}};
+const weekStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
+let GOAL_EDIT=false;
+function renderGoal(){
+  const G=$('#brief-goal');if(!G)return;const g=getGoal();
+  if(GOAL_EDIT||!g){
+    if(!GOAL_EDIT){G.innerHTML=`<div class="gl-empty"><span>시험 날짜와 목표 점수를 정하면 D-day와 이번 주 목표를 보여 드려요.</span><button class="btn ghost" id="gl-set">목표 정하기</button></div>`;$('#gl-set').onclick=()=>{GOAL_EDIT=true;renderGoal()};return}
+    const v=g||{exam:'toeic',date:'',target:'',weekly:150};
+    G.innerHTML=`<form class="gl-form" id="gl-form"><label>시험<select id="gl-exam"><option value="toeic">토익</option><option value="sat">SAT</option></select></label><label>시험 날짜<input type="date" id="gl-date" required></label><label>목표 점수<input type="number" id="gl-target" inputmode="numeric" min="10" max="1600" placeholder="예: 850"></label><label>주간 목표 문항<input type="number" id="gl-weekly" inputmode="numeric" min="10" max="2000" step="10"></label><div class="gl-btns"><button class="btn pk" type="submit">저장</button><button class="btn ghost" type="button" id="gl-cancel">취소</button>${g?'<button class="btn ghost" type="button" id="gl-del">목표 지우기</button>':''}</div></form>`;
+    $('#gl-exam').value=v.exam;$('#gl-date').value=v.date;$('#gl-target').value=v.target;$('#gl-weekly').value=v.weekly||150;
+    $('#gl-cancel').onclick=()=>{GOAL_EDIT=false;renderGoal()};
+    const del=$('#gl-del');if(del)del.onclick=()=>{try{localStorage.removeItem(GOALK())}catch(e){}GOAL_EDIT=false;report({id:`${ME}.goal`,lang:'goal',result:'-'});renderGoal()};
+    $('#gl-form').onsubmit=e=>{e.preventDefault();const n={exam:$('#gl-exam').value,date:$('#gl-date').value,target:String(Math.max(0,parseInt($('#gl-target').value)||0)||''),weekly:Math.max(10,parseInt($('#gl-weekly').value)||150)};if(!n.date)return;
+      try{localStorage.setItem(GOALK(),JSON.stringify(n))}catch(e){}GOAL_EDIT=false;report({id:`${ME}.goal`,lang:'goal',result:`${n.exam}|${n.date}|${n.target}|${n.weekly}`});renderGoal()};
+    return}
+  const days=Math.round((new Date(g.date+'T00:00:00')-new Date(dayKey()+'T00:00:00'))/864e5);
+  const done=DB.log.filter(r=>r.ts>=weekStart()).reduce((s,r)=>s+r.total,0),w=g.weekly||150,p=Math.min(100,Math.round(done/w*100));
+  const left=Math.max(0,w-done),dleft=7-((new Date().getDay()+6)%7);
+  G.innerHTML=`<div class="gl"><div class="gl-d"><small>${g.exam==='sat'?'SAT':'토익'}</small><b>${days>0?'D-'+days:days===0?'D-DAY':'D+'+(-days)}</b><span>${Number(g.date.slice(5,7))}월 ${Number(g.date.slice(8))}일${g.target?' · 목표 '+esc(g.target)+'점':''}</span></div>
+  <div class="gl-w"><div class="gl-wt"><b>이번 주 ${done} / ${w}문항</b><span>${left?`남은 ${dleft}일 동안 하루 ${Math.ceil(left/dleft)}문항이면 달성해요`:'이번 주 목표 달성!'}</span></div><div class="tr"><i style="width:${p}%"></i></div></div>
+  <button class="btn ghost" id="gl-edit">수정</button></div>`;
+  $('#gl-edit').onclick=()=>{GOAL_EDIT=true;renderGoal()};
 }
 function renderBrief(){
   const p=PROFILES[ME];if(!p)return go('login');
@@ -1317,6 +1374,7 @@ function renderBrief(){
      <div class="btns">${retry.length?`<button class="btn pk" id="by-retry">${retry.length}개 다시 풀기</button>`:''}${readOnly?`<button class="btn ghost" id="by-review">독해·모의고사 ${readOnly}개 해설 보기</button>`:''}</div>`
      :`<p class="sub">${isY?'어제는':refLabel+'에는'} 틀린 문제가 없어요. 아주 잘했어요!</p>`}
      ${(()=>{const L=DB.log.filter(r=>r.day===ref);const sc=L.reduce((a,r)=>a+r.score,0),tt=L.reduce((a,r)=>a+r.total,0);return tt?`<p class="sub">${isY?'어제는':refLabel+'에는'} ${L.length}번 학습해서 ${tt}문제 중 ${sc}문제를 맞혔어요.</p>`:''})()}`;
+  renderGoal();renderInstall();
   const H=$('#brief-hw');
   if(!HW.length){H.hidden=true}else{H.hidden=false;
     const fmtDue=d=>d?`${Number(d.slice(5,7))}/${Number(d.slice(8))}까지`:'';

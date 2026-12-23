@@ -85,6 +85,13 @@ tbody tr.on{background:#e3f2fd}
 @media(max-width:760px){.hwform .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools{flex-wrap:wrap}}
 .empty{color:var(--mut);padding:30px;text-align:center;border:2px dashed var(--line);border-radius:16px}
 @media(max-width:760px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.todo{background:#fff4f7;border:2px solid #ffb3c8;border-radius:16px;padding:14px 16px;margin:0 0 18px}.todo h3{margin:0 0 8px;font-size:16px;color:#b0174a}
+.todo ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:260px;overflow:auto}.todo li{display:grid;grid-template-columns:minmax(90px,auto) 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:#fff;cursor:pointer}
+.todo li span{color:#4b6077;font-size:14px}.todo li em{font-style:normal;font-size:13px;font-weight:700;color:#4b6077;white-space:nowrap}.todo li.late em{color:#d6245a}
+@media(max-width:560px){.todo li{grid-template-columns:1fr auto}.todo li span{grid-column:1/-1;grid-row:2}}
+small.dd{color:#d6245a;font-weight:700;font-size:12px}.dbtns{display:flex;gap:8px;flex-wrap:wrap}.ghost2{background:#fff!important;color:#0a2540!important;border:1px solid #c9d6e2!important}
+.dgoal{margin:0 0 6px;font-weight:700;color:#d6245a}.report,.note{display:grid;gap:8px;margin:8px 0 4px}.report textarea,.note textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:14px;line-height:1.6;padding:10px 12px;border:1px solid #c9d6e2;border-radius:12px;resize:vertical}
+.report button,.note button{justify-self:start}
 </style>
 </head>
 <body>
@@ -103,6 +110,7 @@ tbody tr.on{background:#e3f2fd}
       <div><small>오늘 푼 문제</small><b id="s3">0</b><span id="s3s"></span></div>
       <div><small>최근 7일 정답률</small><b id="s4">-</b><span id="s4s"></span></div>
     </div>
+    <div id="todo" class="todo" hidden></div>
     <h2>학습자 <small id="s1s">이름을 누르면 오늘 학습·숙제·유형별 정답률이 나와요</small><small id="upd" style="margin-left:auto"></small></h2>
     <div class="tools"><input id="sq" placeholder="학습자 이름 검색" aria-label="학습자 이름 검색"><button id="hw-all" class="pk2">전체에게 숙제 내기</button></div>
     <div class="tbl"><table><thead><tr><th>이름</th><th>상태</th><th>오늘 학습</th><th>오늘 정답률</th><th>숙제</th><th>전체 정답률</th><th>최근 학습</th></tr></thead><tbody id="stb"></tbody></table></div>
@@ -125,7 +133,7 @@ tbody tr.on{background:#e3f2fd}
     <div class="tbl"><table><thead><tr><th>대상</th><th>숙제</th><th>마감</th><th>완료</th><th>메모</th><th></th></tr></thead><tbody id="hwb"></tbody></table></div>
     <h2>최근 활동 <small>최근 200개</small></h2>
     <div class="tbl" style="max-height:420px"><table><thead><tr><th>시간</th><th>이름</th><th>활동</th><th>난이도</th><th>점수</th></tr></thead><tbody id="sab"></tbody></table></div>
-    <p class="note">비밀번호는 서버로 보내지 않아서 여기에도 나오지 않아요. 같은 이름은 한 사람으로 합쳐서 보여 줘요. '접속 중'은 학습 사이트를 열어 둔 지 5분 안의 학습자예요. 기록은 AIES Google 시트의 visits 탭(game=study)에, 숙제는 homework 탭에 쌓여요.</p>
+    <p class="note">비밀번호는 서버로 보내지 않아서 여기에도 나오지 않아요. 학습자는 가입할 때 생긴 고유 번호로 구분해요. 이름이 같은 학습자가 있으면 이름 뒤에 번호 끝 4자리가 붙어요. '접속 중'은 학습 사이트를 열어 둔 지 5분 안의 학습자예요. 기록은 AIES Google 시트의 visits 탭(game=study)에, 숙제는 homework 탭에 쌓여요.</p>
   </div>
   <form class="lock" id="lock" novalidate>
     <div class="lk-ic" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#0a2540"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="#0a2540" stroke-width="2.2" fill="none"/><circle cx="12" cy="15.5" r="1.6" fill="#8fd3ff"/></svg></div>
@@ -151,7 +159,8 @@ const normDay=v=>{const s=String(v==null?'':v).trim();if(!s)return'';let m=s.mat
 const localDay=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const tm=ms=>{const d=new Date(ms);return localDay(ms).slice(5)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const pct=(a,b)=>b?Math.round(a/b*100):null;
-let ROWS=[],HWL=[],HWOK=true,PICK=null,timer=null;
+let DRAFT={},ROWS=[],HWL=[],HWOK=true,PICK=null,timer=null,SVER=0,NOTES={},DATA=null,REPORT=null;
+fetch('../data.json').then(r=>r.json()).then(j=>{DATA=j;if(ROWS.length)render()}).catch(()=>{});
 const TYPES={toeic:[['words','단어',[10,20,30]],['compose','영작 조각 배열',[5,10,20,30]],['reading','Part 7 독해'],['skim','Skim & Scan'],['rc','RC 미니 모의고사']],sat:[['satwords','SAT 단어',[10,20]],['rw','Reading & Writing'],['math','Math'],['module','미니 모듈']]};
 const TNAME={words:'토익 단어',compose:'토익 영작',reading:'토익 독해',skim:'Skim & Scan',rc:'RC 모의고사',satwords:'SAT 단어',rw:'SAT R&W',math:'SAT Math',module:'SAT 미니 모듈'};
 const LVK={low:'하',mid:'중',high:'상'};
@@ -169,79 +178,148 @@ async function load(){
     const j=await (await fetch(api('key='+encodeURIComponent(KEY)))).json();
     if(j&&j.error==='key')return lockUp('관리자 키가 맞지 않아요.');
     if(!Array.isArray(j))throw new Error('format');
-    ROWS=j.filter(v=>v.game==='study').map(v=>{const m=String(v.result).match(/^(\d+)\/(\d+)\|?(\w)?/);const k=v.lang==='in'?'login':v.lang==='hb'?'hb':v.lang==='hw'?'hw':v.lang==='reg'?'reg':'sess';return{...v,name:String(v.name||'(이름 없음)'),k,sc:m?+m[1]:0,tt:m?+m[2]:0,lv:m&&m[3]||''}});
+    ROWS=j.filter(v=>v.game==='study').map(v=>{const res=String(v.result),parts=res.split('|'),m=res.match(/^(\d+)\/(\d+)\|?(\w)?/);const k={in:'login',hb:'hb',hw:'hw',reg:'reg',goal:'goal'}[v.lang]||'sess';return{...v,pid:String(v.id).split('.')[0],name:String(v.name||'(이름 없음)'),k,sc:m?+m[1]:0,tt:m?+m[2]:0,lv:m&&m[3]||'',wr:k==='sess'&&parts[2]?parts[2].split(',').filter(Boolean):[],cats:k==='sess'&&parts[3]?parts[3].split(',').filter(Boolean):[],goal:k==='goal'&&parts.length>=4?{exam:parts[0],date:parts[1],target:parts[2],weekly:+parts[3]||0}:null}});
+    try{const vv=await (await fetch(api('ver=1'))).json();SVER=vv&&vv.ver||0}catch(e){SVER=0}
+    if(SVER>=3){try{const nn=await (await fetch(api('notes=1&key='+encodeURIComponent(KEY)))).json();NOTES={};if(Array.isArray(nn))nn.forEach(x=>NOTES[x.pid]=x)}catch(e){}}
     try{const h=await (await fetch(api('hw=all&key='+encodeURIComponent(KEY)))).json();HWOK=Array.isArray(h)&&!(h[0]&&'game' in h[0]);HWL=HWOK?h.map(x=>({...x,due:normDay(x.due)})):[]}catch(e){HWOK=false;HWL=[]}
     msg('');$('dash').hidden=false;$('lock').hidden=true;$('tools').hidden=false;$('upgrade').hidden=HWOK;render();$('upd').textContent='업데이트 '+new Date().toLocaleTimeString('ko-KR')+' · 30초마다 자동';
   }catch(e){if($('dash').hidden){$('lock').hidden=false;msg('서버에 연결하지 못했어요. 인터넷 연결을 확인하거나 잠시 뒤 다시 시도해 주세요.')}}
 }
 function people(){
   const P={},today=localDay(Date.now());
-  ROWS.forEach(v=>{const o=P[v.name]||(P[v.name]={name:v.name,last:0,online:false,logins:0,sess:0,sc:0,tt:0,tSess:0,tSc:0,tTt:0,recent:null});
+  ROWS.forEach(v=>{const o=P[v.pid]||(P[v.pid]={pid:v.pid,name:v.name,nameTs:0,last:0,online:false,logins:0,sess:0,sc:0,tt:0,tSess:0,tSc:0,tTt:0,recent:null,goal:null,goalTs:0});
+    if(v.ts>=o.nameTs&&v.name!=='(이름 없음)'){o.name=v.name;o.nameTs=v.ts}
+    if(v.k==='goal'&&v.ts>=o.goalTs){o.goal=v.goal;o.goalTs=v.ts}
     o.last=Math.max(o.last,v.ts);
     if(v.k==='hb'){if(v.result==='online'&&Date.now()-v.ts<5*60e3)o.online=true}
     else if(v.k==='login')o.logins++;
     else if(v.k==='sess'){o.sess++;o.sc+=v.sc;o.tt+=v.tt;if(localDay(v.ts)===today){o.tSess++;o.tSc+=v.sc;o.tTt+=v.tt}if(!o.recent||v.ts>o.recent.ts)o.recent=v}});
-  return Object.values(P);
+  const L=Object.values(P),cnt={};L.forEach(o=>cnt[o.name]=(cnt[o.name]||0)+1);
+  L.forEach(o=>o.label=cnt[o.name]>1?o.name+' · '+o.pid.slice(-4):o.name);
+  return L;
 }
-const doneMap=()=>{const D={};ROWS.filter(v=>v.k==='hw').forEach(v=>{const hid=String(v.id).split('.hw.')[1];if(hid)(D[hid]=D[hid]||{})[v.name]={sc:v.sc,tt:v.tt,ts:v.ts}});return D};
-const hwFor=name=>HWL.filter(h=>h.to==='*'||h.to===name);
+const byPid=(L,pid)=>L.find(o=>o.pid===pid);
+const tgtLabel=(L,to)=>to==='*'?'전체':(byPid(L,to)||{}).label||to;
+const isFor=(h,o)=>h.to==='*'||h.to===o.pid||h.to===o.name;
+const dday=g=>{if(!g||!g.date)return'';const d=Math.round((new Date(g.date+'T00:00:00')-new Date(localDay(Date.now())+'T00:00:00'))/864e5);return (g.exam==='sat'?'SAT ':'토익 ')+(d>0?'D-'+d:d===0?'D-DAY':'D+'+(-d))+(g.target?' · 목표 '+g.target+'점':'')};
+function itemText(id){
+  const [pre,lv,i,j]=id.split('-');if(!DATA)return id;
+  try{if(pre==='w'||pre==='sw'){const w=(pre==='sw'?DATA.sat.words:DATA.words)[lv][+i];return w.w+' ('+w.m+')'}
+    if(pre==='c')return '영작: '+DATA.compose[lv][+i].ans;
+    if(pre==='sr')return 'SAT R&W: '+String(DATA.sat.rw[lv][+i].s).slice(0,60);
+    if(pre==='sm')return 'SAT Math: '+String(DATA.sat.math[lv][+i].s).replace(/\s+/g,' ').slice(0,60);
+    if(pre==='r'){const q=DATA.reading[lv][+i].qs[+j];return '독해: '+String(q.stem||'빈칸').slice(0,60)}
+    if(pre==='rc')return 'RC 모의고사 문항';}catch(e){}
+  return id}
+const doneMap=()=>{const D={};ROWS.filter(v=>v.k==='hw').forEach(v=>{const hid=String(v.id).split('.hw.')[1];if(hid)(D[hid]=D[hid]||{})[v.pid]={sc:v.sc,tt:v.tt,ts:v.ts}});return D};
+const hwFor=o=>HWL.filter(h=>isFor(h,o));
 function render(){
   const today=localDay(Date.now()),wk=Date.now()-7*864e5,L=people(),D=doneMap();
   const tdR=ROWS.filter(v=>localDay(v.ts)===today&&v.k!=='hb'),w=ROWS.filter(v=>v.k==='sess'&&v.ts>=wk);
   const wsc=w.reduce((a,v)=>a+v.sc,0),wtt=w.reduce((a,v)=>a+v.tt,0);
   $('s0').textContent=L.filter(o=>o.online).length;$('s0s').textContent='전체 학습자 '+L.length+'명';
-  $('s2').textContent=new Set(tdR.map(v=>v.name)).size;$('s2s').textContent=today;
+  $('s2').textContent=new Set(tdR.map(v=>v.pid)).size;$('s2s').textContent=today;
   $('s3').textContent=tdR.filter(v=>v.k==='sess').reduce((a,v)=>a+v.tt,0);$('s3s').textContent='오늘 학습 '+tdR.filter(v=>v.k==='sess').length+'회';
   $('s4').textContent=wtt?pct(wsc,wtt)+'%':'-';$('s4s').textContent=wtt?wtt+'문제 기준':'기록 없음';
   const q=$('sq').value.trim().toLowerCase(),tb=$('stb');tb.textContent='';
-  const rows=L.filter(o=>!q||o.name.toLowerCase().includes(q)).sort((a,b)=>(b.online-a.online)||(b.last-a.last));
+  const rows=L.filter(o=>!q||o.label.toLowerCase().includes(q)).sort((a,b)=>(b.online-a.online)||(b.last-a.last));
   if(!rows.length){const tr=document.createElement('tr'),c=document.createElement('td');c.colSpan=7;c.textContent='아직 학습자가 없어요. 학습 사이트에서 로그인하면 여기에 나와요.';tr.append(c);tb.append(tr)}
-  for(const o of rows){const tr=document.createElement('tr');tr.className='pick'+(o.name===PICK?' on':'');tr.tabIndex=0;
-    td(tr,o.name);
+  for(const o of rows){const tr=document.createElement('tr');tr.className='pick'+(o.pid===PICK?' on':'');tr.tabIndex=0;
+    const nc=td(tr,o.label);if(o.goal&&o.goal.date){const s=document.createElement('small');s.className='dd';s.textContent=dday(o.goal);nc.append(document.createElement('br'),s)}
     const st=td(tr,'');if(o.online){const d=document.createElement('span');d.className='dot';st.append(d,'접속 중')}else{st.className='off';st.textContent=tm(o.last)}
     td(tr,o.tSess?o.tSess+'회 · '+o.tTt+'문제':'-');
     const tp=pct(o.tSc,o.tTt);td(tr,tp==null?'-':tp+'%','acc'+(tp==null?'':tp<60?' lo':tp>=85?' hi':''));
-    const mine=hwFor(o.name),dn=mine.filter(h=>D[h.id]&&D[h.id][o.name]).length;
+    const mine=hwFor(o),dn=mine.filter(h=>D[h.id]&&D[h.id][o.pid]).length;
     td(tr,mine.length?dn+'/'+mine.length+' 완료':'-',mine.length?(dn===mine.length?'chipok':'chipno'):'');
     const p=pct(o.sc,o.tt);td(tr,p==null?'-':p+'%','acc'+(p==null?'':p<60?' lo':p>=85?' hi':''));
     td(tr,o.recent?(TN[o.recent.lang]||o.recent.lang)+' '+o.recent.sc+'/'+o.recent.tt:'-');
-    const open=()=>{PICK=PICK===o.name?null:o.name;render()};tr.onclick=open;tr.onkeydown=e=>{if(e.key==='Enter')open()};tb.append(tr)}
-  detail(D);hwTable(L,D);
+    const open=()=>{PICK=PICK===o.pid?null:o.pid;REPORT=null;render()};tr.onclick=open;tr.onkeydown=e=>{if(e.key==='Enter')open()};tb.append(tr)}
+  todoPanel(L,D);detail(L,D);hwTable(L,D);
   const ab=$('sab');ab.textContent='';
-  for(const v of ROWS.filter(v=>v.k!=='hb').sort((a,b)=>b.ts-a.ts).slice(0,200)){const tr=document.createElement('tr');td(tr,tm(v.ts));td(tr,v.name);
+  for(const v of ROWS.filter(v=>v.k!=='hb').sort((a,b)=>b.ts-a.ts).slice(0,200)){if(v.k==='reg'||v.k==='goal')continue;const tr=document.createElement('tr');td(tr,tm(v.ts));td(tr,(byPid(L,v.pid)||{}).label||v.name);
     if(v.k==='hw'){const h=HWL.find(x=>x.id===String(v.id).split('.hw.')[1]);td(tr,'숙제 완료'+(h?' · '+hwText(h):''));td(tr,'');td(tr,v.sc+'/'+v.tt)}
     else{td(tr,TN[v.lang]||v.lang);td(tr,v.k==='login'?'':(LVN[v.lv]||'혼합'));td(tr,v.k==='login'?'':v.sc+'/'+v.tt)}ab.append(tr)}
 }
+function todoPanel(L,D){
+  const box=$('todo'),today=localDay(Date.now()),items=[];
+  HWL.forEach(h=>{const tg=h.to==='*'?L:L.filter(o=>isFor(h,o));tg.forEach(o=>{if(D[h.id]&&D[h.id][o.pid])return;const late=h.due&&h.due<today,dl=h.due?Math.round((new Date(h.due+'T00:00:00')-new Date(today+'T00:00:00'))/864e5):99;items.push({o,h,late,dl})})});
+  if(!items.length){box.hidden=true;return}
+  items.sort((a,b)=>a.dl-b.dl);box.hidden=false;box.textContent='';
+  const t=document.createElement('h3');const lateN=items.filter(x=>x.late).length;t.textContent='숙제 확인 필요 '+items.length+'건'+(lateN?' · 마감 지남 '+lateN+'건':'');box.append(t);
+  const ul=document.createElement('ul');items.slice(0,30).forEach(x=>{const li=document.createElement('li');if(x.late)li.className='late';
+    const b=document.createElement('b');b.textContent=x.o.label;const s=document.createElement('span');s.textContent=hwText(x.h);const e=document.createElement('em');e.textContent=x.late?'마감 지남 ('+fmtDue(x.h.due)+')':x.dl===0?'오늘 마감':x.dl===99?'마감 없음':'D-'+x.dl+' ('+fmtDue(x.h.due)+')';
+    li.append(b,s,e);li.onclick=()=>{PICK=x.o.pid;REPORT=null;render();$('detail').scrollIntoView({block:'start',behavior:'smooth'})};ul.append(li)});
+  box.append(ul);
+}
 function mkTable(heads,rows){const w=document.createElement('div');w.className='tbl';w.style.maxHeight='300px';const t=document.createElement('table');const th=document.createElement('thead'),hr=document.createElement('tr');heads.forEach(h=>{const c=document.createElement('th');c.textContent=h;hr.append(c)});th.append(hr);const b=document.createElement('tbody');rows.forEach(r=>{const tr=document.createElement('tr');r.forEach(c=>td(tr,c));b.append(tr)});t.append(th,b);w.append(t);return w}
-function detail(D){
-  const box=$('detail');if(!PICK){box.hidden=true;return}
-  const today=localDay(Date.now()),mine=ROWS.filter(v=>v.name===PICK&&v.k==='sess');box.hidden=false;box.textContent='';
-  const head=document.createElement('div');head.className='dhead';const h=document.createElement('h3');h.textContent=PICK+'님';
-  const b=document.createElement('button');b.textContent=PICK+'님에게 숙제 내기';b.onclick=()=>openForm(PICK);head.append(h,b);box.append(head);
+function weekly(o,D){
+  const now=Date.now(),wk=now-7*864e5,pw=now-14*864e5,mine=ROWS.filter(v=>v.pid===o.pid&&v.k==='sess');
+  const cur=mine.filter(v=>v.ts>=wk),prev=mine.filter(v=>v.ts>=pw&&v.ts<wk);
+  const S=a=>[a.reduce((x,v)=>x+v.sc,0),a.reduce((x,v)=>x+v.tt,0)];const [cs,ct]=S(cur),[ps,pt]=S(prev);
+  const days=new Set(cur.map(v=>localDay(v.ts))).size;
+  const by={};cur.forEach(v=>{const k=TN[v.lang]||v.lang;by[k]=by[k]||[0,0];by[k][0]+=v.sc;by[k][1]+=v.tt});
+  const cats={};cur.forEach(v=>v.cats.forEach(c=>cats[c]=(cats[c]||0)+1));
+  const wr={};cur.forEach(v=>v.wr.forEach(id=>wr[id]=(wr[id]||0)+1));
+  const hs=hwFor(o).filter(x=>x.created>=wk||(x.due&&x.due>=localDay(wk))),hd=hs.filter(x=>D[x.id]&&D[x.id][o.pid]).length;
+  const f=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()};
+  const L=['[오늘의 학습 주간 리포트] '+o.name+'님','기간: '+f(wk+864e5)+' ~ '+f(now),''];
+  if(!ct)L.push('이번 주에는 학습 기록이 없어요.');
+  else{L.push('학습한 날 '+days+'일 · 학습 '+cur.length+'회 · '+ct+'문제 · 정답률 '+pct(cs,ct)+'%'+(pt?' (지난주 '+pct(ps,pt)+'%)':''));
+    L.push('유형별: '+Object.keys(by).map(k=>k+' '+pct(...by[k])+'% ('+by[k][1]+'문제)').join(', '));
+    const ck=Object.keys(cats).sort((a,b)=>cats[b]-cats[a]).slice(0,3);if(ck.length)L.push('자주 틀린 유형: '+ck.join(', '));
+    const wk2=Object.keys(wr).sort((a,b)=>wr[b]-wr[a]).slice(0,8);if(wk2.length)L.push('다시 볼 문제: '+wk2.map(itemText).join(' / '))}
+  if(hs.length)L.push('숙제: '+hs.length+'개 중 '+hd+'개 완료');
+  if(o.goal&&o.goal.date)L.push('목표: '+dday(o.goal)+(o.goal.weekly?' · 주간 목표 '+o.goal.weekly+'문항 중 '+ct+'문항':''));
+  return L.join('\n');
+}
+function detail(L,D){
+  const box=$('detail'),o=PICK&&byPid(L,PICK);if(!o){box.hidden=true;return}
+  const keepNote=document.activeElement&&document.activeElement.id==='note-t'?$('note-t').value:null;
+  const today=localDay(Date.now()),mine=ROWS.filter(v=>v.pid===o.pid&&v.k==='sess');box.hidden=false;box.textContent='';
+  const head=document.createElement('div');head.className='dhead';const h=document.createElement('h3');h.textContent=o.label+'님';
+  const b=document.createElement('button');b.textContent='숙제 내기';b.onclick=()=>openForm(o.pid);
+  const rb=document.createElement('button');rb.className='ghost2';rb.textContent='주간 리포트';rb.onclick=()=>{REPORT=REPORT?null:weekly(o,D);render()};
+  const bw=document.createElement('div');bw.className='dbtns';bw.append(rb,b);head.append(h,bw);box.append(head);
+  if(o.goal&&o.goal.date){const g=document.createElement('p');g.className='dgoal';g.textContent=dday(o.goal)+(o.goal.weekly?' · 주간 목표 '+o.goal.weekly+'문항':'');box.append(g)}
+  if(REPORT){const w=document.createElement('div');w.className='report';const ta=document.createElement('textarea');ta.value=REPORT;ta.rows=Math.min(14,REPORT.split('\n').length+1);ta.readOnly=true;
+    const cp=document.createElement('button');cp.textContent='복사하기';const m=document.createElement('span');m.className='fmsg';
+    cp.onclick=async()=>{try{await navigator.clipboard.writeText(REPORT);m.textContent='복사했어요. 카톡에 붙여 넣으세요.'}catch(e){ta.readOnly=false;ta.select();m.textContent='글을 길게 눌러 복사해 주세요.'}};
+    w.append(ta,cp,m);box.append(w)}
   const sec=t=>{const x=document.createElement('p');x.className='dsec';x.textContent=t;box.append(x)};
+  const none=t=>{const x=document.createElement('p');x.textContent=t;box.append(x)};
+  sec('선생님 메모 (학습자에게 안 보여요)');
+  if(SVER>=3){const w=document.createElement('div');w.className='note';const ta=document.createElement('textarea');ta.id='note-t';ta.rows=2;ta.maxLength=1000;ta.placeholder='예: 관사 약함 · 다음 주 시험 · 영작은 중으로 올려도 됨';ta.value=keepNote??DRAFT[o.pid]??((NOTES[o.pid]||{}).text||'');ta.oninput=()=>{DRAFT[o.pid]=ta.value};
+    const sb=document.createElement('button');sb.textContent='저장';const m=document.createElement('span');m.className='fmsg';
+    sb.onclick=async()=>{m.textContent='저장 중…';try{const r=await fetch($('url').value.trim(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'note',key:KEY,note:{pid:o.pid,name:o.name,text:ta.value.trim()}})});const j=await r.json();if(j&&j.ok){delete DRAFT[o.pid];NOTES[o.pid]={pid:o.pid,name:o.name,text:ta.value.trim(),ts:Date.now()};m.textContent='저장했어요.'}else m.textContent='저장하지 못했어요.'}catch(e){m.textContent='저장하지 못했어요. 인터넷 연결을 확인해 주세요.'}};
+    w.append(ta,sb,m);box.append(w)}else none('서버를 업데이트하면 메모를 남길 수 있어요.');
   sec('오늘 학습');
   const tl=mine.filter(v=>localDay(v.ts)===today).sort((a,b)=>a.ts-b.ts);
   if(tl.length)box.append(mkTable(['시간','활동','난이도','점수'],tl.map(v=>[tm(v.ts).slice(6),TN[v.lang]||v.lang,LVN[v.lv]||'혼합',v.sc+'/'+v.tt+' ('+pct(v.sc,v.tt)+'%)'])));
-  else{const x=document.createElement('p');x.textContent='오늘은 아직 학습 기록이 없어요.';box.append(x)}
+  else none('오늘은 아직 학습 기록이 없어요.');
   sec('숙제');
-  const hs=hwFor(PICK);
-  if(hs.length)box.append(mkTable(['숙제','마감','상태'],hs.map(h=>{const d=D[h.id]&&D[h.id][PICK];return[hwText(h)+(h.to==='*'?' (전체)':''),fmtDue(h.due),d?'완료 '+d.sc+'/'+d.tt:(h.due&&h.due<today?'마감 지남':'아직')]})));
-  else{const x=document.createElement('p');x.textContent=HWOK?'낸 숙제가 없어요.':'서버 업데이트 후 숙제를 낼 수 있어요.';box.append(x)}
+  const hs=hwFor(o);
+  if(hs.length)box.append(mkTable(['숙제','마감','상태'],hs.map(h=>{const d=D[h.id]&&D[h.id][o.pid];return[hwText(h)+(h.to==='*'?' (전체)':''),fmtDue(h.due),d?'완료 '+d.sc+'/'+d.tt:(h.due&&h.due<today?'마감 지남':'아직')]})));
+  else none(HWOK?'낸 숙제가 없어요.':'서버 업데이트 후 숙제를 낼 수 있어요.');
+  sec('최근 2주 틀린 문제');
+  const c2=Date.now()-14*864e5,wr={},last={};mine.filter(v=>v.ts>=c2).forEach(v=>v.wr.forEach(id=>{wr[id]=(wr[id]||0)+1;last[id]=Math.max(last[id]||0,v.ts)}));
+  const ids=Object.keys(wr).sort((a,b)=>(wr[b]-wr[a])||(last[b]-last[a])).slice(0,40);
+  if(ids.length)box.append(mkTable(['문제','틀린 횟수','마지막'],ids.map(id=>[itemText(id),wr[id]+'번',tm(last[id]).slice(0,5)])));
+  else none(mine.some(v=>v.ts>=c2)?'틀린 문제가 없거나, 서버 업데이트 전에 푼 학습이에요.':'최근 2주 학습 기록이 없어요.');
   sec('유형별 정답률 (전체 기간)');
   const by={};mine.forEach(v=>{const k=TN[v.lang]||v.lang;by[k]=by[k]||[0,0];by[k][0]+=v.sc;by[k][1]+=v.tt});
   const bars=document.createElement('div');bars.className='bars';
   for(const k of Object.keys(by).sort((a,b)=>pct(...by[a])-pct(...by[b]))){const p=pct(...by[k]);const r=document.createElement('div');r.className='bar';
     const a=document.createElement('span');a.textContent=k;const t=document.createElement('div');t.className='tr';const i=document.createElement('i');i.style.width=p+'%';if(p<60)i.className='lo';t.append(i);
     const bb=document.createElement('b');bb.textContent=p+'% ('+by[k][1]+')';r.append(a,t,bb);bars.append(r)}
-  if(!Object.keys(by).length){const x=document.createElement('p');x.textContent='아직 끝낸 학습이 없어요.';box.append(x)}else box.append(bars);
+  if(!Object.keys(by).length)none('아직 끝낸 학습이 없어요.');else box.append(bars);
 }
 function hwTable(L,D){
   const tb=$('hwb');tb.textContent='';const today=localDay(Date.now());
   const list=[...HWL].sort((a,b)=>b.created-a.created);
   if(!list.length){const tr=document.createElement('tr'),c=document.createElement('td');c.colSpan=6;c.textContent=HWOK?'아직 낸 숙제가 없어요. 학습자 이름을 누르거나 "전체에게 숙제 내기"를 눌러 보세요.':'서버 코드를 업데이트하면 숙제를 낼 수 있어요.';tr.append(c);tb.append(tr);return}
-  for(const h of list){const tr=document.createElement('tr');const targets=h.to==='*'?L.map(o=>o.name):[h.to];const dn=targets.filter(n=>D[h.id]&&D[h.id][n]);
-    td(tr,h.to==='*'?'전체':h.to);td(tr,hwText(h));td(tr,fmtDue(h.due)+(h.due&&h.due<today?' (지남)':''));
-    td(tr,dn.length+'/'+targets.length+'명',dn.length===targets.length&&targets.length?'chipok':'chipno');
+  for(const h of list){const tr=document.createElement('tr');const targets=h.to==='*'?L:L.filter(o=>isFor(h,o));const dn=targets.filter(o=>D[h.id]&&D[h.id][o.pid]).map(o=>o.label);
+    td(tr,tgtLabel(L,h.to));td(tr,hwText(h));td(tr,fmtDue(h.due)+(h.due&&h.due<today?' (지남)':''));
+    td(tr,dn.length+'/'+(targets.length||1)+'명',dn.length===targets.length&&targets.length?'chipok':'chipno');
     const c=td(tr,h.note||'');c.title=(dn.length?'완료: '+dn.join(', '):'');
     const x=td(tr,'');const del=document.createElement('button');del.className='del';del.textContent='삭제';del.onclick=()=>saveHW({...h,status:'deleted'},'숙제를 지웠어요.');x.append(del);tb.append(tr)}
 }
@@ -252,8 +330,8 @@ let FORMTOK=0;
 function openForm(to){
   FORMTOK++;
   if(!HWOK){$('upgrade').hidden=false;$('upgrade').scrollIntoView({block:'center'});return}
-  const L=people(),sel=$('hf-to');sel.textContent='';[['*','전체 학습자'],...L.map(o=>[o.name,o.name])].forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;sel.append(o)});
-  sel.value=to||'*';$('hwf-title').textContent=(to&&to!=='*'?to+'님에게':'전체 학습자에게')+' 숙제 내기';
+  const L=people(),sel=$('hf-to');sel.textContent='';[['*','전체 학습자'],...L.map(o=>[SVER>=3?o.pid:o.name,o.label])].forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;sel.append(o)});
+  const tv=to&&to!=='*'?(SVER>=3?to:(byPid(L,to)||{}).name||to):'*';sel.value=tv;$('hwf-title').textContent=(tv!=='*'?tgtLabel(L,to)+'님에게':'전체 학습자에게')+' 숙제 내기';
   const d=new Date(Date.now()+864e5);$('hf-due').value=localDay(d.getTime());$('hf-note').value='';$('hf-msg').textContent='';
   fillTypes();$('hwform').hidden=false;$('hwform').scrollIntoView({block:'center',behavior:'smooth'});
 }
@@ -278,7 +356,7 @@ $('sq').oninput=render;
 $('csv').onclick=()=>{if(!ROWS.length){msg('먼저 연결해 주세요.');return}
   const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
   const act=v=>v.k==='hw'?'숙제 완료':TN[v.lang]||v.lang,sc=v=>v.k==='login';
-  const lines=['시간,이름,활동,난이도,맞힌 수,문제 수,정답률',...ROWS.filter(v=>v.k!=='hb').sort((a,b)=>a.ts-b.ts).map(v=>[new Date(v.ts).toLocaleString('ko-KR'),v.name,act(v),sc(v)||v.k==='hw'?'':(LVN[v.lv]||'혼합'),sc(v)?'':v.sc,sc(v)?'':v.tt,sc(v)?'':pct(v.sc,v.tt)+'%'].map(q).join(','))];
+  const lines=['시간,이름,활동,난이도,맞힌 수,문제 수,정답률',...(()=>{const L=people();return ROWS.filter(v=>v.k!=='hb'&&v.k!=='reg'&&v.k!=='goal').sort((a,b)=>a.ts-b.ts).map(v=>[new Date(v.ts).toLocaleString('ko-KR'),(byPid(L,v.pid)||{}).label||v.name,act(v),sc(v)||v.k==='hw'?'':(LVN[v.lv]||'혼합'),sc(v)?'':v.sc,sc(v)?'':v.tt,sc(v)?'':pct(v.sc,v.tt)+'%'].map(q).join(','))})()];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}));a.download='study-records-'+localDay(Date.now())+'.csv';a.click()};
 if(KEY){$('lock').hidden=true;load();timer=setInterval(load,30000)}else $('key').focus();
 }
